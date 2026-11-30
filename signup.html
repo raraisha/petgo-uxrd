@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up - PetGo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="page-transition.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            petgo: {
+              blush: '#F7DCE3',
+              rose: '#DE9BAE',
+              berry: '#CE718F',
+              sage: '#769A72',
+              forest: '#416B51',
+              cream: '#FFFCF1'
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
+
+  <main class="w-full max-w-md mx-auto flex-1 flex flex-col justify-between px-6 pt-7 pb-8">
+    <div>
+      <!-- Top Back Arrow -->
+      <a
+        href="onboarding.html"
+        aria-label="Kembali"
+        class="inline-flex items-center justify-center text-slate-700 hover:text-petgo-forest transition -ml-1 p-1"
+      >
+        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+      </a>
+
+      <!-- Title -->
+      <h1 class="text-2xl font-extrabold text-slate-900 mt-4">Sign Up</h1>
+
+      <!-- Error Alert -->
+      <div id="error-box" class="hidden mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700"></div>
+
+      <!-- Sign Up Form -->
+      <form id="signup-form" class="mt-5 space-y-3.5">
+        <!-- Full Name -->
+        <div>
+          <label for="name" class="block text-xs font-bold text-slate-800 mb-1.5">Full Name</label>
+          <input
+            id="name"
+            type="text"
+            required
+            placeholder="Enter your full name"
+            class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-rose focus:ring-2 focus:ring-petgo-blush/60 transition"
+          />
+        </div>
+
+        <!-- Gender -->
+        <div>
+          <label for="gender" class="block text-xs font-bold text-slate-800 mb-1.5">Gender</label>
+          <div class="relative">
+            <select
+              id="gender"
+              required
+              class="w-full appearance-none bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 pr-10 text-sm text-slate-400 focus:outline-none focus:border-petgo-rose focus:ring-2 focus:ring-petgo-blush/60 transition"
+              onchange="this.classList.toggle('text-slate-800', this.value !== ''); this.classList.toggle('text-slate-400', this.value === '');"
+            >
+              <option value="" disabled selected>Select gender</option>
+              <option value="Female" class="text-slate-800">Female</option>
+              <option value="Male" class="text-slate-800">Male</option>
+              <option value="Other" class="text-slate-800">Other</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+        </div>
+
+        <!-- Address -->
+        <div>
+          <label for="address" class="block text-xs font-bold text-slate-800 mb-1.5">Address</label>
+          <input
+            id="address"
+            type="text"
+            required
+            placeholder="Enter your address"
+            class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-rose focus:ring-2 focus:ring-petgo-blush/60 transition"
+          />
+        </div>
+
+        <!-- Date of Birth -->
+        <div>
+          <label for="dob" class="block text-xs font-bold text-slate-800 mb-1.5">Date of Birth</label>
+          <div class="relative">
+            <input
+              id="dob"
+              type="text"
+              required
+              placeholder="DD / MM / YYYY"
+              maxlength="14"
+              onfocus="this.type='date'"
+              onblur="if(!this.value)this.type='text'"
+              class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 pr-10 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-rose focus:ring-2 focus:ring-petgo-blush/60 transition"
+            />
+            <i data-lucide="calendar" class="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label for="email" class="block text-xs font-bold text-slate-800 mb-1.5">Email</label>
+          <input
+            id="email"
+            type="email"
+            required
+            placeholder="Enter your email"
+            class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-rose focus:ring-2 focus:ring-petgo-blush/60 transition"
+          />
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label for="password" class="block text-xs font-bold text-slate-800 mb-1.5">Password</label>
+          <div class="relative">
+            <input
+              id="password"
+              type="password"
+              required
+              minlength="6"
+              placeholder="Create a password"
+              class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 pr-10 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-rose focus:ring-2 focus:ring-petgo-blush/60 transition"
+            />
+            <button
+              type="button"
+              onclick="togglePassword('password', this)"
+              class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
+              aria-label="Tampilkan password"
+            >
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div>
+          <label for="confirm-password" class="block text-xs font-bold text-slate-800 mb-1.5">Confirm Password</label>
+          <div class="relative">
+            <input
+              id="confirm-password"
+              type="password"
+              required
+              minlength="6"
+              placeholder="Re-enter your password"
+              class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 pr-10 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-rose focus:ring-2 focus:ring-petgo-blush/60 transition"
+            />
+            <button
+              type="button"
+              onclick="togglePassword('confirm-password', this)"
+              class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
+              aria-label="Tampilkan konfirmasi password"
+            >
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-4">
+          <button
+            id="submit-btn"
+            type="submit"
+            class="w-full bg-petgo-rose hover:bg-petgo-berry active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-xs transition"
+          >
+            Sign Up
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <p class="text-center text-xs text-slate-500 mt-6">
+      Already have an account?
+      <a href="signin.html" class="font-bold text-petgo-forest hover:underline">Sign In</a>
+    </p>
+  </main>
+
+  <script>
+    lucide.createIcons();
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const isPassword = input.type === "password";
+      input.type = isPassword ? "text" : "password";
+      btn.innerHTML = `<i data-lucide="${isPassword ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+      lucide.createIcons();
+    }
+  </script>
+
+  <script type="module">
+    import { registerUser, watchAuthState } from "./firebase-config.js";
+
+    watchAuthState((user) => {
+      if (user) {
+        window.smoothNavigate("home.html", true);
+      }
+    });
+
+    const form = document.getElementById("signup-form");
+    const errorBox = document.getElementById("error-box");
+    const submitBtn = document.getElementById("submit-btn");
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove("hidden");
+    }
+
+    function mapFirebaseError(err) {
+      const code = err?.code || "";
+      switch (code) {
+        case "auth/email-already-in-use":
+          return "Email ini sudah terdaftar. Silakan Sign In.";
+        case "auth/invalid-email":
+          return "Format email tidak valid.";
+        case "auth/weak-password":
+          return "Password terlalu lemah (minimal 6 karakter).";
+        case "auth/operation-not-allowed":
+          return "Login Email/Password belum diaktifkan di Firebase Console. Buka Authentication → Sign-in method → aktifkan Email/Password.";
+        case "auth/operation-not-supported-in-this-environment":
+          return "Jalankan web lewat Live Server / http://localhost (jangan dibuka langsung sebagai file://).";
+        case "auth/network-request-failed":
+          return "Koneksi internet bermasalah. Coba lagi beberapa saat.";
+        default:
+          return `Gagal mendaftar (${code || err?.message || "unknown error"}).`;
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.classList.add("hidden");
+
+      const name = document.getElementById("name").value.trim();
+      const gender = document.getElementById("gender").value;
+      const address = document.getElementById("address").value.trim();
+      const dob = document.getElementById("dob").value;
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirm-password").value;
+
+      if (password !== confirmPassword) {
+        showError("Password dan Confirm Password tidak sama.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Creating account...";
+
+      try {
+        await registerUser(name, email, password, { gender, address, dob });
+        window.smoothNavigate("home.html", true);
+      } catch (err) {
+        console.error("SignUp error:", err);
+        showError(mapFirebaseError(err));
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign Up";
+      }
+    });
+  </script>
+</body>
+</html>

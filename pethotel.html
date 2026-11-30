@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetHotel - Penitipan & Daycare</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="page-transition.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+          },
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
+
+  <main class="w-full max-w-md md:max-w-2xl mx-auto flex-1 px-5 pt-6 pb-12 space-y-5">
+    <div class="flex items-center justify-between">
+      <a href="home.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-petgo-forest transition">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i> Home
+      </a>
+      <span class="text-xs font-bold text-petgo-berry bg-petgo-blush/70 px-3 py-1 rounded-full">Live CCTV 24/7</span>
+    </div>
+
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900">PetHotel</h1>
+      <p class="text-xs text-slate-500 mt-1">Penitipan & daycare ber-AC dengan pemantauan Live CCTV serta laporan harian.</p>
+    </div>
+
+    <!-- Filter Fasilitas -->
+    <div class="flex gap-2 overflow-x-auto pb-1">
+      <button onclick="filterHotel('Semua', this)" class="hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-sage text-white">Semua</button>
+      <button onclick="filterHotel('AC', this)" class="hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Ruangan Ber-AC</button>
+      <button onclick="filterHotel('Private', this)" class="hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Kandang Private</button>
+      <button onclick="filterHotel('Daycare', this)" class="hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Daycare Harian</button>
+    </div>
+
+    <!-- Direktori Hotel -->
+    <section id="hotel-list" class="space-y-3.5"></section>
+
+    <!-- Live CCTV & Laporan Harian Modal/Panel -->
+    <section id="cctv-panel" class="hidden bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold text-petgo-berry flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> LIVE CCTV • Room A-04
+        </span>
+        <button onclick="document.getElementById('cctv-panel').classList.add('hidden')" class="text-xs font-bold text-slate-400">Tutup</button>
+      </div>
+      <div class="h-40 rounded-xl bg-slate-900 text-white flex flex-col items-center justify-center relative overflow-hidden">
+        <p class="text-2xl">🐾</p>
+        <p class="text-xs font-semibold mt-1">Anabul sedang beristirahat nyaman di kamar ber-AC</p>
+        <span class="absolute bottom-2 right-3 text-[10px] text-emerald-400 font-mono">CAM 04 • 21°C • HD</span>
+      </div>
+      <div class="bg-petgo-cream rounded-xl p-3 border border-slate-200/60 space-y-1.5">
+        <p class="text-xs font-extrabold text-slate-900">Laporan Harian Pengasuh</p>
+        <p class="text-[11px] text-slate-600">• 08:30 — Sarapan habis 100%, minum air bersih</p>
+        <p class="text-[11px] text-slate-600">• 11:00 — Sesi bermain 30 menit, kondisi aktif & ceria</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { watchAuthState } from "./firebase-config.js";
+    import { getActivePet, addOrder } from "./pet-store.js";
+
+    const hotels = [
+      { id: 1, name: "Fluffy Suite Boarding", area: "Kemang • 1.1 km", tags: ["AC", "Private"], rating: "4.9 (142 ulasan)", price: 120000 },
+      { id: 2, name: "GreenPaws Daycare & Stay", area: "Senopati • 2.3 km", tags: ["AC", "Daycare"], rating: "4.8 (98 ulasan)", price: 95000 },
+      { id: 3, name: "CozyCat Villa", area: "Pondok Indah • 3.0 km", tags: ["AC", "Private", "Daycare"], rating: "5.0 (210 ulasan)", price: 150000 }
+    ];
+
+    let currentUser = null;
+    let activePet = null;
+    let currentFilter = "Semua";
+
+    watchAuthState((user) => {
+      if (!user) return window.smoothNavigate("onboarding.html", true);
+      currentUser = user;
+      activePet = getActivePet(user);
+      if (!activePet) return window.smoothNavigate("create-pet.html", true);
+      renderHotels();
+      lucide.createIcons();
+    });
+
+    window.filterHotel = (tag, btn) => {
+      currentFilter = tag;
+      document.querySelectorAll(".hfilter").forEach((b) => {
+        b.className = "hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600";
+      });
+      btn.className = "hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-sage text-white";
+      renderHotels();
+    };
+
+    function renderHotels() {
+      const list = hotels.filter((h) => currentFilter === "Semua" || h.tags.includes(currentFilter));
+      document.getElementById("hotel-list").innerHTML = list.map((h) => `
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-3">
+          <div class="flex items-start justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">${h.name}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${h.area} • ★ ${h.rating}</p>
+              <div class="flex gap-1.5 mt-2">
+                ${h.tags.map((t) => `<span class="text-[10px] font-bold bg-petgo-cream border border-slate-200 px-2 py-0.5 rounded-md text-slate-600">${t}</span>`).join("")}
+              </div>
+            </div>
+            <p class="text-sm font-extrabold text-petgo-forest">Rp ${h.price.toLocaleString("id-ID")}<span class="text-[10px] font-normal text-slate-400">/malam</span></p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="document.getElementById('cctv-panel').classList.remove('hidden')" class="flex-1 py-2.5 rounded-xl bg-petgo-cream border border-slate-200 text-xs font-bold text-slate-700 hover:border-petgo-rose transition">
+              Preview Live CCTV
+            </button>
+            <button onclick="bookHotel('${h.name}', ${h.price})" class="flex-1 py-2.5 rounded-xl bg-petgo-sage hover:bg-petgo-forest text-white text-xs font-bold transition">
+              Booking Kamar
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.bookHotel = (name, price) => {
+      addOrder(currentUser, { service: "PetHotel", detail: `${name} untuk ${activePet.name}`, total: price });
+      alert(`Kamar di ${name} berhasil dipesan! Pet ID ${activePet.name} sudah dilampirkan.`);
+    };
+  </script>
+</body>
+</html>

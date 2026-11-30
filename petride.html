@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetRide - PetGo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="page-transition.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+          },
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
+
+  <main class="w-full max-w-md md:max-w-xl mx-auto flex-1 px-5 pt-5 pb-10 space-y-4">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="home.html" aria-label="Kembali ke Home" class="p-1 -ml-1 text-slate-700 hover:text-petgo-forest transition">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </a>
+        <h1 class="text-xl font-extrabold text-slate-900">PetRide</h1>
+      </div>
+      <img src="assets/splash-logo.png" alt="Pet Go" class="h-10 w-auto object-contain" />
+    </header>
+
+    <!-- Map Preview Card (sesuai desain) -->
+    <section class="relative h-52 rounded-2xl overflow-hidden border border-slate-200/80 bg-[#F3EFE2] shadow-xs">
+      <!-- Simulated Map Roads & Parks -->
+      <svg viewBox="0 0 360 210" class="w-full h-full object-cover" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="360" height="210" fill="#F2EFE2" />
+        <rect x="20" y="15" width="75" height="45" rx="8" fill="#E3EAD8" />
+        <rect x="255" y="95" width="90" height="70" rx="10" fill="#E3EAD8" />
+        <!-- Streets -->
+        <path d="M0 55 L360 125" stroke="#FFFFFF" stroke-width="10" />
+        <path d="M0 140 L360 80" stroke="#FFFFFF" stroke-width="8" />
+        <path d="M110 0 L70 210" stroke="#FFFFFF" stroke-width="9" />
+        <path d="M235 0 L275 210" stroke="#FFFFFF" stroke-width="10" />
+        <!-- Dashed Route -->
+        <path d="M98 70 Q112 128 165 122 T258 148" fill="none" stroke="#539359" stroke-width="3.5" stroke-dasharray="6 5" stroke-linecap="round" />
+      </svg>
+
+      <!-- Pickup Pin + Tooltip -->
+      <div class="absolute top-6 left-16 flex items-start gap-2">
+        <div class="w-9 h-9 rounded-full bg-[#249A51] text-white flex items-center justify-center shadow-md">
+          <i data-lucide="paw-print" class="w-4 h-4"></i>
+        </div>
+        <div class="bg-white rounded-xl px-3.5 py-2 shadow-md border border-slate-100">
+          <p id="map-status-title" class="text-xs font-extrabold text-slate-900">Pickup</p>
+          <p id="map-status-sub" class="text-[11px] text-slate-600">2 min away</p>
+        </div>
+      </div>
+
+      <!-- Car Badge -->
+      <div class="absolute bottom-7 right-12 w-11 h-11 rounded-full bg-[#F58BA0] border-2 border-white text-white flex items-center justify-center shadow-md">
+        <i data-lucide="car" class="w-5 h-5"></i>
+      </div>
+    </section>
+
+    <!-- Pickup Location -->
+    <div class="space-y-1.5">
+      <label class="flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+        <i data-lucide="map-pin" class="w-4 h-4 text-petgo-sage"></i> Pickup Location
+      </label>
+      <input
+        id="pickup-input"
+        type="text"
+        placeholder="Current Location"
+        class="w-full bg-white border border-slate-200/90 rounded-xl px-4 py-3 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage transition"
+      />
+    </div>
+
+    <!-- Destination -->
+    <div class="space-y-1.5">
+      <label class="flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+        <i data-lucide="flag" class="w-4 h-4 text-petgo-sage"></i> Destination
+      </label>
+      <input
+        id="dest-input"
+        type="text"
+        placeholder="Enter Destination"
+        class="w-full bg-white border border-slate-200/90 rounded-xl px-4 py-3 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage transition"
+      />
+    </div>
+
+    <!-- Select Pet ID Cards -->
+    <section class="space-y-2">
+      <h2 class="text-xs font-extrabold text-slate-900">Select Pet ID</h2>
+      <div id="pet-cards" class="grid grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <!-- Need Pet Carrier Toggle -->
+    <div class="flex items-center justify-between py-1">
+      <span class="text-xs font-extrabold text-slate-900">Need Pet Carrier</span>
+      <button
+        type="button"
+        id="carrier-toggle"
+        onclick="toggleCarrier()"
+        role="switch"
+        aria-checked="true"
+        class="w-12 h-7 rounded-full bg-petgo-sage p-1 transition-colors flex items-center justify-end"
+      >
+        <span class="w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span>
+      </button>
+    </div>
+
+    <!-- Estimated Price & Find Driver -->
+    <div class="border-t border-slate-200/80 pt-3 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs text-slate-500">Estimated price</span>
+        <span id="price-text" class="text-base font-extrabold text-slate-900">Rp 75.000</span>
+      </div>
+
+      <button
+        type="button"
+        id="find-driver-btn"
+        onclick="findDriver()"
+        class="w-full bg-petgo-sage hover:bg-petgo-forest active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-xs transition"
+      >
+        Find Driver
+      </button>
+    </div>
+
+    <!-- Driver Found Panel (muncul setelah klik Find Driver) -->
+    <div id="driver-panel" class="hidden bg-white rounded-2xl border border-petgo-sage/40 p-4 shadow-xs flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-petgo-blush text-petgo-berry font-extrabold text-xs flex items-center justify-center">BS</div>
+        <div>
+          <p class="text-xs font-extrabold text-slate-900">Budi Santoso • ★ 4.9</p>
+          <p class="text-[11px] text-slate-500">PetCar AC • B 4821 PG • Menuju titik jemput</p>
+        </div>
+      </div>
+      <div class="flex gap-1.5">
+        <a href="chat.html" class="p-2 rounded-xl bg-petgo-cream border border-slate-200 text-petgo-forest"><i data-lucide="message-circle" class="w-4 h-4"></i></a>
+        <button type="button" onclick="alert('Menghubungi driver darurat...')" class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-petgo-berry"><i data-lucide="phone-call" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+
+    <!-- Bottom Cute Dog in Green Car Illustration -->
+    <div class="rounded-2xl overflow-hidden bg-[#F5F7EC] border border-slate-200/60 p-3 flex items-center justify-center">
+      <svg viewBox="0 0 320 110" class="w-full max-w-[290px] h-auto" aria-hidden="true">
+        <path d="M0 95 L320 95 L320 110 L0 110 Z" fill="#DDE6D5" />
+        <!-- Car Body -->
+        <path d="M55 75 Q60 35 120 32 L195 32 Q235 35 255 62 L265 78 Q265 88 250 88 L65 88 Q52 88 55 75 Z" fill="#89B484" stroke="#5D7D59" stroke-width="2" />
+        <!-- Car Window -->
+        <path d="M105 40 L175 40 Q205 40 220 60 L100 60 Z" fill="#E8F1F2" stroke="#5D7D59" stroke-width="1.8" />
+        <!-- Cute Dog peeking out -->
+        <circle cx="145" cy="52" r="16" fill="#F6C270" stroke="#8C5E2A" stroke-width="1.8" />
+        <ellipse cx="129" cy="52" rx="5" ry="9" fill="#D99B43" />
+        <ellipse cx="161" cy="52" rx="5" ry="9" fill="#D99B43" />
+        <circle cx="140" cy="49" r="2.2" fill="#3B2918" />
+        <circle cx="150" cy="49" r="2.2" fill="#3B2918" />
+        <ellipse cx="145" cy="54" rx="3" ry="2" fill="#3B2918" />
+        <path d="M141 58 Q145 62 149 58" fill="none" stroke="#3B2918" stroke-width="1.6" stroke-linecap="round" />
+        <!-- Paw Logo on Car Door -->
+        <circle cx="138" cy="74" r="9" fill="#FFFFFF" />
+        <circle cx="138" cy="75" r="3" fill="#E69A6B" />
+        <!-- Wheels -->
+        <circle cx="95" cy="88" r="14" fill="#5D5954" />
+        <circle cx="95" cy="88" r="6" fill="#D9D4CD" />
+        <circle cx="215" cy="88" r="14" fill="#5D5954" />
+        <circle cx="215" cy="88" r="6" fill="#D9D4CD" />
+      </svg>
+    </div>
+  </main>
+
+  <script type="module">
+    import { watchAuthState } from "./firebase-config.js";
+    import { getPets, getActivePet, setActivePetId, addOrder } from "./pet-store.js";
+
+    let currentUser = null;
+    let activePet = null;
+    let needCarrier = true;
+    const basePrice = 65000;
+
+    function renderPetCards() {
+      const pets = getPets(currentUser);
+      activePet = getActivePet(currentUser);
+      if (!activePet) return window.smoothNavigate("create-pet.html", true);
+
+      document.getElementById("pet-cards").innerHTML = pets.map((p) => {
+        const isSelected = p.id === activePet.id;
+        return `
+          <button
+            type="button"
+            onclick="choosePet('${p.id}')"
+            class="relative bg-white rounded-xl p-2.5 flex flex-col items-center text-center transition ${
+              isSelected
+                ? "border-2 border-petgo-sage shadow-xs"
+                : "border border-slate-200/90 hover:border-petgo-rose"
+            }"
+          >
+            ${
+              isSelected
+                ? `<span class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-petgo-sage text-white flex items-center justify-center shadow-xs"><i data-lucide="check" class="w-3 h-3"></i></span>`
+                : ""
+            }
+            <div class="w-11 h-11 rounded-full bg-petgo-cream flex items-center justify-center text-2xl">${p.emoji}</div>
+            <span class="text-xs font-extrabold text-slate-900 mt-1.5">${p.name}</span>
+            ${isSelected ? `<span class="text-[10px] text-slate-500">(Selected)</span>` : `<span class="text-[10px] text-transparent">.</span>`}
+          </button>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    watchAuthState((user) => {
+      if (!user) return window.smoothNavigate("onboarding.html", true);
+      currentUser = user;
+      renderPetCards();
+    });
+
+    window.choosePet = (id) => {
+      setActivePetId(currentUser, id);
+      renderPetCards();
+    };
+
+    window.toggleCarrier = () => {
+      needCarrier = !needCarrier;
+      const btn = document.getElementById("carrier-toggle");
+      btn.setAttribute("aria-checked", String(needCarrier));
+      btn.className = needCarrier
+        ? "w-12 h-7 rounded-full bg-petgo-sage p-1 transition-colors flex items-center justify-end"
+        : "w-12 h-7 rounded-full bg-slate-300 p-1 transition-colors flex items-center justify-start";
+
+      const total = basePrice + (needCarrier ? 10000 : 0);
+      document.getElementById("price-text").textContent = `Rp ${total.toLocaleString("id-ID")}`;
+    };
+
+    window.findDriver = () => {
+      const pickup = document.getElementById("pickup-input").value.trim() || "Current Location";
+      const dest = document.getElementById("dest-input").value.trim() || "Klinik Hewan Terdekat";
+      const total = basePrice + (needCarrier ? 10000 : 0);
+
+      addOrder(currentUser, {
+        service: "PetRide",
+        detail: `${pickup} → ${dest} (${activePet.name}${needCarrier ? " + Carrier" : ""})`,
+        total
+      });
+
+      document.getElementById("map-status-title").textContent = "Driver OTW";
+      document.getElementById("map-status-sub").textContent = "Arriving in 2 min";
+      document.getElementById("driver-panel").classList.remove("hidden");
+      document.getElementById("find-driver-btn").textContent = "Driver Ditemukan ✓";
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>

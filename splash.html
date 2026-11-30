@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetGo - Save ur time, Love ur pets</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="page-transition.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            petgo: {
+              blush: '#F7DCE3',
+              rose: '#DCA0B0',
+              berry: '#CE718F',
+              sage: '#769A72',
+              forest: '#416B51',
+              cream: '#FFFCF1'
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes splashPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(10px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes splashPulse {
+      0%, 80%, 100% {
+        transform: scale(0.7);
+        opacity: 0.4;
+      }
+      40% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .animate-splash-pop {
+      animation: splashPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .splash-dot {
+      animation: splashPulse 1.2s infinite ease-in-out;
+    }
+    .splash-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    .splash-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+  </style>
+</head>
+<body
+  onclick="goToHome()"
+  class="bg-petgo-cream min-h-screen flex flex-col items-center justify-center px-6 cursor-pointer select-none overflow-hidden transition-all duration-500 ease-out petgo-page-hidden"
+>
+  <main id="splash-content" class="animate-splash-pop flex flex-col items-center transition-all duration-500 ease-out">
+    <img
+      src="assets/splash-logo.png"
+      alt="Pet Go - Save ur time, Love ur pets"
+      class="w-56 sm:w-64 md:w-72 h-auto pointer-events-none"
+    />
+
+    <!-- Loading Dots -->
+    <div class="flex items-center gap-2 mt-8" aria-hidden="true">
+      <span class="splash-dot w-2 h-2 rounded-full bg-petgo-berry"></span>
+      <span class="splash-dot w-2 h-2 rounded-full bg-petgo-rose"></span>
+      <span class="splash-dot w-2 h-2 rounded-full bg-petgo-sage"></span>
+    </div>
+  </main>
+
+  <p class="fixed bottom-10 text-xs font-medium text-petgo-sage/80 tracking-wide">
+    Ketuk di mana saja untuk masuk
+  </p>
+
+  <script type="module">
+    import { watchAuthState } from "./firebase-config.js";
+
+    let authResolved = false;
+    let targetPage = "onboarding.html";
+    let timerDone = false;
+    let navigated = false;
+
+    function navigateIfReady() {
+      if (navigated || !authResolved || !timerDone) return;
+      navigated = true;
+
+      const content = document.getElementById("splash-content");
+      if (content) {
+        content.classList.add("opacity-0", "scale-105");
+      }
+
+      setTimeout(() => {
+        window.smoothNavigate(targetPage, true);
+      }, 200);
+    }
+
+    // Cek sesi login Firebase (jika sudah login -> home.html, belum -> onboarding.html)
+    watchAuthState((user) => {
+      targetPage = user ? "home.html" : "onboarding.html";
+      authResolved = true;
+      navigateIfReady();
+    });
+
+    // Tampilkan splash minimal 2.4 detik
+    setTimeout(() => {
+      timerDone = true;
+      navigateIfReady();
+    }, 2400);
+
+    // Bisa juga diketuk untuk langsung masuk setelah status sesi diketahui
+    window.goToHome = function () {
+      timerDone = true;
+      navigateIfReady();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activity - PetGo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="page-transition.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+          },
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
+
+  <div id="petgo-top-nav"></div>
+
+  <main class="w-full max-w-md md:max-w-3xl mx-auto flex-1 px-5 pt-6 pb-24 md:pb-12 space-y-5">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900">Activity</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Riwayat pesanan & jadwal layanan anabul kamu.</p>
+      </div>
+      <a href="home.html" class="text-xs font-bold text-petgo-forest bg-petgo-sage/15 px-3 py-1.5 rounded-full hover:bg-petgo-sage/25 transition">
+        + Pesan Layanan
+      </a>
+    </div>
+
+    <!-- Filter Chips -->
+    <div class="flex gap-2 overflow-x-auto pb-1">
+      <button onclick="setFilter('Semua', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-sage text-white">Semua</button>
+      <button onclick="setFilter('PetRide', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">PetRide</button>
+      <button onclick="setFilter('PetVet', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">PetVet</button>
+      <button onclick="setFilter('PetGroom', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">PetGroom</button>
+      <button onclick="setFilter('PetMart', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">PetMart</button>
+    </div>
+
+    <!-- Orders List -->
+    <section id="orders-list" class="space-y-3"></section>
+  </main>
+
+  <div id="petgo-bottom-nav"></div>
+
+  <script type="module">
+    import { watchAuthState, logoutUser } from "./firebase-config.js";
+    import { getOrders, getActivePet } from "./pet-store.js";
+    import { renderNavbar } from "./components/navbar.js";
+
+    let currentUser = null;
+    let currentFilter = "Semua";
+
+    const serviceIconMap = {
+      PetRide: { icon: "car", bg: "bg-petgo-blush/70 text-petgo-forest" },
+      PetVet: { icon: "stethoscope", bg: "bg-petgo-berry/15 text-petgo-berry" },
+      PetGroom: { icon: "scissors", bg: "bg-petgo-sage/15 text-petgo-forest" },
+      PetMart: { icon: "shopping-bag", bg: "bg-petgo-blush/70 text-petgo-berry" },
+      PetHotel: { icon: "hotel", bg: "bg-petgo-berry/15 text-petgo-berry" },
+      PetWalk: { icon: "footprints", bg: "bg-petgo-sage/15 text-petgo-sage" },
+      PetTrain: { icon: "award", bg: "bg-petgo-blush/70 text-petgo-forest" }
+    };
+
+    watchAuthState((user) => {
+      if (!user) return window.smoothNavigate("onboarding.html", true);
+      if (!getActivePet(user)) return window.smoothNavigate("create-pet.html", true);
+
+      currentUser = user;
+      renderNavbar({
+        activeTab: "activity",
+        user,
+        onLogout: async () => {
+          await logoutUser();
+          window.smoothNavigate("onboarding.html", true);
+        }
+      });
+      renderOrders();
+    });
+
+    window.setFilter = (filter, btn) => {
+      currentFilter = filter;
+      document.querySelectorAll(".act-filter").forEach((b) => {
+        b.className = "act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600";
+      });
+      btn.className = "act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-sage text-white";
+      renderOrders();
+    };
+
+    function renderOrders() {
+      const orders = getOrders(currentUser).filter(
+        (o) => currentFilter === "Semua" || o.service === currentFilter
+      );
+      const container = document.getElementById("orders-list");
+
+      if (orders.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-8 text-center shadow-xs">
+            <div class="w-12 h-12 rounded-2xl bg-petgo-blush/60 text-petgo-berry flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="clipboard-list" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-extrabold text-slate-900">Belum ada aktivitas</p>
+            <p class="text-xs text-slate-500 mt-1">Pesan PetRide, PetVet, PetGroom, atau layanan lainnya untuk melihat riwayat di sini.</p>
+            <a href="home.html" class="inline-block mt-4 bg-petgo-rose hover:bg-petgo-berry text-white text-xs font-bold px-5 py-2.5 rounded-xl transition">
+              Jelajahi Layanan
+            </a>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = orders.map((o) => {
+        const meta = serviceIconMap[o.service] || { icon: "sparkles", bg: "bg-petgo-sage/15 text-petgo-forest" };
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-xl ${meta.bg} flex items-center justify-center shrink-0">
+                <i data-lucide="${meta.icon}" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-slate-900">${o.service}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-petgo-forest">Diproses</span>
+                </div>
+                <p class="text-xs text-slate-600 truncate mt-0.5">${o.detail}</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">${o.id} • ${o.createdAt}</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-xs font-extrabold text-petgo-berry">Rp ${Number(o.total || 0).toLocaleString("id-ID")}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>

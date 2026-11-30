@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetGroom - Grooming ke Rumah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="page-transition.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+          },
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
+
+  <main class="w-full max-w-md md:max-w-2xl mx-auto flex-1 px-5 pt-6 pb-12 space-y-5">
+    <div class="flex items-center justify-between">
+      <a href="home.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-petgo-forest transition">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i> Home
+      </a>
+      <span class="text-xs font-bold text-petgo-forest bg-petgo-sage/15 px-3 py-1 rounded-full">Groomer ke Rumah</span>
+    </div>
+
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900">PetGroom</h1>
+      <p class="text-xs text-slate-500 mt-1">Perawatan & grooming profesional di rumah tanpa bikin anabul stres.</p>
+    </div>
+
+    <!-- Integrasi Alergi & Karakter Otomatis dari Pet ID -->
+    <div id="pet-integration" class="bg-petgo-blush/40 border border-petgo-rose/40 rounded-2xl p-4 space-y-1"></div>
+
+    <!-- Katalog Paket Perawatan -->
+    <section class="space-y-2.5">
+      <h2 class="text-xs font-bold text-slate-800">Katalog Paket Perawatan</h2>
+
+      <label class="pkg-card flex items-center justify-between bg-white border-2 border-petgo-sage rounded-2xl p-4 cursor-pointer shadow-xs">
+        <div>
+          <p class="text-sm font-extrabold text-slate-900">Basic Wash & Blow Dry</p>
+          <p class="text-xs text-slate-500 mt-0.5">Mandi sampo lembut, pengeringan, sisir rapi</p>
+        </div>
+        <div class="text-right">
+          <p class="text-sm font-extrabold text-petgo-forest">Rp 75.000</p>
+          <input type="radio" name="pkg" value="Basic Wash|75000" checked class="accent-petgo-sage mt-1" />
+        </div>
+      </label>
+
+      <label class="pkg-card flex items-center justify-between bg-white border border-slate-200/80 rounded-2xl p-4 cursor-pointer shadow-xs">
+        <div>
+          <p class="text-sm font-extrabold text-slate-900">Potong Kuku & Bersih Telinga</p>
+          <p class="text-xs text-slate-500 mt-0.5">Trimming kuku aman + pembersihan telinga & mata</p>
+        </div>
+        <div class="text-right">
+          <p class="text-sm font-extrabold text-petgo-forest">Rp 45.000</p>
+          <input type="radio" name="pkg" value="Potong Kuku & Telinga|45000" class="accent-petgo-sage mt-1" />
+        </div>
+      </label>
+
+      <label class="pkg-card flex items-center justify-between bg-white border border-slate-200/80 rounded-2xl p-4 cursor-pointer shadow-xs">
+        <div>
+          <p class="text-sm font-extrabold text-slate-900">Perawatan Anti-Kutu & Jamur</p>
+          <p class="text-xs text-slate-500 mt-0.5">Mandi medicated + terapi kulit sensitif</p>
+        </div>
+        <div class="text-right">
+          <p class="text-sm font-extrabold text-petgo-forest">Rp 115.000</p>
+          <input type="radio" name="pkg" value="Anti-Kutu & Jamur|115000" class="accent-petgo-sage mt-1" />
+        </div>
+      </label>
+
+      <label class="pkg-card flex items-center justify-between bg-white border border-slate-200/80 rounded-2xl p-4 cursor-pointer shadow-xs">
+        <div>
+          <p class="text-sm font-extrabold text-slate-900">Full Grooming & Styling</p>
+          <p class="text-xs text-slate-500 mt-0.5">Paket lengkap + cukur gaya (lion/teddy cut)</p>
+        </div>
+        <div class="text-right">
+          <p class="text-sm font-extrabold text-petgo-forest">Rp 145.000</p>
+          <input type="radio" name="pkg" value="Full Grooming & Styling|145000" class="accent-petgo-sage mt-1" />
+        </div>
+      </label>
+    </section>
+
+    <!-- Penjadwalan Fleksibel -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-3">
+      <h2 class="text-xs font-bold text-slate-800">Penjadwalan Fleksibel</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">Tanggal</label>
+          <input id="groom-date" type="date" class="w-full mt-1 bg-petgo-cream border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium" />
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">Slot Jam Kedatangan</label>
+          <select id="groom-slot" class="w-full mt-1 bg-petgo-cream border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium">
+            <option>09:00 WIB</option>
+            <option>11:30 WIB</option>
+            <option>14:00 WIB</option>
+            <option>16:30 WIB</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <button onclick="bookGroom()" class="w-full bg-petgo-rose hover:bg-petgo-berry text-white font-bold text-sm py-3.5 rounded-xl shadow-xs transition">
+      Pesan PetGroom Sekarang
+    </button>
+
+    <div id="groom-confirm" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900"></div>
+  </main>
+
+  <script type="module">
+    import { watchAuthState } from "./firebase-config.js";
+    import { getActivePet, addOrder } from "./pet-store.js";
+
+    let currentUser = null;
+    let activePet = null;
+
+    watchAuthState((user) => {
+      if (!user) return window.smoothNavigate("onboarding.html", true);
+      currentUser = user;
+      activePet = getActivePet(user);
+      if (!activePet) return window.smoothNavigate("create-pet.html", true);
+
+      document.getElementById("pet-integration").innerHTML = `
+        <p class="text-xs font-extrabold text-slate-900">Info Otomatis untuk Groomer (${activePet.emoji} ${activePet.name})</p>
+        <p class="text-xs text-slate-700">Karakter: <strong>${activePet.character}</strong> • Hindari alergen: <strong>${activePet.allergy}</strong></p>
+      `;
+      lucide.createIcons();
+    });
+
+    window.bookGroom = () => {
+      const selected = document.querySelector('input[name="pkg"]:checked').value;
+      const [pkgName, price] = selected.split("|");
+      const slot = document.getElementById("groom-slot").value;
+      addOrder(currentUser, {
+        service: "PetGroom",
+        detail: `${pkgName} (${activePet.name} • ${slot})`,
+        total: Number(price)
+      });
+      const box = document.getElementById("groom-confirm");
+      box.innerHTML = `<strong>Booking PetGroom Berhasil!</strong> Paket <strong>${pkgName}</strong> untuk <strong>${activePet.name}</strong> dijadwalkan pukul ${slot}. Groomer telah menerima catatan alergi & karakter anabulmu.`;
+      box.classList.remove("hidden");
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetMart - Belanja Kebutuhan Harian Instan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="page-transition.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+          },
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
+
+  <main class="w-full max-w-md md:max-w-3xl mx-auto flex-1 px-5 pt-6 pb-28 space-y-5">
+    <div class="flex items-center justify-between">
+      <a href="home.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-petgo-forest transition">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i> Home
+      </a>
+      <span class="text-xs font-bold text-petgo-forest bg-petgo-sage/15 px-3 py-1 rounded-full">Pengiriman Instan &lt; 1 Jam</span>
+    </div>
+
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900">PetMart</h1>
+      <p class="text-xs text-slate-500 mt-1">Terhubung dengan Pet Shop terdekat — kirim cepat barang berat seperti pasir & karung makanan.</p>
+    </div>
+
+    <!-- Rekomendasi Pintar Berbasis Pet ID -->
+    <div id="smart-banner" class="bg-petgo-blush/40 border border-petgo-rose/40 rounded-2xl p-3.5 text-xs text-slate-800"></div>
+
+    <!-- Search & Filter Kategori -->
+    <div class="space-y-3">
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input id="search-input" type="text" oninput="renderProducts()" placeholder="Cari pasir kucing, pakan hypoallergenic, vitamin..." class="w-full bg-white border border-slate-200/80 rounded-xl py-3 pl-10 pr-4 text-sm focus:outline-none focus:border-petgo-sage" />
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        <button onclick="setCat('Semua', this)" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-sage text-white">Semua</button>
+        <button onclick="setCat('Makanan', this)" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Makanan</button>
+        <button onclick="setCat('Vitamin', this)" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Vitamin</button>
+        <button onclick="setCat('Obat', this)" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Obat</button>
+        <button onclick="setCat('Perlengkapan', this)" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Perlengkapan</button>
+      </div>
+    </div>
+
+    <!-- Product Grid -->
+    <section id="product-grid" class="grid grid-cols-2 md:grid-cols-3 gap-3.5"></section>
+  </main>
+
+  <!-- Sticky Checkout Bar -->
+  <div id="cart-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-petgo-forest text-white rounded-2xl px-4 py-3 shadow-lg flex items-center justify-between z-40">
+    <div>
+      <p id="cart-count" class="text-[11px] text-white/80 font-medium">0 item • Pet Shop Terdekat</p>
+      <p id="cart-total" class="text-sm font-extrabold">Rp 0</p>
+    </div>
+    <button onclick="checkoutCart()" class="bg-petgo-rose hover:bg-petgo-berry text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+      Checkout Instan
+    </button>
+  </div>
+
+  <script type="module">
+    import { watchAuthState } from "./firebase-config.js";
+    import { getActivePet, addOrder } from "./pet-store.js";
+
+    const products = [
+      { id: 1, name: "Hypoallergenic Salmon 2kg", cat: "Makanan", shop: "MeowMart Kemang (0.8 km)", price: 185000, tag: "Cocok Pet ID", emoji: "🐟" },
+      { id: 2, name: "Pasir Tofu Clumping 7L", cat: "Perlengkapan", shop: "MeowMart Kemang (0.8 km)", price: 68000, tag: "Instant", emoji: "🪣" },
+      { id: 3, name: "Urinary Care Dry Food 1.5kg", cat: "Makanan", shop: "PawHouse (1.2 km)", price: 210000, tag: "Cocok Pet ID", emoji: "🥣" },
+      { id: 4, name: "Omega-3 Coat Vitamin", cat: "Vitamin", shop: "PawHouse (1.2 km)", price: 79000, tag: "Best Seller", emoji: "💊" },
+      { id: 5, name: "Tetes Anti-Kutu & Tungau", cat: "Obat", shop: "VetShop (1.5 km)", price: 95000, tag: "Resep Aman", emoji: "🩺" },
+      { id: 6, name: "Pet Carrier Travel XL", cat: "Perlengkapan", shop: "MeowMart Kemang (0.8 km)", price: 240000, tag: "Instant", emoji: "🧳" }
+    ];
+
+    let currentUser = null;
+    let activePet = null;
+    let currentCat = "Semua";
+    const cart = {};
+
+    watchAuthState((user) => {
+      if (!user) return window.smoothNavigate("onboarding.html", true);
+      currentUser = user;
+      activePet = getActivePet(user);
+      if (!activePet) return window.smoothNavigate("create-pet.html", true);
+
+      document.getElementById("smart-banner").innerHTML = `
+        <strong>Rekomendasi Pintar untuk ${activePet.emoji} ${activePet.name}:</strong>
+        Menampilkan produk aman untuk ras <strong>${activePet.breed}</strong> (Alergi: <strong>${activePet.allergy}</strong>).
+      `;
+      renderProducts();
+      lucide.createIcons();
+    });
+
+    window.setCat = (cat, btn) => {
+      currentCat = cat;
+      document.querySelectorAll(".cat-btn").forEach((b) => {
+        b.className = "cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600";
+      });
+      btn.className = "cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-sage text-white";
+      renderProducts();
+    };
+
+    window.renderProducts = () => {
+      const q = document.getElementById("search-input").value.toLowerCase();
+      const filtered = products.filter((p) =>
+        (currentCat === "Semua" || p.cat === currentCat) &&
+        p.name.toLowerCase().includes(q)
+      );
+      document.getElementById("product-grid").innerHTML = filtered.map((p) => `
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="h-24 rounded-xl bg-petgo-cream flex items-center justify-center text-4xl relative">
+              ${p.emoji}
+              <span class="absolute top-2 left-2 text-[9px] font-bold bg-petgo-sage/15 text-petgo-forest px-2 py-0.5 rounded-full">${p.tag}</span>
+            </div>
+            <p class="text-xs font-extrabold text-slate-900 mt-2.5 line-clamp-2">${p.name}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">${p.shop}</p>
+          </div>
+          <div class="flex items-center justify-between mt-3">
+            <span class="text-xs font-extrabold text-petgo-berry">Rp ${p.price.toLocaleString("id-ID")}</span>
+            <button onclick="addToCart(${p.id})" class="w-7 h-7 rounded-lg bg-petgo-sage hover:bg-petgo-forest text-white font-bold text-sm flex items-center justify-center">+</button>
+          </div>
+        </div>
+      `).join("");
+    };
+
+    window.addToCart = (id) => {
+      cart[id] = (cart[id] || 0) + 1;
+      updateCartBar();
+    };
+
+    function updateCartBar() {
+      let count = 0;
+      let total = 0;
+      for (const [id, qty] of Object.entries(cart)) {
+        const prod = products.find((p) => p.id === Number(id));
+        if (prod) {
+          count += qty;
+          total += prod.price * qty;
+        }
+      }
+      const bar = document.getElementById("cart-bar");
+      if (count === 0) return bar.classList.add("hidden");
+      bar.classList.remove("hidden");
+      document.getElementById("cart-count").textContent = `${count} item • Pengiriman Instan`;
+      document.getElementById("cart-total").textContent = `Rp ${total.toLocaleString("id-ID")}`;
+    }
+
+    window.checkoutCart = () => {
+      let total = 0;
+      let count = 0;
+      for (const [id, qty] of Object.entries(cart)) {
+        const prod = products.find((p) => p.id === Number(id));
+        if (prod) {
+          count += qty;
+          total += prod.price * qty;
+        }
+      }
+      addOrder(currentUser, { service: "PetMart", detail: `${count} produk instan (${activePet.name})`, total });
+      alert(`Checkout berhasil! ${count} produk sedang disiapkan oleh Pet Shop terdekat.`);
+      window.smoothNavigate("home.html", true);
+    };
+  </script>
+</body>
+</html>

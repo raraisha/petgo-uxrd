@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetWalk & PetSitter - Jasa Jalan & Penjaga Harian</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="page-transition.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+          },
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
+
+  <main class="w-full max-w-md md:max-w-2xl mx-auto flex-1 px-5 pt-6 pb-12 space-y-5">
+    <div class="flex items-center justify-between">
+      <a href="home.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-petgo-forest transition">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i> Home
+      </a>
+      <span class="text-xs font-bold text-petgo-forest bg-petgo-sage/15 px-3 py-1 rounded-full">Walker Terverifikasi</span>
+    </div>
+
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900">PetWalk & PetSitter</h1>
+      <p class="text-xs text-slate-500 mt-1">Dog walking dengan pelacakan rute GPS atau kunjungan penjaga harian ke rumah.</p>
+    </div>
+
+    <div id="attached-pet" class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-xs"></div>
+
+    <!-- Mode Toggle -->
+    <div class="grid grid-cols-2 gap-2.5 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs">
+      <button type="button" onclick="setWalkMode('walk', this)" class="wmode-btn py-2.5 rounded-xl text-xs font-bold bg-petgo-sage text-white transition">
+        Dog Walking (GPS)
+      </button>
+      <button type="button" onclick="setWalkMode('sit', this)" class="wmode-btn py-2.5 rounded-xl text-xs font-bold text-slate-600 transition">
+        Drop-in Visit (PetSitter)
+      </button>
+    </div>
+
+    <!-- Dog Walking Panel -->
+    <section id="walk-panel" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-3">
+        <h2 class="text-xs font-bold text-slate-800">Durasi Jalan Santai</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="setWalkDur('30 Menit', 45000, this)" class="wdur-btn py-2.5 rounded-xl text-xs font-bold bg-petgo-sage text-white">30 Menit<br><span class="font-normal">Rp 45rb</span></button>
+          <button type="button" onclick="setWalkDur('60 Menit', 75000, this)" class="wdur-btn py-2.5 rounded-xl text-xs font-bold bg-petgo-cream border border-slate-200 text-slate-700">60 Menit<br><span class="font-normal">Rp 75rb</span></button>
+          <button type="button" onclick="setWalkDur('90 Menit', 105000, this)" class="wdur-btn py-2.5 rounded-xl text-xs font-bold bg-petgo-cream border border-slate-200 text-slate-700">90 Menit<br><span class="font-normal">Rp 105rb</span></button>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70 flex items-center gap-3 text-xs text-slate-700">
+          <i data-lucide="map" class="w-5 h-5 text-petgo-forest shrink-0"></i>
+          <span>Dilengkapi pelacakan rute GPS langsung di sekitar area rumahmu.</span>
+        </div>
+      </div>
+      <button onclick="bookWalk('Dog Walking')" class="w-full bg-petgo-sage hover:bg-petgo-forest text-white font-bold text-sm py-3.5 rounded-xl transition">
+        Pesan Dog Walker
+      </button>
+    </section>
+
+    <!-- Drop-in Visit Panel -->
+    <section id="sit-panel" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-3">
+        <h2 class="text-xs font-bold text-slate-800">Tugas Kunjungan Singkat (Drop-in Visit)</h2>
+        <div class="space-y-2 text-xs text-slate-700">
+          <label class="flex items-center gap-2.5"><input type="checkbox" checked class="accent-petgo-rose w-4 h-4" /> Memberi makan & ganti air minum segar</label>
+          <label class="flex items-center gap-2.5"><input type="checkbox" checked class="accent-petgo-rose w-4 h-4" /> Membersihkan litter box / area kandang</label>
+          <label class="flex items-center gap-2.5"><input type="checkbox" checked class="accent-petgo-rose w-4 h-4" /> Kirim foto & video kondisi anabul</label>
+        </div>
+      </div>
+      <button onclick="bookWalk('Drop-in Visit PetSitter')" class="w-full bg-petgo-rose hover:bg-petgo-berry text-white font-bold text-sm py-3.5 rounded-xl transition">
+        Pesan PetSitter • Rp 65.000
+      </button>
+    </section>
+
+    <div id="walk-confirm" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900"></div>
+  </main>
+
+  <script type="module">
+    import { watchAuthState } from "./firebase-config.js";
+    import { getActivePet, addOrder } from "./pet-store.js";
+
+    let currentUser = null;
+    let activePet = null;
+    let walkLabel = "30 Menit";
+    let walkPrice = 45000;
+
+    watchAuthState((user) => {
+      if (!user) return window.smoothNavigate("onboarding.html", true);
+      currentUser = user;
+      activePet = getActivePet(user);
+      if (!activePet) return window.smoothNavigate("create-pet.html", true);
+
+      document.getElementById("attached-pet").innerHTML = `
+        <p class="text-xs font-extrabold text-slate-900">${activePet.emoji} ${activePet.name} • ${activePet.breed}</p>
+        <p class="text-[11px] text-slate-500">Karakter: ${activePet.character} • Alergi: ${activePet.allergy}</p>
+      `;
+      lucide.createIcons();
+    });
+
+    window.setWalkMode = (mode, btn) => {
+      document.querySelectorAll(".wmode-btn").forEach((b) => {
+        b.className = "wmode-btn py-2.5 rounded-xl text-xs font-bold text-slate-600 transition";
+      });
+      btn.className = "wmode-btn py-2.5 rounded-xl text-xs font-bold bg-petgo-sage text-white transition";
+      document.getElementById("walk-panel").classList.toggle("hidden", mode !== "walk");
+      document.getElementById("sit-panel").classList.toggle("hidden", mode !== "sit");
+    };
+
+    window.setWalkDur = (label, price, btn) => {
+      walkLabel = label;
+      walkPrice = price;
+      document.querySelectorAll(".wdur-btn").forEach((b) => {
+        b.className = "wdur-btn py-2.5 rounded-xl text-xs font-bold bg-petgo-cream border border-slate-200 text-slate-700";
+      });
+      btn.className = "wdur-btn py-2.5 rounded-xl text-xs font-bold bg-petgo-sage text-white";
+    };
+
+    window.bookWalk = (type) => {
+      const total = type === "Dog Walking" ? walkPrice : 65000;
+      addOrder(currentUser, { service: "PetWalk", detail: `${type} (${activePet.name})`, total });
+      const box = document.getElementById("walk-confirm");
+      box.innerHTML = `<strong>Pesanan ${type} Berhasil!</strong> Mitra terverifikasi segera menuju lokasi untuk <strong>${activePet.name}</strong>.`;
+      box.classList.remove("hidden");
+    };
+  </script>
+</body>
+</html>

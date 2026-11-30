@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In - PetGo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="page-transition.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            petgo: {
+              blush: '#F7DCE3',
+              rose: '#DE9BAE',
+              berry: '#CE718F',
+              sage: '#769A72',
+              forest: '#416B51',
+              cream: '#FFFCF1'
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
+
+  <main class="w-full max-w-md mx-auto flex-1 flex flex-col justify-between px-6 pt-7 pb-8">
+    <div>
+      <!-- Top Back Arrow -->
+      <a
+        href="onboarding.html"
+        aria-label="Kembali"
+        class="inline-flex items-center justify-center text-slate-700 hover:text-petgo-forest transition -ml-1 p-1"
+      >
+        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+      </a>
+
+      <!-- Centered Logo & Welcome back -->
+      <div class="flex flex-col items-center mt-4 mb-8">
+        <img
+          src="assets/splash-logo.png"
+          alt="Pet Go - Save ur time, Love ur pets"
+          class="w-44 sm:w-48 h-auto select-none pointer-events-none"
+        />
+        <p class="text-sm font-bold text-slate-600 mt-4">Welcome back</p>
+      </div>
+
+      <!-- Status / Error Alert -->
+      <div id="status-box" class="hidden mb-4 p-3 rounded-xl text-xs font-medium"></div>
+
+      <!-- Sign In Form -->
+      <form id="signin-form" class="space-y-4">
+        <!-- Email -->
+        <div>
+          <label for="email" class="block text-xs font-bold text-slate-800 mb-1.5">Email</label>
+          <input
+            id="email"
+            type="email"
+            required
+            placeholder="Enter your email"
+            class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage focus:ring-2 focus:ring-petgo-sage/25 transition"
+          />
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label for="password" class="block text-xs font-bold text-slate-800 mb-1.5">Password</label>
+          <div class="relative">
+            <input
+              id="password"
+              type="password"
+              required
+              placeholder="Enter your password"
+              class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-3 pr-10 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage focus:ring-2 focus:ring-petgo-sage/25 transition"
+            />
+            <button
+              type="button"
+              onclick="togglePassword('password', this)"
+              class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
+              aria-label="Tampilkan password"
+            >
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="flex justify-end mt-2">
+            <button
+              type="button"
+              id="forgot-btn"
+              class="text-xs font-bold text-slate-800 hover:text-petgo-forest transition"
+            >
+              Forgot Password
+            </button>
+          </div>
+        </div>
+
+        <!-- Sign In Button -->
+        <div class="pt-4">
+          <button
+            id="submit-btn"
+            type="submit"
+            class="w-full bg-petgo-sage hover:bg-petgo-forest active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-xs transition"
+          >
+            Sign In
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <p class="text-center text-xs text-slate-500 mt-8">
+      Don't have an account?
+      <a href="signup.html" class="font-bold text-petgo-berry hover:underline">Sign Up</a>
+    </p>
+  </main>
+
+  <script>
+    lucide.createIcons();
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const isPassword = input.type === "password";
+      input.type = isPassword ? "text" : "password";
+      btn.innerHTML = `<i data-lucide="${isPassword ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+      lucide.createIcons();
+    }
+  </script>
+
+  <script type="module">
+    import { loginUser, resetPassword, watchAuthState, isFirebaseConfigured } from "./firebase-config.js";
+
+    watchAuthState((user) => {
+      if (user) {
+        window.smoothNavigate("home.html", true);
+      }
+    });
+
+    const form = document.getElementById("signin-form");
+    const statusBox = document.getElementById("status-box");
+    const submitBtn = document.getElementById("submit-btn");
+    const forgotBtn = document.getElementById("forgot-btn");
+
+    function showStatus(msg, isSuccess = false) {
+      statusBox.textContent = msg;
+      statusBox.className = isSuccess
+        ? "mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-700"
+        : "mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700";
+    }
+
+    function mapFirebaseError(err) {
+      const code = err?.code || "";
+      switch (code) {
+        case "auth/invalid-credential":
+        case "auth/user-not-found":
+        case "auth/wrong-password":
+          return "Email atau password salah.";
+        case "auth/invalid-email":
+          return "Format email tidak valid.";
+        case "auth/too-many-requests":
+          return "Terlalu banyak percobaan gagal. Coba lagi beberapa saat.";
+        case "auth/operation-not-allowed":
+          return "Login Email/Password belum diaktifkan di Firebase Console (Authentication → Sign-in method).";
+        case "auth/operation-not-supported-in-this-environment":
+          return "Jalankan web lewat Live Server / http://localhost (jangan dibuka langsung sebagai file://).";
+        default:
+          return `Gagal masuk (${code || err?.message || "unknown error"}).`;
+      }
+    }
+
+    forgotBtn.addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+      if (!email) {
+        showStatus("Masukkan email kamu terlebih dahulu untuk reset password.");
+        return;
+      }
+
+      if (!isFirebaseConfigured) {
+        showStatus("Fitur Forgot Password akan aktif setelah firebase-config.js diisi.", true);
+        return;
+      }
+
+      try {
+        await resetPassword(email);
+        showStatus(`Link reset password telah dikirim ke ${email}.`, true);
+      } catch (err) {
+        showStatus(mapFirebaseError(err));
+      }
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusBox.classList.add("hidden");
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Signing in...";
+
+      try {
+        await loginUser(email, password);
+        window.smoothNavigate("home.html", true);
+      } catch (err) {
+        console.error("SignIn error:", err);
+        showStatus(mapFirebaseError(err));
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign In";
+      }
+    });
+  </script>
+</body>
+</html>

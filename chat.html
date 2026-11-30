@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat - PetGo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="page-transition.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+          },
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
+
+  <div id="petgo-top-nav"></div>
+
+  <main class="w-full max-w-md md:max-w-3xl mx-auto flex-1 px-5 pt-6 pb-24 md:pb-12 space-y-5">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900">Chat</h1>
+      <p class="text-xs text-slate-500 mt-0.5">Komunikasi langsung dengan dokter, driver, groomer, dan trainer.</p>
+    </div>
+
+    <!-- Chat List View -->
+    <section id="chat-list" class="space-y-2.5"></section>
+
+    <!-- Active Chat Thread View -->
+    <section id="chat-room" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-petgo-cream/60">
+        <div class="flex items-center gap-3">
+          <button onclick="closeChat()" class="p-1.5 rounded-lg hover:bg-white text-slate-600">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div>
+            <p id="room-name" class="text-sm font-extrabold text-slate-900">-</p>
+            <p id="room-role" class="text-[11px] text-petgo-sage font-semibold">-</p>
+          </div>
+        </div>
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+      </div>
+
+      <div id="room-messages" class="p-4 space-y-2.5 h-64 overflow-y-auto bg-petgo-cream/30 text-xs"></div>
+
+      <form onsubmit="sendMessage(event)" class="p-3 border-t border-slate-100 flex items-center gap-2 bg-white">
+        <input id="msg-input" type="text" placeholder="Tulis pesan..." class="flex-1 bg-petgo-cream border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-petgo-sage" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-petgo-sage hover:bg-petgo-forest text-white text-xs font-bold transition">
+          Kirim
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <div id="petgo-bottom-nav"></div>
+
+  <script type="module">
+    import { watchAuthState, logoutUser } from "./firebase-config.js";
+    import { getActivePet } from "./pet-store.js";
+    import { renderNavbar } from "./components/navbar.js";
+
+    const threads = [
+      {
+        id: 1,
+        name: "drh. Amanda Putri",
+        role: "PetVet Telemedicine",
+        initials: "AP",
+        badgeBg: "bg-petgo-blush text-petgo-berry",
+        time: "Baru saja",
+        unread: true,
+        messages: [
+          { from: "partner", text: "Halo! Saya sudah terima data Pet ID anabul kamu. Ada keluhan apa hari ini?" }
+        ]
+      },
+      {
+        id: 2,
+        name: "Budi Santoso",
+        role: "PetRide Driver • PetBox",
+        initials: "BS",
+        badgeBg: "bg-petgo-sage/20 text-petgo-forest",
+        time: "14:20",
+        unread: false,
+        messages: [
+          { from: "partner", text: "Siap kak, saya sudah siapkan pet carrier bersih dan AC sejuk." }
+        ]
+      },
+      {
+        id: 3,
+        name: "Groomer Sinta",
+        role: "PetGroom Home Service",
+        initials: "GS",
+        badgeBg: "bg-amber-100 text-amber-800",
+        time: "Kemarin",
+        unread: false,
+        messages: [
+          { from: "partner", text: "Terima kasih sudah pakai PetGroom! Jangan lupa sisir bulunya rutin ya kak." }
+        ]
+      }
+    ];
+
+    let activeThreadId = null;
+
+    watchAuthState((user) => {
+      if (!user) return window.smoothNavigate("onboarding.html", true);
+      if (!getActivePet(user)) return window.smoothNavigate("create-pet.html", true);
+
+      renderNavbar({
+        activeTab: "chat",
+        user,
+        onLogout: async () => {
+          await logoutUser();
+          window.smoothNavigate("onboarding.html", true);
+        }
+      });
+      renderList();
+    });
+
+    function renderList() {
+      document.getElementById("chat-list").innerHTML = threads.map((t) => {
+        const lastMsg = t.messages[t.messages.length - 1].text;
+        return `
+          <button onclick="openChat(${t.id})" class="w-full text-left bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:border-petgo-rose transition flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-full ${t.badgeBg} font-extrabold text-xs flex items-center justify-center shrink-0">${t.initials}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <p class="text-sm font-extrabold text-slate-900 truncate">${t.name}</p>
+                  ${t.unread ? '<span class="w-2 h-2 rounded-full bg-petgo-berry shrink-0"></span>' : ''}
+                </div>
+                <p class="text-[11px] font-semibold text-petgo-sage">${t.role}</p>
+                <p class="text-xs text-slate-500 truncate mt-0.5">${lastMsg}</p>
+              </div>
+            </div>
+            <span class="text-[10px] text-slate-400 shrink-0">${t.time}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    window.openChat = (id) => {
+      activeThreadId = id;
+      const t = threads.find((x) => x.id === id);
+      if (!t) return;
+      t.unread = false;
+      document.getElementById("chat-list").classList.add("hidden");
+      document.getElementById("chat-room").classList.remove("hidden");
+      document.getElementById("room-name").textContent = t.name;
+      document.getElementById("room-role").textContent = t.role;
+      renderMessages(t);
+      lucide.createIcons();
+    };
+
+    window.closeChat = () => {
+      document.getElementById("chat-room").classList.add("hidden");
+      document.getElementById("chat-list").classList.remove("hidden");
+      renderList();
+    };
+
+    function renderMessages(t) {
+      const box = document.getElementById("room-messages");
+      box.innerHTML = t.messages.map((m) => `
+        <div class="flex ${m.from === "me" ? "justify-end" : "justify-start"}">
+          <div class="max-w-[78%] px-3.5 py-2.5 rounded-2xl ${
+            m.from === "me"
+              ? "bg-petgo-sage text-white rounded-br-xs"
+              : "bg-white border border-slate-200/80 text-slate-800 rounded-bl-xs"
+          }">
+            ${m.text}
+          </div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.sendMessage = (e) => {
+      e.preventDefault();
+      const input = document.getElementById("msg-input");
+      const text = input.value.trim();
+      if (!text || !activeThreadId) return;
+      const t = threads.find((x) => x.id === activeThreadId);
+      t.messages.push({ from: "me", text });
+      input.value = "";
+      renderMessages(t);
+    };
+  </script>
+</body>
+</html>

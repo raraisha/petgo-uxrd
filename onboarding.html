@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to PetGo</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="page-transition.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            petgo: {
+              blush: '#F7DCE3',
+              rose: '#DE9BAE',
+              berry: '#CE718F',
+              sage: '#769A72',
+              forest: '#416B51',
+              cream: '#FFFCF1'
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
+
+  <main class="w-full max-w-md mx-auto flex-1 flex flex-col justify-between px-7 pt-10 pb-8">
+
+    <!-- Top: Photo Carousel + Dots -->
+    <section class="flex flex-col items-center">
+      <div
+        id="carousel-frame"
+        class="w-64 sm:w-72 aspect-[3/4] rounded-2xl overflow-hidden border border-slate-200/80 bg-white shadow-sm relative cursor-pointer select-none"
+        onclick="nextSlide()"
+        title="Ketuk untuk melihat foto berikutnya"
+      >
+        <img
+          id="slide-img"
+          src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80"
+          alt="PetGo Slide 1"
+          class="w-full h-full object-cover transition-opacity duration-300"
+        />
+        <span
+          id="slide-badge"
+          class="absolute bottom-3 right-3 bg-white/85 backdrop-blur-xs text-[11px] font-semibold text-slate-600 px-2.5 py-1 rounded-full shadow-xs"
+        >
+          1 / 3
+        </span>
+      </div>
+
+      <!-- 3 Indicator Dots -->
+      <div class="flex items-center justify-center gap-2 mt-5" role="tablist" aria-label="Slide onboarding">
+        <button onclick="setSlide(0)" id="dot-0" aria-label="Slide 1" class="w-2.5 h-2.5 rounded-full bg-petgo-berry transition-all"></button>
+        <button onclick="setSlide(1)" id="dot-1" aria-label="Slide 2" class="w-2 h-2 rounded-full bg-petgo-blush hover:bg-petgo-rose transition-all"></button>
+        <button onclick="setSlide(2)" id="dot-2" aria-label="Slide 3" class="w-2 h-2 rounded-full bg-petgo-blush hover:bg-petgo-rose transition-all"></button>
+      </div>
+    </section>
+
+    <!-- Middle: Headline & Subtitle -->
+    <section class="text-center px-2 my-6">
+      <h1 id="slide-title" class="text-[26px] sm:text-3xl font-extrabold tracking-tight text-slate-900 leading-tight">
+        Everything for your pet,<br />in one place.
+      </h1>
+      <p id="slide-subtitle" class="text-sm text-slate-500 mt-3 leading-relaxed max-w-xs mx-auto">
+        From everyday care to every adventure. A happier life for you and your pet.
+      </p>
+    </section>
+
+    <!-- Bottom: Sign Up & Sign In Buttons -->
+    <section class="flex flex-col gap-3 w-full">
+      <a
+        href="signup.html"
+        class="w-full text-center bg-petgo-rose hover:bg-petgo-berry active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-xs transition"
+      >
+        Sign Up
+      </a>
+      <a
+        href="signin.html"
+        class="w-full text-center bg-petgo-sage hover:bg-petgo-forest active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-xs transition"
+      >
+        Sign In
+      </a>
+    </section>
+
+  </main>
+
+  <script type="module">
+    import { watchAuthState } from "./firebase-config.js";
+
+    // Jika user ternyata sudah login, langsung arahkan ke home.html
+    watchAuthState((user) => {
+      if (user) {
+        window.smoothNavigate("home.html", true);
+      }
+    });
+  </script>
+
+  <script>
+    const slides = [
+      {
+        img: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80",
+        alt: "Happy dog with PetGo",
+        title: "Everything for your pet,<br />in one place.",
+        subtitle: "From everyday care to every adventure. A happier life for you and your pet."
+      },
+      {
+        img: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80",
+        alt: "Cute cat care with PetGo",
+        title: "Care, comfort, and<br />convenience.",
+        subtitle: "From Grooming, pet taxis, hotels, and vet care, all just a few taps away."
+      },
+      {
+        img: "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=600&q=80",
+        alt: "Pet adventures with Petgo",
+        title: "Your Pet deserves the<br />best care.",
+        subtitle: "Track health records, daily essentials, and pet-friendly stays effortlessly."
+      }
+    ];
+
+    let currentSlide = 0;
+
+    function setSlide(index) {
+      currentSlide = index;
+      const img = document.getElementById("slide-img");
+      const badge = document.getElementById("slide-badge");
+      const title = document.getElementById("slide-title");
+      const subtitle = document.getElementById("slide-subtitle");
+
+      img.classList.add("opacity-0");
+      setTimeout(() => {
+        img.src = slides[index].img;
+        img.alt = slides[index].alt;
+        badge.textContent = `${index + 1} / ${slides.length}`;
+        title.innerHTML = slides[index].title;
+        subtitle.textContent = slides[index].subtitle;
+        img.classList.remove("opacity-0");
+      }, 150);
+
+      for (let i = 0; i < slides.length; i++) {
+        const dot = document.getElementById(`dot-${i}`);
+        dot.className = i === index
+          ? "w-2.5 h-2.5 rounded-full bg-petgo-berry transition-all"
+          : "w-2 h-2 rounded-full bg-petgo-blush hover:bg-petgo-rose transition-all";
+      }
+    }
+
+    function nextSlide() {
+      setSlide((currentSlide + 1) % slides.length);
+    }
+
+    // Auto-slide setiap 4 detik
+    setInterval(nextSlide, 4000);
+  </script>
+</body>
+</html>

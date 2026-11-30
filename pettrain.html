@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetTrain - Pelatihan & Koreksi Perilaku</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="page-transition.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+          },
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
+
+  <main class="w-full max-w-md md:max-w-2xl mx-auto flex-1 px-5 pt-6 pb-12 space-y-5">
+    <div class="flex items-center justify-between">
+      <a href="home.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-petgo-forest transition">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i> Home
+      </a>
+      <span class="text-xs font-bold text-petgo-berry bg-petgo-blush/70 px-3 py-1 rounded-full">Trainer Bersertifikat</span>
+    </div>
+
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900">PetTrain</h1>
+      <p class="text-xs text-slate-500 mt-1">Sesi pelatihan kepatuhan dasar, sosialisasi, & koreksi perilaku bersama trainer ahli.</p>
+    </div>
+
+    <div id="attached-pet" class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-xs"></div>
+
+    <!-- Pilihan Kelas: Privat vs Grup -->
+    <div class="grid grid-cols-2 gap-3">
+      <button type="button" onclick="setClass('Sesi Privat (1-on-1)', 180000, this)" class="tclass-btn text-left bg-white border-2 border-petgo-sage rounded-2xl p-3.5 shadow-xs">
+        <p class="text-sm font-extrabold text-slate-900">Sesi Privat</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Trainer datang ke rumah (1-on-1)</p>
+        <p class="text-xs font-extrabold text-petgo-forest mt-2">Rp 180.000 / sesi</p>
+      </button>
+      <button type="button" onclick="setClass('Kelas Grup Sosialisasi', 110000, this)" class="tclass-btn text-left bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs">
+        <p class="text-sm font-extrabold text-slate-900">Kelas Grup</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Latihan sosialisasi bersama pet lain</p>
+        <p class="text-xs font-extrabold text-petgo-berry mt-2">Rp 110.000 / sesi</p>
+      </button>
+    </div>
+
+    <!-- Fokus Pelatihan -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-2.5">
+      <h2 class="text-xs font-bold text-slate-800">Fokus Materi Pelatihan</h2>
+      <select id="train-focus" class="w-full bg-petgo-cream border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium">
+        <option>Kepatuhan Dasar (Sit, Stay, Come)</option>
+        <option>Koreksi Perilaku (Menggigit / Agresif)</option>
+        <option>Toilet Training (Berhenti Buang Air Sembarangan)</option>
+        <option>Sosialisasi dengan Hewan & Orang Baru</option>
+      </select>
+    </section>
+
+    <button onclick="bookTrain()" class="w-full bg-petgo-rose hover:bg-petgo-berry text-white font-bold text-sm py-3.5 rounded-xl shadow-xs transition">
+      Jadwalkan Sesi PetTrain
+    </button>
+
+    <div id="train-confirm" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900"></div>
+
+    <!-- Laporan Progres Latihan -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-extrabold text-slate-900">Contoh Laporan Progres Latihan</h3>
+        <span class="text-[10px] font-bold text-petgo-forest bg-petgo-sage/15 px-2.5 py-0.5 rounded-full">Evaluasi Trainer</span>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        <strong>Sesi #1 — Coach Kevin:</strong> Anabul sudah merespons perintah <em>"Sit"</em> 8/10 kali dengan reward snack. Lanjutkan latihan 10 menit setiap pagi di rumah.
+      </p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { watchAuthState } from "./firebase-config.js";
+    import { getActivePet, addOrder } from "./pet-store.js";
+
+    let currentUser = null;
+    let activePet = null;
+    let className = "Sesi Privat (1-on-1)";
+    let classPrice = 180000;
+
+    watchAuthState((user) => {
+      if (!user) return window.smoothNavigate("onboarding.html", true);
+      currentUser = user;
+      activePet = getActivePet(user);
+      if (!activePet) return window.smoothNavigate("create-pet.html", true);
+
+      document.getElementById("attached-pet").innerHTML = `
+        <p class="text-xs font-extrabold text-slate-900">${activePet.emoji} ${activePet.name} • ${activePet.breed}</p>
+        <p class="text-[11px] text-slate-500">Karakter saat ini: ${activePet.character}</p>
+      `;
+      lucide.createIcons();
+    });
+
+    window.setClass = (name, price, btn) => {
+      className = name;
+      classPrice = price;
+      document.querySelectorAll(".tclass-btn").forEach((b) => {
+        b.className = "tclass-btn text-left bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs";
+      });
+      btn.className = "tclass-btn text-left bg-white border-2 border-petgo-sage rounded-2xl p-3.5 shadow-xs";
+    };
+
+    window.bookTrain = () => {
+      const focus = document.getElementById("train-focus").value;
+      addOrder(currentUser, { service: "PetTrain", detail: `${className} - ${focus} (${activePet.name})`, total: classPrice });
+      const box = document.getElementById("train-confirm");
+      box.innerHTML = `<strong>Jadwal PetTrain Dikonfirmasi!</strong> ${className} (${focus}) untuk <strong>${activePet.name}</strong>.`;
+      box.classList.remove("hidden");
+    };
+  </script>
+</body>
+</html>

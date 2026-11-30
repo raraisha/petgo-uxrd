@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buat Pet ID - PetGo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="page-transition.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            petgo: {
+              blush: '#F7DCE3',
+              rose: '#DE9BAE',
+              berry: '#CE718F',
+              sage: '#769A72',
+              forest: '#416B51',
+              cream: '#FFFCF1'
+            }
+          },
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
+
+  <main class="w-full max-w-md mx-auto flex-1 flex flex-col px-6 pt-7 pb-10">
+    <!-- Top Header -->
+    <div class="flex items-center justify-between">
+      <a id="back-btn" href="home.html" class="hidden inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-petgo-forest transition">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i> Kembali
+      </a>
+      <span class="text-xs font-bold uppercase tracking-wider text-petgo-forest bg-petgo-sage/15 px-3 py-1 rounded-full">
+        Master Profile Anabul
+      </span>
+    </div>
+
+    <div class="mt-5">
+      <h1 class="text-2xl font-extrabold text-slate-900">Buat Pet ID Dulu Yuk!</h1>
+      <p class="text-sm text-slate-500 mt-1 leading-relaxed">
+        Data ini otomatis dilampirkan saat kamu pesan PetRide, PetVet, PetGroom, hingga PetMart agar penanganan anabul selalu aman.
+      </p>
+    </div>
+
+    <form id="pet-form" class="mt-6 space-y-4">
+      <!-- Avatar Selector -->
+      <div>
+        <label class="block text-xs font-bold text-slate-800 mb-2">Pilih Jenis & Avatar Anabul</label>
+        <div class="grid grid-cols-4 gap-2.5">
+          <button type="button" onclick="selectAvatar('🐱', 'Kucing', this)" class="avatar-btn flex flex-col items-center py-3 rounded-xl bg-white border-2 border-petgo-sage shadow-xs transition">
+            <span class="text-2xl">🐱</span>
+            <span class="text-[11px] font-bold text-slate-800 mt-1">Kucing</span>
+          </button>
+          <button type="button" onclick="selectAvatar('🐶', 'Anjing', this)" class="avatar-btn flex flex-col items-center py-3 rounded-xl bg-white border border-slate-200 hover:border-petgo-rose transition">
+            <span class="text-2xl">🐶</span>
+            <span class="text-[11px] font-bold text-slate-700 mt-1">Anjing</span>
+          </button>
+          <button type="button" onclick="selectAvatar('🐰', 'Kelinci', this)" class="avatar-btn flex flex-col items-center py-3 rounded-xl bg-white border border-slate-200 hover:border-petgo-rose transition">
+            <span class="text-2xl">🐰</span>
+            <span class="text-[11px] font-bold text-slate-700 mt-1">Kelinci</span>
+          </button>
+          <button type="button" onclick="selectAvatar('🐹', 'Lainnya', this)" class="avatar-btn flex flex-col items-center py-3 rounded-xl bg-white border border-slate-200 hover:border-petgo-rose transition">
+            <span class="text-2xl">🐹</span>
+            <span class="text-[11px] font-bold text-slate-700 mt-1">Lainnya</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="pet-name" class="block text-xs font-bold text-slate-800 mb-1.5">Nama Anabul</label>
+          <input id="pet-name" type="text" required placeholder="Contoh: Mochi" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-petgo-sage focus:ring-2 focus:ring-petgo-sage/20" />
+        </div>
+        <div>
+          <label for="pet-breed" class="block text-xs font-bold text-slate-800 mb-1.5">Ras / Breed</label>
+          <input id="pet-breed" type="text" required placeholder="Contoh: Persian" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-petgo-sage focus:ring-2 focus:ring-petgo-sage/20" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="pet-dob" class="block text-xs font-bold text-slate-800 mb-1.5">Tanggal Lahir</label>
+          <input id="pet-dob" type="date" required class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-petgo-sage focus:ring-2 focus:ring-petgo-sage/20" />
+        </div>
+        <div>
+          <label for="pet-weight" class="block text-xs font-bold text-slate-800 mb-1.5">Berat Badan (kg)</label>
+          <input id="pet-weight" type="number" step="0.1" min="0.1" required placeholder="4.2" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-petgo-sage focus:ring-2 focus:ring-petgo-sage/20" />
+        </div>
+      </div>
+
+      <div>
+        <label for="pet-traits" class="block text-xs font-bold text-slate-800 mb-1.5">Ciri Fisik</label>
+        <input id="pet-traits" type="text" placeholder="Contoh: Bulu putih krem, kalung pink" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-petgo-sage focus:ring-2 focus:ring-petgo-sage/20" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-800 mb-1.5">Karakter (untuk Groomer & Mitra)</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="selectTrait('Jinak', this)" class="trait-btn py-2 rounded-lg text-xs font-bold bg-petgo-sage text-white transition">Jinak</button>
+          <button type="button" onclick="selectTrait('Penakut', this)" class="trait-btn py-2 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">Penakut</button>
+          <button type="button" onclick="selectTrait('Sensitif', this)" class="trait-btn py-2 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">Sensitif</button>
+        </div>
+      </div>
+
+      <div>
+        <label for="pet-allergy" class="block text-xs font-bold text-slate-800 mb-1.5">Alergi Makanan / Obat / Sampo</label>
+        <input id="pet-allergy" type="text" placeholder="Contoh: Ayam, Sampo wangi kuat (kosongkan jika tidak ada)" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-petgo-rose focus:ring-2 focus:ring-petgo-blush/50" />
+      </div>
+
+      <div>
+        <label for="pet-medical" class="block text-xs font-bold text-slate-800 mb-1.5">Riwayat Medis / Catatan</label>
+        <input id="pet-medical" type="text" placeholder="Contoh: Pernah flu kucing, sudah steril" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-petgo-sage focus:ring-2 focus:ring-petgo-sage/20" />
+      </div>
+
+      <div>
+        <label for="pet-vaccine" class="block text-xs font-bold text-slate-800 mb-1.5">Jadwal Vaksin / Obat Kutu Berikutnya</label>
+        <input id="pet-vaccine" type="date" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-petgo-sage focus:ring-2 focus:ring-petgo-sage/20" />
+      </div>
+
+      <div class="pt-3">
+        <button type="submit" class="w-full bg-petgo-rose hover:bg-petgo-berry active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-xs transition">
+          Simpan Pet ID & Masuk ke Home
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    lucide.createIcons();
+    let selectedEmoji = "🐱";
+    let selectedSpecies = "Kucing";
+    let selectedCharacter = "Jinak";
+
+    function selectAvatar(emoji, species, btn) {
+      selectedEmoji = emoji;
+      selectedSpecies = species;
+      document.querySelectorAll(".avatar-btn").forEach((b) => {
+        b.className = "avatar-btn flex flex-col items-center py-3 rounded-xl bg-white border border-slate-200 hover:border-petgo-rose transition";
+      });
+      btn.className = "avatar-btn flex flex-col items-center py-3 rounded-xl bg-white border-2 border-petgo-sage shadow-xs transition";
+    }
+
+    function selectTrait(trait, btn) {
+      selectedCharacter = trait;
+      document.querySelectorAll(".trait-btn").forEach((b) => {
+        b.className = "trait-btn py-2 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 transition";
+      });
+      btn.className = "trait-btn py-2 rounded-lg text-xs font-bold bg-petgo-sage text-white transition";
+    }
+  </script>
+
+  <script type="module">
+    import { watchAuthState } from "./firebase-config.js";
+    import { getPets, savePet } from "./pet-store.js";
+
+    let currentUser = null;
+
+    watchAuthState((user) => {
+      if (!user) {
+        window.smoothNavigate("onboarding.html", true);
+        return;
+      }
+      currentUser = user;
+      // Jika sudah punya Pet ID (misal menambah pet ke-2), tampilkan tombol kembali
+      if (getPets(user).length > 0) {
+        document.getElementById("back-btn").classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("pet-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      savePet(currentUser, {
+        emoji: selectedEmoji,
+        species: selectedSpecies,
+        name: document.getElementById("pet-name").value.trim(),
+        breed: document.getElementById("pet-breed").value.trim(),
+        dob: document.getElementById("pet-dob").value,
+        weight: document.getElementById("pet-weight").value,
+        traits: document.getElementById("pet-traits").value.trim() || "Tidak ada catatan khusus",
+        character: selectedCharacter,
+        allergy: document.getElementById("pet-allergy").value.trim() || "Tidak ada",
+        medicalHistory: document.getElementById("pet-medical").value.trim() || "Sehat",
+        nextVaccine: document.getElementById("pet-vaccine").value || "Belum dijadwalkan"
+      });
+
+      window.smoothNavigate("home.html", true);
+    });
+  </script>
+</body>
+</html>

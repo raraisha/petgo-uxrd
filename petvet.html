@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetVet - PetGo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="page-transition.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+          },
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
+
+  <main class="w-full max-w-md md:max-w-xl mx-auto flex-1 px-5 pt-5 pb-10 space-y-5">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="home.html" aria-label="Kembali ke Home" class="p-1 -ml-1 text-slate-700 hover:text-petgo-forest transition">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </a>
+        <h1 class="text-xl font-extrabold text-slate-900">PetVet</h1>
+      </div>
+      <img src="assets/splash-logo.png" alt="Pet Go" class="h-10 w-auto object-contain" />
+    </header>
+
+    <!-- Segmented Toggle: Home Visit vs Telemedicine -->
+    <div class="bg-white border border-slate-200/90 rounded-full p-1 grid grid-cols-2 shadow-xs">
+      <button type="button" onclick="setMode('Home Visit', this)" class="mode-btn py-2 rounded-full text-xs font-bold bg-petgo-sage text-white transition">
+        Home Visit
+      </button>
+      <button type="button" onclick="setMode('Telemedicine', this)" class="mode-btn py-2 rounded-full text-xs font-semibold text-slate-500 hover:text-slate-800 transition">
+        Telemedicine
+      </button>
+    </div>
+
+    <!-- Pet ID Circular Selector -->
+    <section class="space-y-2.5">
+      <h2 class="text-sm font-extrabold text-slate-900">Pet ID</h2>
+      <div id="pet-circles" class="flex items-center gap-5 overflow-x-auto pb-1"></div>
+    </section>
+
+    <!-- Main Symptoms -->
+    <section class="space-y-3">
+      <h2 class="text-sm font-extrabold text-slate-900">Main Symptoms</h2>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="toggleSymptom(this)" class="sym-chip py-2 rounded-full text-xs font-bold bg-petgo-sage text-white border border-petgo-sage transition">
+          Vomiting
+        </button>
+        <button type="button" onclick="toggleSymptom(this)" class="sym-chip py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-500 hover:border-petgo-sage transition">
+          Lethargy
+        </button>
+        <button type="button" onclick="toggleSymptom(this)" class="sym-chip py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-500 hover:border-petgo-sage transition">
+          Skin Rash
+        </button>
+      </div>
+      <textarea
+        id="symptom-notes"
+        rows="3"
+        placeholder="Add notes about your pet's symptoms..."
+        class="w-full bg-white border border-slate-200/90 rounded-xl p-3.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage transition resize-none"
+      ></textarea>
+    </section>
+
+    <!-- Available Vets -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-slate-900">Available Vets</h2>
+        <button type="button" onclick="alert('Menampilkan semua dokter hewan terdekat')" class="text-xs font-bold text-petgo-forest hover:underline inline-flex items-center gap-1">
+          See all <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <div id="vet-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- Confirmation Banner -->
+    <div id="vet-confirm" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900 space-y-1"></div>
+
+    <!-- Bottom Cute Cat Vet Illustration -->
+    <div class="rounded-2xl overflow-hidden bg-[#F5F7EC] border border-slate-200/60 p-4 flex items-center justify-center relative">
+      <svg viewBox="0 0 320 115" class="w-full max-w-[290px] h-auto" aria-hidden="true">
+        <!-- Soft hills & paws -->
+        <path d="M0 95 Q80 65 160 90 T320 85 L320 115 L0 115 Z" fill="#DCE8D1" />
+        <circle cx="42" cy="40" r="6" fill="#C9DAB9" />
+        <circle cx="34" cy="30" r="3" fill="#C9DAB9" />
+        <circle cx="42" cy="27" r="3" fill="#C9DAB9" />
+        <circle cx="50" cy="30" r="3" fill="#C9DAB9" />
+        <path d="M245 34 C245 28 254 28 254 35 C254 41 245 46 245 46 C245 46 236 41 236 35 C236 28 245 28 245 34 Z" fill="#F4A8B8" />
+        <!-- Cute Cat Doctor -->
+        <path d="M122 115 L128 84 Q160 76 192 84 L198 115 Z" fill="#FFFFFF" stroke="#B7C4B1" stroke-width="2" />
+        <path d="M148 83 L160 100 L172 83 Z" fill="#B8D8E3" />
+        <!-- Cat Head -->
+        <path d="M125 46 L132 18 L150 32 Q160 30 170 32 L188 18 L195 46 Q200 72 160 76 Q120 72 125 46 Z" fill="#FFFFFF" stroke="#8F7E73" stroke-width="2" />
+        <path d="M127 42 L133 21 L148 33 Q138 40 127 42 Z" fill="#A9998E" />
+        <path d="M193 42 L187 21 L172 33 Q182 40 193 42 Z" fill="#A9998E" />
+        <!-- Happy Eyes & Smile -->
+        <path d="M140 50 Q145 45 150 50" fill="none" stroke="#4B3E37" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M170 50 Q175 45 180 50" fill="none" stroke="#4B3E37" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M155 58 Q160 63 165 58" fill="none" stroke="#4B3E37" stroke-width="2" stroke-linecap="round" />
+        <ellipse cx="137" cy="57" rx="4" ry="2.5" fill="#F4B6C2" />
+        <ellipse cx="183" cy="57" rx="4" ry="2.5" fill="#F4B6C2" />
+        <!-- Stethoscope -->
+        <path d="M143 82 C138 98 145 106 155 106" fill="none" stroke="#5E8B9E" stroke-width="3" stroke-linecap="round" />
+        <path d="M177 82 C182 98 175 106 165 106" fill="none" stroke="#5E8B9E" stroke-width="3" stroke-linecap="round" />
+        <circle cx="185" cy="98" r="6" fill="#DCE7EC" stroke="#5E8B9E" stroke-width="2.5" />
+      </svg>
+    </div>
+  </main>
+
+  <script type="module">
+    import { watchAuthState } from "./firebase-config.js";
+    import { getPets, getActivePet, setActivePetId, addOrder } from "./pet-store.js";
+
+    const vets = [
+      {
+        name: "Dr. Maya Chen",
+        rating: "4.9 (128)",
+        distance: "1.2 km away",
+        price: 120000,
+        img: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=200&q=80"
+      },
+      {
+        name: "Dr. Daniel Lee",
+        rating: "4.8 (96)",
+        distance: "2.4 km away",
+        price: 110000,
+        img: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=200&q=80"
+      },
+      {
+        name: "Dr. Sarah Putri",
+        rating: "4.9 (84)",
+        distance: "3.1 km away",
+        price: 125000,
+        img: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=200&q=80"
+      }
+    ];
+
+    let currentUser = null;
+    let activePet = null;
+    let currentMode = "Home Visit";
+    const selectedSymptoms = new Set(["Vomiting"]);
+
+    function renderPets() {
+      const pets = getPets(currentUser);
+      activePet = getActivePet(currentUser);
+      if (!activePet) return window.smoothNavigate("create-pet.html", true);
+
+      const container = document.getElementById("pet-circles");
+      container.innerHTML = pets.map((p) => {
+        const isSelected = p.id === activePet.id;
+        return `
+          <button type="button" onclick="choosePet('${p.id}')" class="flex flex-col items-center gap-1.5 shrink-0">
+            <div class="w-14 h-14 rounded-full bg-white flex items-center justify-center text-2xl shadow-xs transition ${
+              isSelected ? "ring-2 ring-petgo-sage ring-offset-2 ring-offset-petgo-cream" : "border border-slate-200 opacity-75 hover:opacity-100"
+            }">
+              ${p.emoji}
+            </div>
+            <span class="text-xs ${isSelected ? "font-extrabold text-slate-900" : "font-medium text-slate-500"}">${p.name}</span>
+          </button>
+        `;
+      }).join("") + `
+        <a href="create-pet.html" class="flex flex-col items-center gap-1.5 shrink-0">
+          <div class="w-14 h-14 rounded-full bg-white border border-dashed border-slate-300 flex items-center justify-center text-slate-400 hover:border-petgo-sage hover:text-petgo-sage transition">
+            <i data-lucide="plus" class="w-5 h-5"></i>
+          </div>
+          <span class="text-xs font-medium text-slate-400">Add</span>
+        </a>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderVets() {
+      document.getElementById("vet-list").innerHTML = vets.map((v) => `
+        <div class="bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-xs flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${v.img}" alt="${v.name}" class="w-12 h-12 rounded-full object-cover border border-slate-100 shrink-0" />
+            <div class="min-w-0">
+              <p class="text-sm font-extrabold text-slate-900 truncate">${v.name}</p>
+              <p class="text-xs text-slate-600 flex items-center gap-1 mt-0.5">
+                <span class="text-amber-400">★</span> ${v.rating}
+              </p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${v.distance}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="selectVet('${v.name}', ${v.price})"
+            class="bg-petgo-sage hover:bg-petgo-forest text-white text-xs font-bold px-5 py-2 rounded-lg transition shrink-0"
+          >
+            Select
+          </button>
+        </div>
+      `).join("");
+    }
+
+    watchAuthState((user) => {
+      if (!user) return window.smoothNavigate("onboarding.html", true);
+      currentUser = user;
+      renderPets();
+      renderVets();
+    });
+
+    window.choosePet = (id) => {
+      setActivePetId(currentUser, id);
+      renderPets();
+    };
+
+    window.setMode = (mode, btn) => {
+      currentMode = mode;
+      document.querySelectorAll(".mode-btn").forEach((b) => {
+        b.className = "mode-btn py-2 rounded-full text-xs font-semibold text-slate-500 hover:text-slate-800 transition";
+      });
+      btn.className = "mode-btn py-2 rounded-full text-xs font-bold bg-petgo-sage text-white transition";
+    };
+
+    window.toggleSymptom = (btn) => {
+      const label = btn.textContent.trim();
+      if (selectedSymptoms.has(label)) {
+        selectedSymptoms.delete(label);
+        btn.className = "sym-chip py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-500 hover:border-petgo-sage transition";
+      } else {
+        selectedSymptoms.add(label);
+        btn.className = "sym-chip py-2 rounded-full text-xs font-bold bg-petgo-sage text-white border border-petgo-sage transition";
+      }
+    };
+
+    window.selectVet = (vetName, price) => {
+      const syms = Array.from(selectedSymptoms).join(", ") || "General Checkup";
+      addOrder(currentUser, {
+        service: "PetVet",
+        detail: `${currentMode} • ${vetName} (${activePet.name}: ${syms})`,
+        total: price
+      });
+      const box = document.getElementById("vet-confirm");
+      box.innerHTML = `<strong>Booking ${currentMode} Berhasil!</strong> <strong>${vetName}</strong> telah menerima data Pet ID <strong>${activePet.name}</strong> (Gejala: ${syms}).`;
+      box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+  </script>
+</body>
+</html>
