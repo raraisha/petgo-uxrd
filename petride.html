@@ -177,17 +177,25 @@
 
   <script type="module">
     import { watchAuthState } from "./firebase-config.js";
-    import { getPets, getActivePet, setActivePetId, addOrder } from "./pet-store.js";
+    import { fetchPets, fetchActivePet, setActivePetId, addOrder } from "./pet-store.js";
 
     let currentUser = null;
     let activePet = null;
     let needCarrier = true;
     const basePrice = 65000;
 
-    function renderPetCards() {
-      const pets = getPets(currentUser);
-      activePet = getActivePet(currentUser);
-      if (!activePet) return window.smoothNavigate("create-pet.html", true);
+    async function renderPetCards() {
+      const pets = await fetchPets(currentUser);
+      activePet = (await fetchActivePet(currentUser)) || { id: "", name: "Anabul", emoji: "🐾" };
+
+      if (pets.length === 0) {
+        document.getElementById("pet-cards").innerHTML = `
+          <a href="create-pet.html" class="col-span-3 bg-white rounded-xl border border-dashed border-slate-300 p-3 text-center text-xs font-semibold text-slate-500 hover:border-petgo-sage hover:text-petgo-forest transition">
+            + Tambah Pet ID (Opsional)
+          </a>
+        `;
+        return;
+      }
 
       document.getElementById("pet-cards").innerHTML = pets.map((p) => {
         const isSelected = p.id === activePet.id;
@@ -215,15 +223,15 @@
       lucide.createIcons();
     }
 
-    watchAuthState((user) => {
+    watchAuthState(async (user) => {
       if (!user) return window.smoothNavigate("onboarding.html", true);
       currentUser = user;
-      renderPetCards();
+      await renderPetCards();
     });
 
-    window.choosePet = (id) => {
+    window.choosePet = async (id) => {
       setActivePetId(currentUser, id);
-      renderPetCards();
+      await renderPetCards();
     };
 
     window.toggleCarrier = () => {

@@ -98,8 +98,8 @@
   <div id="petgo-bottom-nav"></div>
 
   <script type="module">
-    import { watchAuthState, logoutUser } from "./firebase-config.js";
-    import { getPets, getActivePet } from "./pet-store.js";
+    import { watchAuthState, logoutUser, getUserProfile } from "./firebase-config.js";
+    import { fetchPets } from "./pet-store.js";
     import { renderNavbar } from "./components/navbar.js";
 
     async function doLogout() {
@@ -107,9 +107,8 @@
       window.smoothNavigate("onboarding.html", true);
     }
 
-    watchAuthState((user) => {
+    watchAuthState(async (user) => {
       if (!user) return window.smoothNavigate("onboarding.html", true);
-      if (!getActivePet(user)) return window.smoothNavigate("create-pet.html", true);
 
       renderNavbar({ activeTab: "profile", user, onLogout: doLogout });
 
@@ -120,14 +119,15 @@
       document.getElementById("prof-name").textContent = displayName;
       document.getElementById("prof-email").textContent = user.email || "-";
 
+      // Load extra profile from Firestore
       try {
-        const extra = JSON.parse(localStorage.getItem(`petgo_profile_${user.email}`) || "{}");
-        document.getElementById("prof-gender").textContent = extra.gender || "-";
-        document.getElementById("prof-dob").textContent = extra.dob || "-";
-        document.getElementById("prof-address").textContent = extra.address || "-";
+        const extra = await getUserProfile(user.uid);
+        document.getElementById("prof-gender").textContent = (extra && extra.gender) || "-";
+        document.getElementById("prof-dob").textContent = (extra && extra.dob) || "-";
+        document.getElementById("prof-address").textContent = (extra && extra.address) || "-";
       } catch {}
 
-      const pets = getPets(user);
+      const pets = await fetchPets(user);
       document.getElementById("prof-pet-count").textContent = `${pets.length} anabul terdaftar`;
       lucide.createIcons();
     });

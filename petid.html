@@ -113,18 +113,32 @@
 
   <script type="module">
     import { watchAuthState } from "./firebase-config.js";
-    import { getPets, getActivePet, setActivePetId } from "./pet-store.js";
+    import { fetchPets, fetchActivePet, getPets, getActivePet, setActivePetId } from "./pet-store.js";
 
     let currentUser = null;
+    let cachedPets = [];
 
-    function render() {
-      const pets = getPets(currentUser);
+    async function render() {
+      // Load dari Firestore (dengan localStorage sebagai fallback)
+      cachedPets = await fetchPets(currentUser);
+      const pets = cachedPets;
       if (pets.length === 0) {
-        window.smoothNavigate("create-pet.html", true);
+        document.getElementById("pet-switcher").innerHTML = "";
+        document.getElementById("pet-card").innerHTML = `
+          <div class="text-center py-6 space-y-3">
+            <div class="text-4xl">🐾</div>
+            <h2 class="text-base font-extrabold text-slate-900">Belum ada Pet ID</h2>
+            <p class="text-xs text-slate-500">Tambahkan profil anabulmu agar otomatis terlampir saat memesan layanan.</p>
+            <a href="create-pet.html" class="inline-block bg-petgo-rose hover:bg-petgo-berry text-white text-xs font-bold px-5 py-2.5 rounded-xl transition">
+              Buat Pet ID Sekarang
+            </a>
+          </div>
+        `;
         return;
       }
 
-      const active = getActivePet(currentUser);
+      const activeId = localStorage.getItem(`petgo_active_pet_${currentUser.uid || currentUser.email || "guest"}`);
+      const active = pets.find((p) => p.id === activeId) || pets[0];
       const switcher = document.getElementById("pet-switcher");
       switcher.innerHTML = pets.map((p) => {
         const isCurrent = p.id === active.id;
@@ -154,13 +168,13 @@
       document.getElementById("pet-vaccine").textContent = active.nextVaccine || "Belum dijadwalkan";
     }
 
-    watchAuthState((user) => {
+    watchAuthState(async (user) => {
       if (!user) {
         window.smoothNavigate("onboarding.html", true);
         return;
       }
       currentUser = user;
-      render();
+      await render();
       lucide.createIcons();
     });
   </script>

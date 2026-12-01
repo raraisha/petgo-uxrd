@@ -70,7 +70,7 @@
 
   <script type="module">
     import { watchAuthState } from "./firebase-config.js";
-    import { getActivePet, addOrder } from "./pet-store.js";
+    import { fetchActivePet, addOrder } from "./pet-store.js";
 
     const hotels = [
       { id: 1, name: "Fluffy Suite Boarding", area: "Kemang • 1.1 km", tags: ["AC", "Private"], rating: "4.9 (142 ulasan)", price: 120000 },
@@ -82,11 +82,10 @@
     let activePet = null;
     let currentFilter = "Semua";
 
-    watchAuthState((user) => {
+    watchAuthState(async (user) => {
       if (!user) return window.smoothNavigate("onboarding.html", true);
       currentUser = user;
-      activePet = getActivePet(user);
-      if (!activePet) return window.smoothNavigate("create-pet.html", true);
+      activePet = (await fetchActivePet(user)) || { name: "Anabul", emoji: "🐾" };
       renderHotels();
       lucide.createIcons();
     });

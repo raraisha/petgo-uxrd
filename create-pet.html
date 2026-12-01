@@ -157,27 +157,31 @@
 
   <script type="module">
     import { watchAuthState } from "./firebase-config.js";
-    import { getPets, savePet } from "./pet-store.js";
+    import { getPets, fetchPets, savePet } from "./pet-store.js";
 
     let currentUser = null;
 
-    watchAuthState((user) => {
+    watchAuthState(async (user) => {
       if (!user) {
         window.smoothNavigate("onboarding.html", true);
         return;
       }
       currentUser = user;
       // Jika sudah punya Pet ID (misal menambah pet ke-2), tampilkan tombol kembali
-      if (getPets(user).length > 0) {
+      const pets = await fetchPets(user);
+      if (pets.length > 0) {
         document.getElementById("back-btn").classList.remove("hidden");
       }
     });
 
-    document.getElementById("pet-form").addEventListener("submit", (e) => {
+    document.getElementById("pet-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return;
 
-      savePet(currentUser, {
+      const btn = e.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; btn.textContent = "Menyimpan..."; }
+
+      await savePet(currentUser, {
         emoji: selectedEmoji,
         species: selectedSpecies,
         name: document.getElementById("pet-name").value.trim(),

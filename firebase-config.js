@@ -1,4 +1,4 @@
-// Firebase v10 Modular SDK (ESM CDN)
+// Firebase v10 Modular SDK (Auth + Cloud Firestore)
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
   getAuth,
@@ -9,11 +9,13 @@ import {
   signOut,
   updateProfile
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// ============================================================================
-// GANTI DENGAN KONFIGURASI FIREBASE PROJECT KAMU
-// Ambil dari: Firebase Console -> Project Settings -> Your apps -> SDK setup
-// ============================================================================
 const firebaseConfig = {
   apiKey: "AIzaSyC0uZj5kXMx7Zi2jfMjsIC6rB9JObYzZNs",
   authDomain: "pet-go-uxrd.firebaseapp.com",
@@ -27,19 +29,14 @@ const firebaseConfig = {
 export const isFirebaseConfigured =
   firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_");
 
-let app = null;
-let auth = null;
-
-if (isFirebaseConfigured) {
-  app = initializeApp(firebaseConfig);
-  auth = getAuth(app);
-}
+export const app = isFirebaseConfigured ? initializeApp(firebaseConfig) : null;
+export const auth = app ? getAuth(app) : null;
+export const db = app ? getFirestore(app) : null;
 
 const DEMO_SESSION_KEY = "petgo_demo_user";
 
 /**
- * Pantau status login user (menggunakan Firebase Auth jika sudah dikonfigurasi,
- * atau sessionStorage demo jika config masih placeholder).
+ * Pantau status login user (Firebase Auth)
  */
 export function watchAuthState(callback) {
   if (isFirebaseConfigured && auth) {
@@ -47,8 +44,6 @@ export function watchAuthState(callback) {
       callback(user);
     });
   }
-
-  // Fallback mode preview (sebelum Firebase Config diisi)
   const raw = sessionStorage.getItem(DEMO_SESSION_KEY);
   const demoUser = raw ? JSON.parse(raw) : null;
   setTimeout(() => callback(demoUser), 50);
@@ -56,22 +51,49 @@ export function watchAuthState(callback) {
 }
 
 /**
- * Daftar akun baru dengan Email & Password + simpan profil tambahan lokal
+ * Simpan profil user ke Cloud Firestore (users/{uid})
+ */
+export async function saveUserProfile(uid, profileData) {
+  if (!db || !uid) return;
+  await setDoc(
+    doc(db, "users", uid),
+    { ...profileData, updatedAt: new Date().toISOString() },
+    { merge: true }
+  );
+}
+
+/**
+ * Ambil profil user dari Cloud Firestore (users/{uid})
+ */
+export async function getUserProfile(uid) {
+  if (!db || !uid) return null;
+  try {
+    const snap = await getDoc(doc(db, "users", uid));
+    return snap.exists() ? snap.data() : null;
+  } catch (err) {
+    console.error("Firestore getUserProfile error:", err);
+    return null;
+  }
+}
+
+/**
+ * Daftar akun baru dengan Email & Password + simpan profil ke Firestore
  */
 export async function registerUser(name, email, password, profileData = {}) {
-  if (profileData && Object.keys(profileData).length > 0) {
-    localStorage.setItem(`petgo_profile_${email}`, JSON.stringify({ name, email, ...profileData }));
-  }
-
   if (isFirebaseConfigured && auth) {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     if (name) {
       await updateProfile(cred.user, { displayName: name });
     }
+    await saveUserProfile(cred.user.uid, {
+      name: name || "",
+      email,
+      ...profileData,
+      createdAt: new Date().toISOString()
+    });
     return cred.user;
   }
 
-  // Fallback mode preview
   const demoUser = { displayName: name || "Pet Parent", email, ...profileData };
   sessionStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(demoUser));
   return demoUser;
@@ -96,8 +118,6 @@ export async function loginUser(email, password) {
     const cred = await signInWithEmailAndPassword(auth, email, password);
     return cred.user;
   }
-
-  // Fallback mode preview
   const demoUser = { displayName: email.split("@")[0] || "Pet Parent", email };
   sessionStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(demoUser));
   return demoUser;

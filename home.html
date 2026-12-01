@@ -87,19 +87,19 @@
       <div class="md:col-span-6 bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div id="home-pet-emoji" class="w-11 h-11 rounded-xl bg-petgo-blush/70 flex items-center justify-center text-xl shrink-0">
-            🐱
+            🐾
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span id="home-pet-name" class="text-sm font-bold text-slate-900">Memuat...</span>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-petgo-sage/15 text-petgo-forest inline-flex items-center gap-1">
+              <span id="home-pet-name" class="text-sm font-bold text-slate-900">Belum ada Pet ID</span>
+              <span id="home-pet-badge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-petgo-sage/15 text-petgo-forest inline-flex items-center gap-1">
                 <i data-lucide="shield-check" class="w-3 h-3 text-petgo-sage"></i> Pet ID Aktif
               </span>
             </div>
-            <p id="home-pet-meta" class="text-xs text-slate-500 mt-0.5">-</p>
+            <p id="home-pet-meta" class="text-xs text-slate-500 mt-0.5">Opsional • Tambah profil anabulmu</p>
           </div>
         </div>
-        <a href="petid.html" class="text-xs font-bold text-petgo-berry hover:text-petgo-forest transition inline-flex items-center shrink-0">
+        <a id="home-pet-link" href="petid.html" class="text-xs font-bold text-petgo-berry hover:text-petgo-forest transition inline-flex items-center shrink-0">
           Pet ID <i data-lucide="chevron-right" class="w-4 h-4"></i>
         </a>
       </div>
@@ -302,6 +302,37 @@
     Notifikasi
   </div>
 
+  <!-- Pop-up Notifikasi Pet ID (Jika belum punya Pet ID, bisa di-close atau langsung ke create-pet.html) -->
+  <div id="pet-id-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-petgo-cream rounded-3xl border border-slate-200/80 p-6 shadow-xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-petgo-blush/70 flex items-center justify-center text-2xl shrink-0">
+          🐾
+        </div>
+        <button type="button" onclick="closePetModal()" aria-label="Tutup" class="p-2 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-slate-900 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-petgo-forest bg-petgo-sage/15 px-2.5 py-1 rounded-full">Pengingat Pet ID</span>
+        <h2 class="text-lg font-extrabold text-slate-900 mt-2">Belum Punya Pet ID?</h2>
+        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+          Tambahkan profil anabulmu agar data alergi & rekam medis otomatis terlampir saat pesan PetVet, PetRide, atau PetGroom.
+        </p>
+      </div>
+
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closePetModal()" class="flex-1 py-3 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
+          Nanti Saja
+        </button>
+        <a href="create-pet.html" class="flex-1 text-center py-3 rounded-xl bg-petgo-rose hover:bg-petgo-berry text-white text-xs font-bold transition">
+          Buat Pet ID
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- Reusable Mobile Bottom Navigation Component -->
   <div id="petgo-bottom-nav"></div>
 
@@ -368,26 +399,65 @@
 
   <script type="module">
     import { watchAuthState, logoutUser } from "./firebase-config.js";
-    import { getActivePet } from "./pet-store.js";
+    import { fetchActivePet, getUserKey } from "./pet-store.js";
     import { renderNavbar } from "./components/navbar.js";
+
+    let currentUser = null;
 
     window.handleLogout = async function () {
       await logoutUser();
       window.smoothNavigate("onboarding.html", true);
     };
 
-    watchAuthState((user) => {
+    window.openPetModal = function () {
+      document.getElementById("pet-id-modal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    window.closePetModal = function () {
+      document.getElementById("pet-id-modal").classList.add("hidden");
+      if (currentUser) {
+        sessionStorage.setItem(`petgo_pet_prompt_closed_${getUserKey(currentUser)}`, "1");
+      }
+    };
+
+    document.getElementById("pet-id-modal").addEventListener("click", window.closePetModal);
+
+    function renderHomePetCard(activePet) {
+      const badge = document.getElementById("home-pet-badge");
+      const link = document.getElementById("home-pet-link");
+
+      if (!activePet) {
+        document.getElementById("home-pet-emoji").textContent = "🐾";
+        document.getElementById("home-pet-name").textContent = "Belum ada Pet ID";
+        document.getElementById("home-pet-meta").textContent = "Opsional • Ketuk untuk buat profil anabul";
+        if (badge) badge.classList.add("hidden");
+        if (link) {
+          link.href = "create-pet.html";
+          link.innerHTML = `Buat <i data-lucide="plus" class="w-4 h-4 ml-0.5"></i>`;
+        }
+        lucide.createIcons();
+        return;
+      }
+
+      document.getElementById("home-pet-emoji").textContent = activePet.emoji || "🐾";
+      document.getElementById("home-pet-name").textContent = activePet.name;
+      document.getElementById("home-pet-meta").textContent =
+        `${activePet.breed} • ${activePet.weight} kg • Alergi: ${activePet.allergy || "Tidak ada"}`;
+      if (badge) badge.classList.remove("hidden");
+      if (link) {
+        link.href = "petid.html";
+        link.innerHTML = `Pet ID <i data-lucide="chevron-right" class="w-4 h-4"></i>`;
+      }
+      lucide.createIcons();
+    }
+
+    watchAuthState(async (user) => {
       if (!user) {
         window.smoothNavigate("onboarding.html", true);
         return;
       }
-
-      // Wajib buat Pet ID dulu jika akun baru login dan belum punya Pet ID
-      const activePet = getActivePet(user);
-      if (!activePet) {
-        window.smoothNavigate("create-pet.html", true);
-        return;
-      }
+      currentUser = user;
 
       renderNavbar({
         activeTab: "home",
@@ -409,11 +479,14 @@
       if (mobileGreeting) mobileGreeting.textContent = `Halo, ${displayName}!`;
       if (mobileAvatar) mobileAvatar.textContent = initials;
 
-      // Render Active Pet ID ke Quick Pet ID Card
-      document.getElementById("home-pet-emoji").textContent = activePet.emoji || "🐾";
-      document.getElementById("home-pet-name").textContent = activePet.name;
-      document.getElementById("home-pet-meta").textContent =
-        `${activePet.breed} • ${activePet.weight} kg • Alergi: ${activePet.allergy || "Tidak ada"}`;
+      const activePet = await fetchActivePet(user);
+      renderHomePetCard(activePet);
+
+      // Jika belum punya Pet ID, tampilkan notifikasi pop-up (bisa di-close)
+      const dismissed = sessionStorage.getItem(`petgo_pet_prompt_closed_${getUserKey(user)}`);
+      if (!activePet && !dismissed) {
+        window.openPetModal();
+      }
     });
   </script>
 </body>

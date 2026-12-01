@@ -53,11 +53,12 @@
 
   <script type="module">
     import { watchAuthState, logoutUser } from "./firebase-config.js";
-    import { getOrders, getActivePet } from "./pet-store.js";
+    import { fetchOrders, getOrders } from "./pet-store.js";
     import { renderNavbar } from "./components/navbar.js";
 
     let currentUser = null;
     let currentFilter = "Semua";
+    let allOrders = [];
 
     const serviceIconMap = {
       PetRide: { icon: "car", bg: "bg-petgo-blush/70 text-petgo-forest" },
@@ -69,9 +70,8 @@
       PetTrain: { icon: "award", bg: "bg-petgo-blush/70 text-petgo-forest" }
     };
 
-    watchAuthState((user) => {
+    watchAuthState(async (user) => {
       if (!user) return window.smoothNavigate("onboarding.html", true);
-      if (!getActivePet(user)) return window.smoothNavigate("create-pet.html", true);
 
       currentUser = user;
       renderNavbar({
@@ -82,6 +82,8 @@
           window.smoothNavigate("onboarding.html", true);
         }
       });
+      // Fetch dari Firestore (dengan fallback ke localStorage cache)
+      allOrders = await fetchOrders(currentUser);
       renderOrders();
     });
 
@@ -95,7 +97,7 @@
     };
 
     function renderOrders() {
-      const orders = getOrders(currentUser).filter(
+      const orders = allOrders.filter(
         (o) => currentFilter === "Semua" || o.service === currentFilter
       );
       const container = document.getElementById("orders-list");

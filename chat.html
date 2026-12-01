@@ -64,7 +64,7 @@
 
   <script type="module">
     import { watchAuthState, logoutUser } from "./firebase-config.js";
-    import { getActivePet } from "./pet-store.js";
+    import { fetchActivePet } from "./pet-store.js";
     import { renderNavbar } from "./components/navbar.js";
 
     const threads = [
@@ -110,7 +110,6 @@
 
     watchAuthState((user) => {
       if (!user) return window.smoothNavigate("onboarding.html", true);
-      if (!getActivePet(user)) return window.smoothNavigate("create-pet.html", true);
 
       renderNavbar({
         activeTab: "chat",

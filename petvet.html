@@ -121,7 +121,7 @@
 
   <script type="module">
     import { watchAuthState } from "./firebase-config.js";
-    import { getPets, getActivePet, setActivePetId, addOrder } from "./pet-store.js";
+    import { fetchPets, fetchActivePet, setActivePetId, addOrder } from "./pet-store.js";
 
     const vets = [
       {
@@ -152,13 +152,12 @@
     let currentMode = "Home Visit";
     const selectedSymptoms = new Set(["Vomiting"]);
 
-    function renderPets() {
-      const pets = getPets(currentUser);
-      activePet = getActivePet(currentUser);
-      if (!activePet) return window.smoothNavigate("create-pet.html", true);
+    async function renderPets() {
+      const pets = await fetchPets(currentUser);
+      activePet = (await fetchActivePet(currentUser)) || { id: "", name: "Anabul", emoji: "🐾" };
 
       const container = document.getElementById("pet-circles");
-      container.innerHTML = pets.map((p) => {
+      container.innerHTML = (pets.length > 0 ? pets.map((p) => {
         const isSelected = p.id === activePet.id;
         return `
           <button type="button" onclick="choosePet('${p.id}')" class="flex flex-col items-center gap-1.5 shrink-0">
@@ -170,7 +169,7 @@
             <span class="text-xs ${isSelected ? "font-extrabold text-slate-900" : "font-medium text-slate-500"}">${p.name}</span>
           </button>
         `;
-      }).join("") + `
+      }).join("") : `<span class="text-xs text-slate-500">Belum ada Pet ID</span>`) + `
         <a href="create-pet.html" class="flex flex-col items-center gap-1.5 shrink-0">
           <div class="w-14 h-14 rounded-full bg-white border border-dashed border-slate-300 flex items-center justify-center text-slate-400 hover:border-petgo-sage hover:text-petgo-sage transition">
             <i data-lucide="plus" class="w-5 h-5"></i>
@@ -205,16 +204,16 @@
       `).join("");
     }
 
-    watchAuthState((user) => {
+    watchAuthState(async (user) => {
       if (!user) return window.smoothNavigate("onboarding.html", true);
       currentUser = user;
-      renderPets();
+      await renderPets();
       renderVets();
     });
 
-    window.choosePet = (id) => {
+    window.choosePet = async (id) => {
       setActivePetId(currentUser, id);
-      renderPets();
+      await renderPets();
     };
 
     window.setMode = (mode, btn) => {
