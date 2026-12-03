@@ -13,162 +13,824 @@
       theme: {
         extend: {
           colors: {
-            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+            petgo: {
+              blush: '#F7DCE3',
+              rose: '#DE9BAE',
+              berry: '#CE718F',
+              sage: '#769A72',
+              forest: '#416B51',
+              cream: '#FFFCF1'
+            }
           },
           fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
         }
       }
     }
   </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
 <body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
 
-  <main class="w-full max-w-md md:max-w-3xl mx-auto flex-1 px-5 pt-6 pb-28 space-y-5">
-    <div class="flex items-center justify-between">
-      <a href="home.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-petgo-forest transition">
-        <i data-lucide="arrow-left" class="w-5 h-5"></i> Home
-      </a>
-      <span class="text-xs font-bold text-petgo-forest bg-petgo-sage/15 px-3 py-1 rounded-full">Pengiriman Instan &lt; 1 Jam</span>
-    </div>
+  <!-- Sticky Top Marketplace Bar (Ala Shopee) -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-5 pt-3.5 pb-3">
+    <div class="max-w-md md:max-w-3xl mx-auto space-y-2.5">
+      <!-- Row 1: Back, Search Bar & Cart Icon -->
+      <div class="flex items-center gap-2.5">
+        <a href="home.html" aria-label="Kembali ke Home" class="p-1.5 -ml-1 rounded-full text-slate-700 hover:text-petgo-forest hover:bg-petgo-blush/40 transition shrink-0">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </a>
 
-    <div>
-      <h1 class="text-2xl font-extrabold text-slate-900">PetMart</h1>
-      <p class="text-xs text-slate-500 mt-1">Terhubung dengan Pet Shop terdekat — kirim cepat barang berat seperti pasir & karung makanan.</p>
-    </div>
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-petgo-berry absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input
+            id="search-input"
+            type="text"
+            oninput="renderProducts()"
+            placeholder="Cari Royal Canin, pasir tofu, obat kutu..."
+            class="w-full bg-slate-100/90 border border-transparent focus:border-petgo-sage focus:bg-white rounded-xl py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none transition"
+          />
+        </div>
 
-    <!-- Rekomendasi Pintar Berbasis Pet ID -->
-    <div id="smart-banner" class="bg-petgo-blush/40 border border-petgo-rose/40 rounded-2xl p-3.5 text-xs text-slate-800"></div>
-
-    <!-- Search & Filter Kategori -->
-    <div class="space-y-3">
-      <div class="relative">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-        <input id="search-input" type="text" oninput="renderProducts()" placeholder="Cari pasir kucing, pakan hypoallergenic, vitamin..." class="w-full bg-white border border-slate-200/80 rounded-xl py-3 pl-10 pr-4 text-sm focus:outline-none focus:border-petgo-sage" />
+        <button
+          type="button"
+          onclick="openCartDrawer()"
+          aria-label="Keranjang Belanja"
+          class="relative p-2 rounded-xl bg-petgo-blush/50 text-petgo-forest hover:bg-petgo-blush transition shrink-0"
+        >
+          <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+          <span id="header-cart-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-petgo-berry text-white text-[10px] font-extrabold flex items-center justify-center shadow-xs">
+            0
+          </span>
+        </button>
       </div>
 
-      <div class="flex gap-2 overflow-x-auto pb-1">
-        <button onclick="setCat('Semua', this)" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-sage text-white">Semua</button>
-        <button onclick="setCat('Makanan', this)" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Makanan</button>
-        <button onclick="setCat('Vitamin', this)" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Vitamin</button>
-        <button onclick="setCat('Obat', this)" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Obat</button>
-        <button onclick="setCat('Perlengkapan', this)" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Perlengkapan</button>
+      <!-- Row 2: Delivery Location Pill -->
+      <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
+        <div class="flex items-center gap-1 truncate">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-petgo-berry shrink-0"></i>
+          <span>Dikirim ke: <strong class="text-slate-800">Alam Sutera, Tangerang</strong></span>
+        </div>
+        <span class="text-[10px] font-bold text-petgo-forest bg-petgo-sage/15 px-2 py-0.5 rounded-full shrink-0">
+          ⚡ Instant &lt; 1 Jam
+        </span>
       </div>
     </div>
+  </header>
 
-    <!-- Product Grid -->
-    <section id="product-grid" class="grid grid-cols-2 md:grid-cols-3 gap-3.5"></section>
+  <main class="w-full max-w-md md:max-w-3xl mx-auto flex-1 px-4 sm:px-5 pt-4 pb-28 space-y-5">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: LIVE ORDER DELIVERY TRACKING                      -->
+    <!-- ========================================================= -->
+    <section id="active-delivery-view" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border-2 border-petgo-sage p-4 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-petgo-sage/15 text-petgo-forest inline-flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-petgo-forest animate-ping"></span>
+            <span id="deliv-status-badge">Pesanan Dikemas Pet Shop</span>
+          </span>
+          <span id="deliv-order-id" class="text-xs font-extrabold text-petgo-berry">#PG-MRT812</span>
+        </div>
+
+        <!-- Stepper 3 Tahap -->
+        <div class="space-y-1.5">
+          <div class="grid grid-cols-3 gap-1.5">
+            <div class="h-1.5 rounded-full bg-petgo-forest"></div>
+            <div id="deliv-bar-2" class="h-1.5 rounded-full bg-slate-200 transition-all"></div>
+            <div id="deliv-bar-3" class="h-1.5 rounded-full bg-slate-200 transition-all"></div>
+          </div>
+          <div class="flex justify-between text-[10px] font-semibold text-slate-400">
+            <span class="text-petgo-forest font-bold">1. Dikemas Toko</span>
+            <span id="deliv-step-2">2. Kurir OTW</span>
+            <span id="deliv-step-3">3. Diterima</span>
+          </div>
+        </div>
+
+        <div class="bg-petgo-cream rounded-xl p-3 border border-slate-200/70 text-xs space-y-1">
+          <p class="font-extrabold text-slate-900" id="deliv-items-summary">2 Produk • MeowMart Kemang</p>
+          <p class="text-[11px] text-slate-500" id="deliv-address-text">Jl. Alam Sutera Boulevard No. 21</p>
+        </div>
+
+        <button
+          type="button"
+          onclick="confirmOrderReceived()"
+          class="w-full bg-petgo-forest hover:bg-petgo-sage active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+        >
+          <i data-lucide="package-check" class="w-4 h-4"></i>
+          <span>Pesanan Diterima</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: MARKETPLACE CATALOG (ALA SHOPEE)                  -->
+    <!-- ========================================================= -->
+    <div id="marketplace-view" class="space-y-5">
+
+      <!-- 1. Rekomendasi Pintar Berbasis Pet ID -->
+      <div id="smart-banner" class="bg-petgo-blush/45 border border-petgo-rose/50 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-xs">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-petgo-berry block">Filter Alergi Pet ID Aktif</span>
+          <p id="smart-banner-text" class="text-slate-700 mt-0.5">Menampilkan produk aman untuk anabulmu.</p>
+        </div>
+        <span class="text-2xl shrink-0" id="smart-pet-emoji">🐱</span>
+      </div>
+
+      <!-- 2. Shopee-Style Flash Sale Section -->
+      <section class="bg-gradient-to-r from-petgo-berry via-petgo-rose to-petgo-berry rounded-2xl p-3.5 text-white shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-extrabold tracking-tight flex items-center gap-1">
+              <i data-lucide="zap" class="w-4 h-4 fill-amber-300 text-amber-300"></i> FLASH SALE
+            </span>
+            <div class="flex items-center gap-1 text-[11px] font-extrabold">
+              <span id="fs-hour" class="bg-slate-900 text-white px-1.5 py-0.5 rounded">01</span>:
+              <span id="fs-min" class="bg-slate-900 text-white px-1.5 py-0.5 rounded">42</span>:
+              <span id="fs-sec" class="bg-slate-900 text-white px-1.5 py-0.5 rounded">19</span>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">Diskon s/d 40%</span>
+        </div>
+
+        <!-- Horizontal Flash Sale Cards -->
+        <div id="flash-sale-list" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </section>
+
+      <!-- 3. Category Tabs & Sort Bar (Ala Shopee) -->
+      <section class="space-y-2.5">
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" onclick="setCat('Semua', this)" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-forest text-white transition">Semua</button>
+          <button type="button" onclick="setCat('Makanan', this)" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition">Makanan</button>
+          <button type="button" onclick="setCat('Vitamin', this)" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition">Vitamin</button>
+          <button type="button" onclick="setCat('Obat', this)" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition">Obat</button>
+          <button type="button" onclick="setCat('Perlengkapan', this)" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition">Perlengkapan</button>
+        </div>
+
+        <!-- Sort Filter Bar -->
+        <div class="bg-white rounded-xl border border-slate-200/80 px-3 py-2 flex items-center justify-between text-[11px]">
+          <div class="flex items-center gap-3 font-semibold text-slate-500">
+            <button type="button" onclick="setSort('popular', this)" class="sort-btn text-petgo-berry font-extrabold">Terlaris</button>
+            <span>|</span>
+            <button type="button" onclick="setSort('price-asc', this)" class="sort-btn hover:text-slate-800">Harga Terendah</button>
+            <span>|</span>
+            <button type="button" onclick="setSort('price-desc', this)" class="sort-btn hover:text-slate-800">Harga Tertinggi</button>
+          </div>
+          <span id="product-count-label" class="text-slate-400">8 produk</span>
+        </div>
+      </section>
+
+      <!-- 4. Shopee-Style 2-Column Product Grid -->
+      <section id="product-grid" class="grid grid-cols-2 md:grid-cols-3 gap-3"></section>
+    </div>
+
   </main>
 
-  <!-- Sticky Checkout Bar -->
-  <div id="cart-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-petgo-forest text-white rounded-2xl px-4 py-3 shadow-lg flex items-center justify-between z-40">
-    <div>
-      <p id="cart-count" class="text-[11px] text-white/80 font-medium">0 item • Pet Shop Terdekat</p>
-      <p id="cart-total" class="text-sm font-extrabold">Rp 0</p>
+  <!-- Sticky Bottom Cart Bar -->
+  <div id="cart-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-petgo-forest text-white rounded-2xl px-4 py-3 shadow-xl flex items-center justify-between z-40 border border-petgo-sage">
+    <div onclick="openCartDrawer()" class="cursor-pointer">
+      <p id="cart-count" class="text-[11px] text-white/85 font-medium flex items-center gap-1">
+        <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> <span>0 item dipilih</span>
+      </p>
+      <p id="cart-total" class="text-base font-extrabold">Rp 0</p>
     </div>
-    <button onclick="checkoutCart()" class="bg-petgo-rose hover:bg-petgo-berry text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
-      Checkout Instan
+    <button type="button" onclick="openCartDrawer()" class="bg-petgo-berry hover:bg-petgo-rose text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5">
+      <span>Lihat Keranjang</span>
+      <i data-lucide="chevron-right" class="w-4 h-4"></i>
     </button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: PRODUCT DETAIL & VARIANT SELECTOR (ALA SHOPEE)   -->
+  <!-- ========================================================= -->
+  <div id="product-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-petgo-rose/30 max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Image Banner -->
+      <div class="relative h-48 bg-petgo-cream flex items-center justify-center text-7xl border-b border-slate-100 shrink-0">
+        <span id="pm-emoji">🐟</span>
+        <button type="button" onclick="closeProductModal()" class="absolute top-4 right-4 p-2 rounded-full bg-white/90 text-slate-600 hover:bg-petgo-blush hover:text-petgo-berry shadow-xs transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <span id="pm-mall-badge" class="absolute bottom-3 left-4 text-[10px] font-extrabold bg-petgo-berry text-white px-2.5 py-0.5 rounded-md">
+          PetGo Mall
+        </span>
+      </div>
+
+      <!-- Content -->
+      <div class="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
+        <div>
+          <div class="flex items-baseline gap-2">
+            <span id="pm-price" class="text-xl font-extrabold text-petgo-berry">Rp 185.000</span>
+            <span id="pm-orig-price" class="text-xs text-slate-400 line-through">Rp 220.000</span>
+          </div>
+          <h3 id="pm-name" class="text-base font-extrabold text-slate-900 mt-1">Hypoallergenic Salmon Dry Food</h3>
+          <div class="flex items-center gap-2 text-[11px] text-slate-500 mt-1">
+            <span class="text-amber-400 font-bold">★ <span id="pm-rating" class="text-slate-700">4.9</span></span>
+            <span>•</span>
+            <span id="pm-sold">1.2rb+ terjual</span>
+            <span>•</span>
+            <span id="pm-shop" class="text-petgo-forest font-semibold">MeowMart (0.8 km)</span>
+          </div>
+        </div>
+
+        <!-- Variant Selector -->
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <p class="font-bold text-slate-700">Pilih Varian Kemasan:</p>
+          <div id="pm-variants" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Description -->
+        <div class="space-y-1 pt-2 border-t border-slate-100">
+          <p class="font-bold text-slate-700">Deskripsi & Manfaat</p>
+          <p id="pm-desc" class="text-slate-600 leading-relaxed">-</p>
+        </div>
+      </div>
+
+      <!-- Footer Add to Cart -->
+      <div class="p-4 bg-white border-t border-slate-100 flex items-center gap-3 shrink-0">
+        <div class="flex items-center border border-slate-200 rounded-xl overflow-hidden">
+          <button type="button" onclick="changeModalQty(-1)" class="px-3 py-2.5 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700">-</button>
+          <span id="pm-qty" class="px-3.5 py-2.5 font-extrabold text-slate-900 text-xs">1</span>
+          <button type="button" onclick="changeModalQty(1)" class="px-3 py-2.5 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700">+</button>
+        </div>
+        <button type="button" onclick="confirmAddFromModal()" class="flex-1 bg-petgo-forest hover:bg-petgo-sage text-white font-bold text-xs py-3.5 rounded-xl transition flex items-center justify-center gap-2">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+          <span>Tambah ke Keranjang</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: SHOPPING CART & CHECKOUT DRAWER (ALA SHOPEE)     -->
+  <!-- ========================================================= -->
+  <div id="cart-overlay" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-petgo-cream w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-petgo-rose/30 max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-white border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Keranjang & Checkout</h3>
+          <p class="text-[11px] text-slate-500">Pengiriman instan dari Pet Shop terdekat</p>
+        </div>
+        <button type="button" onclick="closeCartDrawer()" class="p-2 rounded-full bg-slate-100 text-slate-600 hover:bg-petgo-blush hover:text-petgo-berry transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
+        <!-- Alamat Pengiriman -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-1.5">
+          <label for="co-address" class="font-bold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-petgo-berry"></i> Alamat Pengiriman Instan
+          </label>
+          <input
+            id="co-address"
+            type="text"
+            value="Jl. Alam Sutera Boulevard No. 21, Tangerang Selatan"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-petgo-sage focus:bg-white"
+          />
+        </div>
+
+        <!-- Daftar Item Keranjang -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <span class="font-extrabold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="store" class="w-3.5 h-3.5 text-petgo-forest"></i> PetGo Official & Local Shop
+            </span>
+            <span class="text-[10px] font-bold text-petgo-forest bg-petgo-sage/15 px-2 py-0.5 rounded-full">Pet ID Terlampir</span>
+          </div>
+          <div id="cart-items-container" class="divide-y divide-slate-100"></div>
+        </div>
+
+        <!-- Opsi Pengiriman (Motor vs Mobil untuk barang berat) -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <p class="font-bold text-slate-700">Opsi Pengiriman Instan</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="setShipping('Instant Bike (30-45 mnt)', 12000, this)" class="ship-btn p-2.5 rounded-xl border-2 border-petgo-sage bg-petgo-sage/10 text-left transition">
+              <p class="font-extrabold text-petgo-forest">Instant Bike</p>
+              <p class="text-[10px] text-slate-500">Maks 15 kg • Rp 12.000</p>
+            </button>
+            <button type="button" onclick="setShipping('Instant Car (Barang Berat)', 25000, this)" class="ship-btn p-2.5 rounded-xl border border-slate-200 bg-white text-left hover:border-petgo-sage transition">
+              <p class="font-extrabold text-slate-800">Instant Car</p>
+              <p class="text-[10px] text-slate-500">Karung >15 kg • Rp 25.000</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Voucher Gratis Ongkir Ala Shopee -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="ticket" class="w-4 h-4 text-petgo-berry"></i>
+            <div>
+              <p class="font-bold text-slate-800">Voucher Gratis Ongkir PetMart</p>
+              <p class="text-[10px] text-petgo-forest font-semibold">Potongan ongkir s/d Rp 10.000</p>
+            </div>
+          </div>
+          <input type="checkbox" id="use-voucher" checked onchange="renderCartItems()" class="w-4 h-4 accent-petgo-berry cursor-pointer" />
+        </div>
+
+        <!-- Metode Pembayaran -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <p class="font-bold text-slate-700">Metode Pembayaran</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectPayment('QRIS Instan', this)" class="pay-btn py-2 px-2 rounded-xl border-2 border-petgo-forest bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center">QRIS Instan</button>
+            <button type="button" onclick="selectPayment('Virtual Account', this)" class="pay-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center">Virtual Acc</button>
+            <button type="button" onclick="selectPayment('COD (Bayar di Tempat)', this)" class="pay-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center">COD</button>
+          </div>
+        </div>
+
+        <!-- Rincian Pembayaran -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-1.5">
+          <div class="flex justify-between text-slate-500">
+            <span>Subtotal Produk</span>
+            <span id="co-subtotal" class="font-medium text-slate-700">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-slate-500">
+            <span>Biaya Pengiriman Instan</span>
+            <span id="co-ship-fee" class="font-medium text-slate-700">Rp 12.000</span>
+          </div>
+          <div id="co-voucher-row" class="flex justify-between text-petgo-berry font-semibold">
+            <span>Diskon Voucher Ongkir</span>
+            <span>-Rp 10.000</span>
+          </div>
+          <div class="border-t border-dashed border-slate-200 pt-2 mt-1 flex justify-between items-center">
+            <span class="font-extrabold text-slate-900">Total Pembayaran</span>
+            <span id="co-grand-total" class="text-base font-extrabold text-petgo-forest">Rp 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-white border-t border-slate-100 shrink-0">
+        <button type="button" onclick="placePetMartOrder()" class="w-full bg-petgo-berry hover:bg-petgo-rose active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span>Buat Pesanan Sekarang</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <script type="module">
     import { watchAuthState } from "./firebase-config.js";
     import { fetchActivePet, addOrder } from "./pet-store.js";
 
-    const products = [
-      { id: 1, name: "Hypoallergenic Salmon 2kg", cat: "Makanan", shop: "MeowMart Kemang (0.8 km)", price: 185000, tag: "Cocok Pet ID", emoji: "🐟" },
-      { id: 2, name: "Pasir Tofu Clumping 7L", cat: "Perlengkapan", shop: "MeowMart Kemang (0.8 km)", price: 68000, tag: "Instant", emoji: "🪣" },
-      { id: 3, name: "Urinary Care Dry Food 1.5kg", cat: "Makanan", shop: "PawHouse (1.2 km)", price: 210000, tag: "Cocok Pet ID", emoji: "🥣" },
-      { id: 4, name: "Omega-3 Coat Vitamin", cat: "Vitamin", shop: "PawHouse (1.2 km)", price: 79000, tag: "Best Seller", emoji: "💊" },
-      { id: 5, name: "Tetes Anti-Kutu & Tungau", cat: "Obat", shop: "VetShop (1.5 km)", price: 95000, tag: "Resep Aman", emoji: "🩺" },
-      { id: 6, name: "Pet Carrier Travel XL", cat: "Perlengkapan", shop: "MeowMart Kemang (0.8 km)", price: 240000, tag: "Instant", emoji: "🧳" }
+    const PRODUCTS = [
+      {
+        id: 1,
+        name: "Hypoallergenic Salmon Dry Food",
+        cat: "Makanan",
+        shop: "MeowMart Kemang (0.8 km)",
+        price: 185000,
+        origPrice: 220000,
+        rating: "4.9",
+        sold: "1.4rb+",
+        tag: "Mall • Cocok Pet ID",
+        isFlashSale: true,
+        stockLeft: 4,
+        emoji: "🐟",
+        variants: ["Kemasan 1.5 kg", "Kemasan 4 kg (+Rp 190rb)"],
+        desc: "Formula bebas biji-bijian (grain-free) dengan protein salmon murni, aman untuk kucing atau anjing dengan alergi ayam & kulit sensitif."
+      },
+      {
+        id: 2,
+        name: "Pasir Tofu Clumping Dust-Free 7L",
+        cat: "Perlengkapan",
+        shop: "MeowMart Kemang (0.8 km)",
+        price: 68000,
+        origPrice: 85000,
+        rating: "4.9",
+        sold: "3.2rb+",
+        tag: "Star+ • Instant",
+        isFlashSale: true,
+        stockLeft: 7,
+        emoji: "🪣",
+        variants: ["Aroma Green Tea", "Aroma Lavender", "Original Unscented"],
+        desc: "Pasir kucing organik berbahan ampas tahu yang langsung menggumpal, bebas debu, dan aman disiram ke toilet."
+      },
+      {
+        id: 3,
+        name: "Urinary Care Prescription Diet 1.5kg",
+        cat: "Makanan",
+        shop: "PawHouse VetShop (1.2 km)",
+        price: 210000,
+        origPrice: 245000,
+        rating: "5.0",
+        sold: "890",
+        tag: "Mall • Rekomendasi Vet",
+        isFlashSale: false,
+        emoji: "🥣",
+        variants: ["Kemasan 1.5 kg", "Kaleng Wet Food 156g"],
+        desc: "Membantu menjaga kesehatan saluran kemih dan melarutkan kristal struvite pada kucing dewasa."
+      },
+      {
+        id: 4,
+        name: "Omega-3 & Biotin Skin Coat Vitamin",
+        cat: "Vitamin",
+        shop: "PawHouse VetShop (1.2 km)",
+        price: 79000,
+        origPrice: 99000,
+        rating: "4.8",
+        sold: "2.1rb+",
+        tag: "Flash Sale",
+        isFlashSale: true,
+        stockLeft: 3,
+        emoji: "💊",
+        variants: ["Botol 60 Softgels", "Sirup 120ml"],
+        desc: "Suplemen asam lemak esensial untuk mengurangi kerontokan bulu dan membuat bulu anabul berkilau lembut."
+      },
+      {
+        id: 5,
+        name: "Spot-On Tetes Anti-Kutu & Tungau",
+        cat: "Obat",
+        shop: "VetShop Alam Sutera (1.5 km)",
+        price: 95000,
+        origPrice: 115000,
+        rating: "4.9",
+        sold: "1.8rb+",
+        tag: "Mall • Original",
+        isFlashSale: false,
+        emoji: "🩺",
+        variants: ["Kucing (< 4 kg)", "Anjing Kecil (4-10 kg)", "Anjing Besar (10-25 kg)"],
+        desc: "Perlindungan efektif membasmi kutu, pinjal, dan tungau telinga selama 30 hari penuh."
+      },
+      {
+        id: 6,
+        name: "Pet Carrier Travel Ventilasi XL",
+        cat: "Perlengkapan",
+        shop: "MeowMart Kemang (0.8 km)",
+        price: 240000,
+        origPrice: 290000,
+        rating: "4.9",
+        sold: "640",
+        tag: "Instant Car",
+        isFlashSale: false,
+        emoji: "🧳",
+        variants: ["Sage Green (M)", "Dusty Pink (L)", "Cream (XL)"],
+        desc: "Kandang travel kokoh dengan sirkulasi udara 360 derajat dan kunci pintu ganda anti-kabur."
+      }
     ];
 
     let currentUser = null;
-    let activePet = null;
+    let activePet = { name: "Mochi", emoji: "🐱", breed: "Persian", allergy: "Ayam" };
     let currentCat = "Semua";
+    let currentSort = "popular";
+    let shippingName = "Instant Bike (30-45 mnt)";
+    let shippingFee = 12000;
+    let selectedPaymentMethod = "QRIS Instan";
+
+    // Cart state: { "productId|variant": { product, variant, qty } }
     const cart = {};
+    let modalProduct = null;
+    let modalVariant = "";
+    let modalQty = 1;
+
+    const formatRupiah = (num) => "Rp " + num.toLocaleString("id-ID");
+
+    // Countdown Timer Flash Sale
+    let fsSeconds = 6139;
+    setInterval(() => {
+      if (fsSeconds > 0) fsSeconds--;
+      const h = String(Math.floor(fsSeconds / 3600)).padStart(2, "0");
+      const m = String(Math.floor((fsSeconds % 3600) / 60)).padStart(2, "0");
+      const s = String(fsSeconds % 60).padStart(2, "0");
+      document.getElementById("fs-hour").textContent = h;
+      document.getElementById("fs-min").textContent = m;
+      document.getElementById("fs-sec").textContent = s;
+    }, 1000);
+
+    function renderFlashSale() {
+      const fsItems = PRODUCTS.filter(p => p.isFlashSale);
+      document.getElementById("flash-sale-list").innerHTML = fsItems.map(p => {
+        const discountPct = Math.round(((p.origPrice - p.price) / p.origPrice) * 100);
+        return `
+          <div onclick="openProductModal(${p.id})" class="bg-white text-slate-900 rounded-xl p-2.5 w-36 shrink-0 cursor-pointer shadow-xs space-y-1.5">
+            <div class="h-20 rounded-lg bg-petgo-cream flex items-center justify-center text-3xl relative">
+              ${p.emoji}
+              <span class="absolute top-1.5 right-1.5 bg-petgo-berry text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded">-${discountPct}%</span>
+            </div>
+            <p class="text-[11px] font-extrabold text-petgo-berry">${formatRupiah(p.price)}</p>
+            <div class="w-full bg-petgo-blush h-3 rounded-full overflow-hidden relative flex items-center justify-center">
+              <div class="bg-petgo-berry h-full absolute left-0 top-0" style="width: 78%"></div>
+              <span class="relative z-10 text-[9px] font-extrabold text-white">Tersisa ${p.stockLeft} lagi</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.renderProducts = () => {
+      const q = document.getElementById("search-input").value.toLowerCase();
+      let filtered = PRODUCTS.filter((p) =>
+        (currentCat === "Semua" || p.cat === currentCat) &&
+        (p.name.toLowerCase().includes(q) || p.shop.toLowerCase().includes(q))
+      );
+
+      if (currentSort === "price-asc") filtered.sort((a, b) => a.price - b.price);
+      if (currentSort === "price-desc") filtered.sort((a, b) => b.price - a.price);
+
+      document.getElementById("product-count-label").textContent = `${filtered.length} produk`;
+
+      document.getElementById("product-grid").innerHTML = filtered.map((p) => {
+        const defaultKey = `${p.id}|${p.variants[0]}`;
+        const inCartQty = cart[defaultKey]?.qty || 0;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs flex flex-col justify-between hover:border-petgo-rose transition">
+            <div onclick="openProductModal(${p.id})" class="cursor-pointer">
+              <div class="h-32 bg-petgo-cream flex items-center justify-center text-5xl relative">
+                ${p.emoji}
+                <span class="absolute top-2 left-2 text-[9px] font-extrabold bg-petgo-forest text-white px-2 py-0.5 rounded-md">
+                  ${p.tag}
+                </span>
+              </div>
+              <div class="p-3 pb-1">
+                <p class="text-xs font-extrabold text-slate-900 line-clamp-2 leading-snug min-h-[32px]">${p.name}</p>
+                <div class="flex items-baseline gap-1.5 mt-1.5">
+                  <span class="text-sm font-extrabold text-petgo-berry">${formatRupiah(p.price)}</span>
+                  <span class="text-[10px] text-slate-400 line-through">${formatRupiah(p.origPrice)}</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-[10px] text-slate-500 mt-1">
+                  <span class="text-amber-400 font-bold">★ ${p.rating}</span>
+                  <span>•</span>
+                  <span>${p.sold} terjual</span>
+                </div>
+                <p class="text-[10px] text-slate-400 truncate mt-0.5 flex items-center gap-1">
+                  <i data-lucide="map-pin" class="w-2.5 h-2.5 text-petgo-sage shrink-0"></i> ${p.shop}
+                </p>
+              </div>
+            </div>
+
+            <div class="p-3 pt-2">
+              ${
+                inCartQty === 0
+                  ? `<button type="button" onclick="quickAdd(${p.id})" class="w-full py-2 rounded-xl bg-petgo-sage/15 hover:bg-petgo-sage text-petgo-forest hover:text-white font-bold text-xs transition flex items-center justify-center gap-1">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i> Keranjang
+                    </button>`
+                  : `<div class="flex items-center justify-between bg-petgo-forest text-white rounded-xl px-2 py-1.5">
+                      <button type="button" onclick="updateCartQty('${defaultKey}', -1)" class="w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 font-bold flex items-center justify-center">-</button>
+                      <span class="text-xs font-extrabold">${inCartQty}</span>
+                      <button type="button" onclick="updateCartQty('${defaultKey}', 1)" class="w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 font-bold flex items-center justify-center">+</button>
+                    </div>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+      lucide.createIcons();
+    };
+
+    lucide.createIcons();
+    renderFlashSale();
+    renderProducts();
 
     watchAuthState(async (user) => {
       if (!user) return window.smoothNavigate("onboarding.html", true);
       currentUser = user;
-      activePet = (await fetchActivePet(user)) || { name: "Anabul", emoji: "🐾", breed: "Umum", allergy: "Tidak ada" };
-
-      document.getElementById("smart-banner").innerHTML = `
-        <strong>Rekomendasi Pintar untuk ${activePet.emoji} ${activePet.name}:</strong>
-        Menampilkan produk aman untuk ras <strong>${activePet.breed}</strong> (Alergi: <strong>${activePet.allergy}</strong>).
+      activePet = (await fetchActivePet(user)) || activePet;
+      document.getElementById("smart-pet-emoji").textContent = activePet.emoji;
+      document.getElementById("smart-banner-text").innerHTML = `
+        Menampilkan produk aman untuk <strong>${activePet.name}</strong> (${activePet.breed} • Bebas alergi: <strong>${activePet.allergy}</strong>).
       `;
-      renderProducts();
-      lucide.createIcons();
     });
 
     window.setCat = (cat, btn) => {
       currentCat = cat;
       document.querySelectorAll(".cat-btn").forEach((b) => {
-        b.className = "cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600";
+        b.className = "cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition";
       });
-      btn.className = "cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-sage text-white";
+      btn.className = "cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-forest text-white transition";
       renderProducts();
     };
 
-    window.renderProducts = () => {
-      const q = document.getElementById("search-input").value.toLowerCase();
-      const filtered = products.filter((p) =>
-        (currentCat === "Semua" || p.cat === currentCat) &&
-        p.name.toLowerCase().includes(q)
-      );
-      document.getElementById("product-grid").innerHTML = filtered.map((p) => `
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-xs flex flex-col justify-between">
-          <div>
-            <div class="h-24 rounded-xl bg-petgo-cream flex items-center justify-center text-4xl relative">
-              ${p.emoji}
-              <span class="absolute top-2 left-2 text-[9px] font-bold bg-petgo-sage/15 text-petgo-forest px-2 py-0.5 rounded-full">${p.tag}</span>
-            </div>
-            <p class="text-xs font-extrabold text-slate-900 mt-2.5 line-clamp-2">${p.name}</p>
-            <p class="text-[10px] text-slate-400 mt-0.5">${p.shop}</p>
-          </div>
-          <div class="flex items-center justify-between mt-3">
-            <span class="text-xs font-extrabold text-petgo-berry">Rp ${p.price.toLocaleString("id-ID")}</span>
-            <button onclick="addToCart(${p.id})" class="w-7 h-7 rounded-lg bg-petgo-sage hover:bg-petgo-forest text-white font-bold text-sm flex items-center justify-center">+</button>
-          </div>
-        </div>
+    window.setSort = (sortType, btn) => {
+      currentSort = sortType;
+      document.querySelectorAll(".sort-btn").forEach((b) => {
+        b.className = "sort-btn hover:text-slate-800";
+      });
+      btn.className = "sort-btn text-petgo-berry font-extrabold";
+      renderProducts();
+    };
+
+    // Modal Detail Produk
+    window.openProductModal = (id) => {
+      modalProduct = PRODUCTS.find(p => p.id === id);
+      modalVariant = modalProduct.variants[0];
+      modalQty = 1;
+
+      document.getElementById("pm-emoji").textContent = modalProduct.emoji;
+      document.getElementById("pm-mall-badge").textContent = modalProduct.tag;
+      document.getElementById("pm-price").textContent = formatRupiah(modalProduct.price);
+      document.getElementById("pm-orig-price").textContent = formatRupiah(modalProduct.origPrice);
+      document.getElementById("pm-name").textContent = modalProduct.name;
+      document.getElementById("pm-rating").textContent = modalProduct.rating;
+      document.getElementById("pm-sold").textContent = `${modalProduct.sold} terjual`;
+      document.getElementById("pm-shop").textContent = modalProduct.shop;
+      document.getElementById("pm-desc").textContent = modalProduct.desc;
+      document.getElementById("pm-qty").textContent = "1";
+
+      renderModalVariants();
+      document.getElementById("product-modal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    function renderModalVariants() {
+      document.getElementById("pm-variants").innerHTML = modalProduct.variants.map(v => `
+        <button
+          type="button"
+          onclick="selectModalVariant('${v.replace(/'/g, "\\'")}')"
+          class="px-3 py-1.5 rounded-xl text-[11px] font-bold border transition ${
+            v === modalVariant
+              ? "border-2 border-petgo-forest bg-petgo-sage/10 text-petgo-forest"
+              : "border-slate-200 bg-white text-slate-600 hover:border-petgo-sage"
+          }"
+        >
+          ${v}
+        </button>
       `).join("");
-    };
-
-    window.addToCart = (id) => {
-      cart[id] = (cart[id] || 0) + 1;
-      updateCartBar();
-    };
-
-    function updateCartBar() {
-      let count = 0;
-      let total = 0;
-      for (const [id, qty] of Object.entries(cart)) {
-        const prod = products.find((p) => p.id === Number(id));
-        if (prod) {
-          count += qty;
-          total += prod.price * qty;
-        }
-      }
-      const bar = document.getElementById("cart-bar");
-      if (count === 0) return bar.classList.add("hidden");
-      bar.classList.remove("hidden");
-      document.getElementById("cart-count").textContent = `${count} item • Pengiriman Instan`;
-      document.getElementById("cart-total").textContent = `Rp ${total.toLocaleString("id-ID")}`;
     }
 
-    window.checkoutCart = () => {
-      let total = 0;
-      let count = 0;
-      for (const [id, qty] of Object.entries(cart)) {
-        const prod = products.find((p) => p.id === Number(id));
-        if (prod) {
-          count += qty;
-          total += prod.price * qty;
-        }
+    window.selectModalVariant = (v) => {
+      modalVariant = v;
+      renderModalVariants();
+    };
+
+    window.changeModalQty = (delta) => {
+      modalQty = Math.max(1, modalQty + delta);
+      document.getElementById("pm-qty").textContent = String(modalQty);
+    };
+
+    window.closeProductModal = () => {
+      document.getElementById("product-modal").classList.add("hidden");
+    };
+
+    window.confirmAddFromModal = () => {
+      const key = `${modalProduct.id}|${modalVariant}`;
+      if (!cart[key]) cart[key] = { product: modalProduct, variant: modalVariant, qty: 0 };
+      cart[key].qty += modalQty;
+      closeProductModal();
+      syncCartUI();
+    };
+
+    window.quickAdd = (id) => {
+      const prod = PRODUCTS.find(p => p.id === id);
+      const key = `${prod.id}|${prod.variants[0]}`;
+      if (!cart[key]) cart[key] = { product: prod, variant: prod.variants[0], qty: 0 };
+      cart[key].qty += 1;
+      syncCartUI();
+    };
+
+    window.updateCartQty = (key, delta) => {
+      if (!cart[key]) return;
+      cart[key].qty += delta;
+      if (cart[key].qty <= 0) delete cart[key];
+      syncCartUI();
+      if (!document.getElementById("cart-overlay").classList.contains("hidden")) {
+        renderCartItems();
       }
-      addOrder(currentUser, { service: "PetMart", detail: `${count} produk instan (${activePet.name})`, total });
-      alert(`Checkout berhasil! ${count} produk sedang disiapkan oleh Pet Shop terdekat.`);
-      window.smoothNavigate("home.html", true);
+    };
+
+    function syncCartUI() {
+      let totalQty = 0;
+      let subtotal = 0;
+      Object.values(cart).forEach(item => {
+        totalQty += item.qty;
+        subtotal += item.product.price * item.qty;
+      });
+
+      const headerBadge = document.getElementById("header-cart-badge");
+      const bottomBar = document.getElementById("cart-bar");
+
+      if (totalQty === 0) {
+        headerBadge.classList.add("hidden");
+        bottomBar.classList.add("hidden");
+      } else {
+        headerBadge.classList.remove("hidden");
+        headerBadge.textContent = String(totalQty);
+        bottomBar.classList.remove("hidden");
+        document.getElementById("cart-count").innerHTML = `<i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> <span>${totalQty} item dipilih</span>`;
+        document.getElementById("cart-total").textContent = formatRupiah(subtotal);
+      }
+      renderProducts();
+    }
+
+    // Cart & Checkout Drawer
+    window.openCartDrawer = () => {
+      if (Object.keys(cart).length === 0) {
+        alert("Keranjang belanjamu masih kosong. Pilih produk terlebih dahulu!");
+        return;
+      }
+      renderCartItems();
+      document.getElementById("cart-overlay").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    window.closeCartDrawer = () => {
+      document.getElementById("cart-overlay").classList.add("hidden");
+    };
+
+    window.setShipping = (name, fee, btn) => {
+      shippingName = name;
+      shippingFee = fee;
+      document.querySelectorAll(".ship-btn").forEach(b => {
+        b.className = "ship-btn p-2.5 rounded-xl border border-slate-200 bg-white text-left hover:border-petgo-sage transition";
+      });
+      btn.className = "ship-btn p-2.5 rounded-xl border-2 border-petgo-sage bg-petgo-sage/10 text-left transition";
+      renderCartItems();
+    };
+
+    window.selectPayment = (method, btn) => {
+      selectedPaymentMethod = method;
+      document.querySelectorAll(".pay-btn").forEach(b => {
+        b.className = "pay-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center";
+      });
+      btn.className = "pay-btn py-2 px-2 rounded-xl border-2 border-petgo-forest bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center";
+    };
+
+    window.renderCartItems = () => {
+      const container = document.getElementById("cart-items-container");
+      const entries = Object.entries(cart);
+      if (entries.length === 0) {
+        closeCartDrawer();
+        return;
+      }
+
+      let subtotal = 0;
+      container.innerHTML = entries.map(([key, item]) => {
+        subtotal += item.product.price * item.qty;
+        return `
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-petgo-cream flex items-center justify-center text-2xl shrink-0">
+                ${item.product.emoji}
+              </div>
+              <div class="min-w-0">
+                <p class="font-extrabold text-slate-900 truncate">${item.product.name}</p>
+                <p class="text-[10px] text-slate-400">Varian: ${item.variant}</p>
+                <p class="text-xs font-extrabold text-petgo-berry mt-0.5">${formatRupiah(item.product.price)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="updateCartQty('${key}', -1)" class="w-6 h-6 rounded-lg border border-slate-200 font-bold text-slate-600 hover:bg-slate-100">-</button>
+              <span class="w-5 text-center font-extrabold text-slate-900">${item.qty}</span>
+              <button type="button" onclick="updateCartQty('${key}', 1)" class="w-6 h-6 rounded-lg bg-petgo-sage text-white font-bold">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const useVoucher = document.getElementById("use-voucher").checked;
+      const voucherDiscount = useVoucher ? 10000 : 0;
+      const grandTotal = subtotal + shippingFee - voucherDiscount;
+
+      document.getElementById("co-subtotal").textContent = formatRupiah(subtotal);
+      document.getElementById("co-ship-fee").textContent = formatRupiah(shippingFee);
+      document.getElementById("co-voucher-row").classList.toggle("hidden", !useVoucher);
+      document.getElementById("co-grand-total").textContent = formatRupiah(grandTotal);
+    };
+
+    window.placePetMartOrder = async () => {
+      const address = document.getElementById("co-address").value.trim() || "Alam Sutera, Tangerang";
+      let subtotal = 0;
+      let totalItems = 0;
+      const itemSummaries = [];
+
+      Object.values(cart).forEach(item => {
+        subtotal += item.product.price * item.qty;
+        totalItems += item.qty;
+        itemSummaries.push(`${item.product.name} (${item.qty}x)`);
+      });
+
+      const useVoucher = document.getElementById("use-voucher").checked;
+      const grandTotal = subtotal + shippingFee - (useVoucher ? 10000 : 0);
+      const orderId = "PG-MRT" + Math.floor(100 + Math.random() * 900);
+
+      await addOrder(currentUser, {
+        id: orderId,
+        service: "PetMart",
+        detail: `${totalItems} produk (${itemSummaries.slice(0, 2).join(", ")}) • ${activePet.name}`,
+        address,
+        paymentMethod: selectedPaymentMethod,
+        total: grandTotal
+      });
+
+      // Kosongkan keranjang
+      for (const k of Object.keys(cart)) delete cart[k];
+      syncCartUI();
+      closeCartDrawer();
+
+      // Pindah ke tampilan Live Delivery Tracking
+      document.getElementById("marketplace-view").classList.add("hidden");
+      document.getElementById("active-delivery-view").classList.remove("hidden");
+      document.getElementById("deliv-order-id").textContent = `#${orderId}`;
+      document.getElementById("deliv-items-summary").textContent = `${totalItems} Produk • ${shippingName}`;
+      document.getElementById("deliv-address-text").textContent = address;
+      lucide.createIcons();
+    };
+
+    window.confirmOrderReceived = () => {
+      alert("Terima kasih! Pesanan PetMart telah ditandai selesai.");
+      document.getElementById("active-delivery-view").classList.add("hidden");
+      document.getElementById("marketplace-view").classList.remove("hidden");
     };
   </script>
 </body>

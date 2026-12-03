@@ -13,139 +13,757 @@
       theme: {
         extend: {
           colors: {
-            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+            petgo: {
+              blush: '#F7DCE3',
+              rose: '#DE9BAE',
+              berry: '#CE718F',
+              sage: '#769A72',
+              forest: '#416B51',
+              cream: '#FFFCF1'
+            }
           },
           fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
         }
       }
     }
   </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
 <body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
 
-  <main class="w-full max-w-md md:max-w-2xl mx-auto flex-1 px-5 pt-6 pb-12 space-y-5">
-    <div class="flex items-center justify-between">
-      <a href="home.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-petgo-forest transition">
-        <i data-lucide="arrow-left" class="w-5 h-5"></i> Home
-      </a>
-      <span class="text-xs font-bold text-petgo-forest bg-petgo-sage/15 px-3 py-1 rounded-full">Groomer ke Rumah</span>
-    </div>
-
-    <div>
-      <h1 class="text-2xl font-extrabold text-slate-900">PetGroom</h1>
-      <p class="text-xs text-slate-500 mt-1">Perawatan & grooming profesional di rumah tanpa bikin anabul stres.</p>
-    </div>
-
-    <!-- Integrasi Alergi & Karakter Otomatis dari Pet ID -->
-    <div id="pet-integration" class="bg-petgo-blush/40 border border-petgo-rose/40 rounded-2xl p-4 space-y-1"></div>
-
-    <!-- Katalog Paket Perawatan -->
-    <section class="space-y-2.5">
-      <h2 class="text-xs font-bold text-slate-800">Katalog Paket Perawatan</h2>
-
-      <label class="pkg-card flex items-center justify-between bg-white border-2 border-petgo-sage rounded-2xl p-4 cursor-pointer shadow-xs">
+  <main class="w-full max-w-md md:max-w-xl mx-auto flex-1 px-5 pt-5 pb-28 space-y-5">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="home.html" aria-label="Kembali ke Home" class="p-1.5 -ml-1.5 rounded-full text-slate-700 hover:text-petgo-forest hover:bg-petgo-blush/40 transition">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </a>
         <div>
-          <p class="text-sm font-extrabold text-slate-900">Basic Wash & Blow Dry</p>
-          <p class="text-xs text-slate-500 mt-0.5">Mandi sampo lembut, pengeringan, sisir rapi</p>
+          <h1 class="text-xl font-extrabold text-slate-900 leading-none">PetGroom</h1>
+          <p id="header-sub" class="text-[11px] text-slate-500 mt-1">Grooming profesional langsung ke rumahmu</p>
         </div>
-        <div class="text-right">
-          <p class="text-sm font-extrabold text-petgo-forest">Rp 75.000</p>
-          <input type="radio" name="pkg" value="Basic Wash|75000" checked class="accent-petgo-sage mt-1" />
-        </div>
-      </label>
+      </div>
+      <img src="assets/splash-logo.png" alt="Pet Go" class="h-10 w-auto object-contain" />
+    </header>
 
-      <label class="pkg-card flex items-center justify-between bg-white border border-slate-200/80 rounded-2xl p-4 cursor-pointer shadow-xs">
-        <div>
-          <p class="text-sm font-extrabold text-slate-900">Potong Kuku & Bersih Telinga</p>
-          <p class="text-xs text-slate-500 mt-0.5">Trimming kuku aman + pembersihan telinga & mata</p>
+    <!-- ========================================================= -->
+    <!-- VIEW 1: ACTIVE GROOMING SESSION TRACKING                  -->
+    <!-- ========================================================= -->
+    <section id="active-groom-view" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border-2 border-petgo-sage p-4 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-petgo-sage/15 text-petgo-forest inline-flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-petgo-forest animate-ping"></span>
+            <span id="ag-status-badge">Groomer Menuju Lokasimu</span>
+          </span>
+          <span id="ag-schedule-badge" class="text-xs font-extrabold text-petgo-berry">09:00 WIB</span>
         </div>
-        <div class="text-right">
-          <p class="text-sm font-extrabold text-petgo-forest">Rp 45.000</p>
-          <input type="radio" name="pkg" value="Potong Kuku & Telinga|45000" class="accent-petgo-sage mt-1" />
-        </div>
-      </label>
 
-      <label class="pkg-card flex items-center justify-between bg-white border border-slate-200/80 rounded-2xl p-4 cursor-pointer shadow-xs">
-        <div>
-          <p class="text-sm font-extrabold text-slate-900">Perawatan Anti-Kutu & Jamur</p>
-          <p class="text-xs text-slate-500 mt-0.5">Mandi medicated + terapi kulit sensitif</p>
+        <!-- Stepper 3 Tahap -->
+        <div class="space-y-1.5">
+          <div class="grid grid-cols-3 gap-1.5">
+            <div class="h-1.5 rounded-full bg-petgo-forest"></div>
+            <div id="ag-bar-2" class="h-1.5 rounded-full bg-slate-200 transition-all"></div>
+            <div id="ag-bar-3" class="h-1.5 rounded-full bg-slate-200 transition-all"></div>
+          </div>
+          <div class="flex justify-between text-[10px] font-semibold text-slate-400">
+            <span class="text-petgo-forest font-bold">1. OTW Rumah</span>
+            <span id="ag-step-2">2. Sesi Grooming</span>
+            <span id="ag-step-3">3. Wangi & Rapi</span>
+          </div>
         </div>
-        <div class="text-right">
-          <p class="text-sm font-extrabold text-petgo-forest">Rp 115.000</p>
-          <input type="radio" name="pkg" value="Anti-Kutu & Jamur|115000" class="accent-petgo-sage mt-1" />
-        </div>
-      </label>
 
-      <label class="pkg-card flex items-center justify-between bg-white border border-slate-200/80 rounded-2xl p-4 cursor-pointer shadow-xs">
-        <div>
-          <p class="text-sm font-extrabold text-slate-900">Full Grooming & Styling</p>
-          <p class="text-xs text-slate-500 mt-0.5">Paket lengkap + cukur gaya (lion/teddy cut)</p>
+        <!-- Groomer Info -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-3">
+            <img id="ag-groomer-img" src="" alt="Groomer" class="w-12 h-12 rounded-full object-cover border border-slate-100" />
+            <div>
+              <p id="ag-groomer-name" class="text-sm font-extrabold text-slate-900">Kak Rina Wijaya</p>
+              <p id="ag-groomer-spec" class="text-[11px] text-slate-500">Certified Cat & Dog Groomer • ★ 4.9</p>
+              <p id="ag-pet-tag" class="text-[10px] font-semibold text-petgo-forest mt-0.5">🐱 Mochi • Basic Wash</p>
+            </div>
+          </div>
+          <div class="flex gap-1.5">
+            <a href="chat.html" class="p-2.5 rounded-xl bg-petgo-cream border border-slate-200 text-petgo-forest hover:bg-petgo-blush/40 transition">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+            </a>
+            <button type="button" onclick="alert('Menghubungi groomer...')" class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-petgo-berry hover:bg-rose-100 transition">
+              <i data-lucide="phone-call" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
-        <div class="text-right">
-          <p class="text-sm font-extrabold text-petgo-forest">Rp 145.000</p>
-          <input type="radio" name="pkg" value="Full Grooming & Styling|145000" class="accent-petgo-sage mt-1" />
-        </div>
-      </label>
-    </section>
 
-    <!-- Penjadwalan Fleksibel -->
-    <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-3">
-      <h2 class="text-xs font-bold text-slate-800">Penjadwalan Fleksibel</h2>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="text-[11px] font-semibold text-slate-500">Tanggal</label>
-          <input id="groom-date" type="date" class="w-full mt-1 bg-petgo-cream border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium" />
+        <!-- Rincian Layanan Terkunci -->
+        <div class="bg-petgo-cream rounded-xl p-3 border border-slate-200/70 text-xs space-y-1">
+          <span class="text-[10px] text-slate-400 block">Layanan & Catatan Pet ID</span>
+          <p id="ag-service-summary" class="font-bold text-slate-800">-</p>
+          <p id="ag-allergy-note" class="text-[11px] text-petgo-berry font-semibold">-</p>
         </div>
-        <div>
-          <label class="text-[11px] font-semibold text-slate-500">Slot Jam Kedatangan</label>
-          <select id="groom-slot" class="w-full mt-1 bg-petgo-cream border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium">
-            <option>09:00 WIB</option>
-            <option>11:30 WIB</option>
-            <option>14:00 WIB</option>
-            <option>16:30 WIB</option>
-          </select>
-        </div>
+
+        <button
+          type="button"
+          onclick="finishGroomingSession()"
+          class="w-full bg-petgo-forest hover:bg-petgo-sage active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+        >
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Selesaikan Sesi Grooming</span>
+        </button>
       </div>
     </section>
 
-    <button onclick="bookGroom()" class="w-full bg-petgo-rose hover:bg-petgo-berry text-white font-bold text-sm py-3.5 rounded-xl shadow-xs transition">
-      Pesan PetGroom Sekarang
-    </button>
+    <!-- ========================================================= -->
+    <!-- VIEW 2: FORM PEMESANAN PETGROOM                           -->
+    <!-- ========================================================= -->
+    <div id="booking-view" class="space-y-5">
 
-    <div id="groom-confirm" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900"></div>
+      <!-- 1. Select Pet ID + Auto Allergy/Character Alert -->
+      <section class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-slate-900">1. Pilih Pet ID</h2>
+          <span class="text-[11px] text-slate-400">Alergi sampo otomatis terdeteksi</span>
+        </div>
+        <div id="pet-circles" class="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Auto Pet ID Integration Card -->
+        <div id="pet-integration" class="bg-petgo-blush/45 border border-petgo-rose/50 rounded-2xl p-3.5 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-xl bg-white text-petgo-berry flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+            <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          </div>
+          <div class="text-xs space-y-0.5">
+            <p class="font-extrabold text-slate-900">Catatan Otomatis Pet ID</p>
+            <p class="text-slate-600">Memuat data karakter & alergi...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Ukuran Hewan (Mempengaruhi durasi & handling) -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-slate-900">2. Ukuran Tubuh Anabul</h2>
+          <span class="text-[11px] text-slate-400">Menyesuaikan peralatan</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="setPetSize('Small (<5kg)', 0, this)" class="size-btn py-2 px-2 rounded-xl border-2 border-petgo-sage bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center transition">
+            Small (&lt;5kg)
+          </button>
+          <button type="button" onclick="setPetSize('Medium (5-15kg)', 15000, this)" class="size-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center hover:border-petgo-sage transition">
+            Medium (+15rb)
+          </button>
+          <button type="button" onclick="setPetSize('Large (>15kg)', 30000, this)" class="size-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center hover:border-petgo-sage transition">
+            Large (+30rb)
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Mode Pilihan: Paket Lengkap vs Custom Package -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-slate-900">3. Pilih Jenis Layanan</h2>
+          <span id="est-duration-badge" class="text-[11px] font-bold text-petgo-forest bg-petgo-sage/15 px-2.5 py-0.5 rounded-full">
+            ⏱ Estimasi ±45 mnt
+          </span>
+        </div>
+
+        <!-- Segmented Tab -->
+        <div class="bg-white border border-slate-200/90 rounded-full p-1 grid grid-cols-2 shadow-xs">
+          <button type="button" onclick="switchPackageMode('preset', this)" class="pmode-btn py-2 rounded-full text-xs font-bold bg-petgo-sage text-white transition">
+            Paket Lengkap
+          </button>
+          <button type="button" onclick="switchPackageMode('custom', this)" class="pmode-btn py-2 rounded-full text-xs font-semibold text-slate-500 hover:text-slate-800 transition">
+            Custom Package ✨
+          </button>
+        </div>
+
+        <!-- TAB A: PAKET LENGKAP (PRESET PACKAGES) -->
+        <div id="preset-packages-panel" class="space-y-2.5">
+          <!-- Paket 1 -->
+          <div onclick="selectPresetPackage(0)" id="preset-card-0" class="preset-card bg-white border-2 border-petgo-sage rounded-2xl p-4 cursor-pointer shadow-xs transition">
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <p class="text-sm font-extrabold text-slate-900">Basic Wash & Blow Dry</p>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-petgo-sage/15 text-petgo-forest">Populer</span>
+                </div>
+                <p class="text-xs text-slate-500">Mandi sampo hypoallergenic, pengeringan low-noise, sisir rapi, parfum lembut</p>
+                <p class="text-[11px] font-semibold text-slate-400 pt-0.5">⏱ Durasi ±45 menit</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-extrabold text-petgo-forest">Rp 75.000</p>
+                <span id="preset-check-0" class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-petgo-sage text-white mt-2">
+                  <i data-lucide="check" class="w-3 h-3"></i>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paket 2 -->
+          <div onclick="selectPresetPackage(1)" id="preset-card-1" class="preset-card bg-white border border-slate-200/90 rounded-2xl p-4 cursor-pointer shadow-xs hover:border-petgo-rose transition">
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <p class="text-sm font-extrabold text-slate-900">Sanitary & Nail Care</p>
+                <p class="text-xs text-slate-500">Potong & kikir kuku aman, pembersihan telinga, area mata, dan cukur bulu telapak kaki</p>
+                <p class="text-[11px] font-semibold text-slate-400 pt-0.5">⏱ Durasi ±30 menit</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-extrabold text-petgo-forest">Rp 45.000</p>
+                <span id="preset-check-1" class="inline-flex items-center justify-center w-5 h-5 rounded-full border border-slate-300 text-transparent mt-2">
+                  <i data-lucide="check" class="w-3 h-3"></i>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paket 3 -->
+          <div onclick="selectPresetPackage(2)" id="preset-card-2" class="preset-card bg-white border border-slate-200/90 rounded-2xl p-4 cursor-pointer shadow-xs hover:border-petgo-rose transition">
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <p class="text-sm font-extrabold text-slate-900">Medicated Anti-Kutu & Jamur</p>
+                <p class="text-xs text-slate-500">Mandi terapi medicated khusus kulit sensitif, jamur, & pembasmi kutu tuntas</p>
+                <p class="text-[11px] font-semibold text-slate-400 pt-0.5">⏱ Durasi ±60 menit</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-extrabold text-petgo-forest">Rp 115.000</p>
+                <span id="preset-check-2" class="inline-flex items-center justify-center w-5 h-5 rounded-full border border-slate-300 text-transparent mt-2">
+                  <i data-lucide="check" class="w-3 h-3"></i>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paket 4 -->
+          <div onclick="selectPresetPackage(3)" id="preset-card-3" class="preset-card bg-white border border-slate-200/90 rounded-2xl p-4 cursor-pointer shadow-xs hover:border-petgo-rose transition">
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <p class="text-sm font-extrabold text-slate-900">Full Grooming & Styling</p>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-petgo-blush text-petgo-berry">All-In</span>
+                </div>
+                <p class="text-xs text-slate-500">Mandi spa lengkap, potong kuku, bersih telinga, sikat gigi, & cukur gaya (Lion/Teddy cut)</p>
+                <p class="text-[11px] font-semibold text-slate-400 pt-0.5">⏱ Durasi ±90 menit</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-extrabold text-petgo-forest">Rp 145.000</p>
+                <span id="preset-check-3" class="inline-flex items-center justify-center w-5 h-5 rounded-full border border-slate-300 text-transparent mt-2">
+                  <i data-lucide="check" class="w-3 h-3"></i>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB B: CUSTOM PACKAGE BUILDER (PILIH ITEM SATUAN) -->
+        <div id="custom-package-panel" class="hidden bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">Rakit Paket Grooming Sendiri</p>
+              <p class="text-[11px] text-slate-500">Centang layanan yang dibutuhkan anabulmu</p>
+            </div>
+            <span id="custom-count-badge" class="text-[10px] font-extrabold bg-petgo-blush text-petgo-berry px-2.5 py-1 rounded-full">
+              2 Dipilih
+            </span>
+          </div>
+
+          <div id="custom-items-list" class="divide-y divide-slate-100"></div>
+
+          <!-- Custom Styling / Catatan Groomer -->
+          <div class="pt-2">
+            <label for="groom-custom-note" class="text-[11px] font-bold text-slate-700 block mb-1">
+              Request Model Cukur / Catatan Khusus (Opsional)
+            </label>
+            <input
+              id="groom-custom-note"
+              type="text"
+              placeholder="Misal: Cukur pendek bagian perut saja, jangan pakai parfum..."
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage focus:bg-white transition"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Pilih Groomer & Jadwal Kedatangan -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-4">
+        <div class="space-y-2">
+          <h2 class="text-sm font-extrabold text-slate-900">4. Pilih Groomer & Jadwal</h2>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="selectGroomer(0, this)" class="groomer-btn p-2.5 rounded-xl border-2 border-petgo-sage bg-petgo-sage/10 flex items-center gap-2.5 text-left transition">
+              <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80" alt="Kak Rina" class="w-10 h-10 rounded-full object-cover shrink-0" />
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-slate-900 truncate">Kak Rina</p>
+                <p class="text-[10px] text-petgo-forest font-semibold truncate">★ 4.9 • Cat Pro</p>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectGroomer(1, this)" class="groomer-btn p-2.5 rounded-xl border border-slate-200 bg-white flex items-center gap-2.5 text-left hover:border-petgo-sage transition">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Kak Dimas" class="w-10 h-10 rounded-full object-cover shrink-0" />
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-slate-900 truncate">Kak Dimas</p>
+                <p class="text-[10px] text-slate-500 font-semibold truncate">★ 4.8 • Styling</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+          <div>
+            <label for="groom-date" class="text-[11px] font-bold text-slate-600">Tanggal Kunjungan</label>
+            <input id="groom-date" type="date" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-petgo-sage" />
+          </div>
+          <div>
+            <label for="groom-slot" class="text-[11px] font-bold text-slate-600">Slot Jam Kedatangan</label>
+            <select id="groom-slot" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-petgo-sage">
+              <option>09:00 WIB</option>
+              <option>11:30 WIB</option>
+              <option>14:00 WIB</option>
+              <option>16:30 WIB</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+    </div>
   </main>
+
+  <!-- Sticky Bottom Bar (Ringkasan Harga & Tombol Checkout) -->
+  <div id="sticky-checkout-bar" class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-petgo-blush px-5 py-3.5 z-40">
+    <div class="max-w-md md:max-w-xl mx-auto flex items-center justify-between gap-4">
+      <div>
+        <span id="bar-pkg-name" class="text-[11px] font-bold text-petgo-forest block truncate max-w-[180px]">Basic Wash & Blow Dry</span>
+        <span id="bar-total-price" class="text-lg font-extrabold text-slate-900">Rp 75.000</span>
+      </div>
+      <button
+        type="button"
+        onclick="openCheckout()"
+        class="bg-petgo-berry hover:bg-petgo-rose active:scale-[0.99] text-white font-bold text-xs sm:text-sm px-6 py-3.5 rounded-xl shadow-xs transition flex items-center gap-2 shrink-0"
+      >
+        <span>Lanjut Checkout</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- CHECKOUT MODAL / BOTTOM SHEET                             -->
+  <!-- ========================================================= -->
+  <div id="checkout-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="checkout-sheet" class="bg-petgo-cream w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-petgo-rose/30 max-h-[90vh] flex flex-col overflow-hidden transform translate-y-full sm:translate-y-0 transition-transform duration-300">
+      <div class="px-5 py-4 bg-white border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">PetGroom Checkout</h3>
+          <p class="text-[11px] text-slate-500">Konfirmasi paket grooming & alamat rumah</p>
+        </div>
+        <button type="button" onclick="closeCheckout()" class="p-2 rounded-full bg-slate-100 text-slate-600 hover:bg-petgo-blush hover:text-petgo-berry transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
+        <!-- Detail Paket / Custom Items -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="co-mode-tag" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-petgo-sage/15 text-petgo-forest">Paket Lengkap</span>
+            <span id="co-schedule-text" class="font-bold text-slate-700">Besok • 09:00 WIB</span>
+          </div>
+          <p id="co-pkg-title" class="text-sm font-extrabold text-slate-900">Basic Wash & Blow Dry</p>
+          <p id="co-pkg-items" class="text-[11px] text-slate-500 leading-relaxed">-</p>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+            <span class="text-slate-500">Groomer: <strong id="co-groomer-name" class="text-slate-800">Kak Rina</strong></span>
+            <span class="text-petgo-berry font-bold" id="co-pet-badge">🐱 Mochi (Small)</span>
+          </div>
+        </div>
+
+        <!-- Alamat Rumah -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <label for="co-address" class="font-bold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-petgo-berry"></i> Alamat Kedatangan Groomer
+          </label>
+          <input
+            type="text"
+            id="co-address"
+            value="Jl. Alam Sutera Boulevard No. 21, Tangerang Selatan"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-petgo-sage focus:bg-white transition"
+          />
+        </div>
+
+        <!-- Metode Pembayaran -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2.5">
+          <p class="font-bold text-slate-700">Metode Pembayaran</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectPayment('QRIS Instan', this)" class="pay-btn py-2.5 px-2 rounded-xl border-2 border-petgo-forest bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center transition">QRIS Instan</button>
+            <button type="button" onclick="selectPayment('Virtual Account', this)" class="pay-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center hover:border-petgo-sage transition">Virtual Acc</button>
+            <button type="button" onclick="selectPayment('PetGo Pay', this)" class="pay-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center hover:border-petgo-sage transition">PetGo Pay</button>
+          </div>
+        </div>
+
+        <!-- Rincian Biaya -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <p class="font-bold text-slate-700 mb-1">Rincian Biaya</p>
+          <div class="flex justify-between text-slate-500">
+            <span>Biaya Layanan Grooming</span>
+            <span id="co-service-fee" class="font-medium text-slate-700">Rp 75.000</span>
+          </div>
+          <div id="co-size-row" class="hidden flex justify-between text-slate-500">
+            <span id="co-size-label">Penyesuaian Ukuran</span>
+            <span id="co-size-fee" class="font-medium text-slate-700">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-slate-500">
+            <span>Transportasi Groomer ke Rumah</span>
+            <span class="font-medium text-slate-700">Rp 15.000</span>
+          </div>
+          <div class="border-t border-dashed border-slate-200 pt-2 mt-2 flex justify-between items-center">
+            <span class="font-extrabold text-slate-900">Total Pembayaran</span>
+            <span id="co-total-fee" class="text-base font-extrabold text-petgo-forest">Rp 90.000</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-white border-t border-slate-100 shrink-0">
+        <button type="button" onclick="confirmGroomingOrder()" class="w-full bg-petgo-forest hover:bg-petgo-sage active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Bayar & Jadwalkan Groomer</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: GROOMING COMPLETED & RATING                      -->
+  <!-- ========================================================= -->
+  <div id="groom-done-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden flex items-center justify-center p-5">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl border border-petgo-blush space-y-4">
+      <div class="w-16 h-16 rounded-full bg-petgo-blush text-petgo-berry mx-auto flex items-center justify-center">
+        <i data-lucide="sparkles" class="w-8 h-8"></i>
+      </div>
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-petgo-forest bg-petgo-sage/15 px-3 py-1 rounded-full">
+          Sesi Grooming Selesai
+        </span>
+        <h3 class="text-lg font-extrabold text-slate-900 mt-2">Anabul Sudah Wangi & Rapi!</h3>
+        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+          Terima kasih telah mempercayakan perawatan <strong id="done-pet-name">Mochi</strong> kepada <strong id="done-groomer-name">Kak Rina</strong>.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-center gap-1.5">
+        <button type="button" onclick="setRating(1)" class="star-btn text-2xl text-amber-400">★</button>
+        <button type="button" onclick="setRating(2)" class="star-btn text-2xl text-amber-400">★</button>
+        <button type="button" onclick="setRating(3)" class="star-btn text-2xl text-amber-400">★</button>
+        <button type="button" onclick="setRating(4)" class="star-btn text-2xl text-amber-400">★</button>
+        <button type="button" onclick="setRating(5)" class="star-btn text-2xl text-amber-400">★</button>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" onclick="resetGroomingView()" class="w-full bg-petgo-forest hover:bg-petgo-sage text-white font-bold text-xs py-3.5 rounded-xl transition">
+          Selesai & Pesan Lagi
+        </button>
+        <a href="home.html" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 rounded-xl transition">
+          Kembali ke Home
+        </a>
+      </div>
+    </div>
+  </div>
 
   <script type="module">
     import { watchAuthState } from "./firebase-config.js";
-    import { fetchActivePet, addOrder } from "./pet-store.js";
+    import { fetchPets, fetchActivePet, setActivePetId, addOrder } from "./pet-store.js";
+
+    const PRESET_PACKAGES = [
+      { id: 0, name: "Basic Wash & Blow Dry", price: 75000, duration: 45, desc: "Mandi sampo hypoallergenic, pengeringan low-noise, sisir rapi" },
+      { id: 1, name: "Sanitary & Nail Care", price: 45000, duration: 30, desc: "Potong & kikir kuku, pembersihan telinga, mata, & cukur telapak" },
+      { id: 2, name: "Medicated Anti-Kutu & Jamur", price: 115000, duration: 60, desc: "Mandi terapi medicated khusus kulit sensitif, jamur, & kutu" },
+      { id: 3, name: "Full Grooming & Styling", price: 145000, duration: 90, desc: "Mandi spa lengkap, potong kuku, sikat gigi, & cukur gaya" }
+    ];
+
+    const CUSTOM_ADDONS = [
+      { id: "wash", name: "Mandi Hypoallergenic & Blow", desc: "Sampo lembut aman untuk kulit sensitif", price: 55000, duration: 30, selected: true },
+      { id: "nail", name: "Potong Kuku & Kikir Halus", desc: "Mencegah cakaran tajam tanpa melukai", price: 20000, duration: 15, selected: true },
+      { id: "ear", name: "Pembersihan Telinga & Area Mata", desc: "Cairan pembersih anti-tungau telinga", price: 20000, duration: 10, selected: false },
+      { id: "medicated", name: "Terapi Sampo Anti-Kutu / Jamur", desc: "Formula khusus mengatasi gatal & rontok", price: 40000, duration: 20, selected: false },
+      { id: "deshed", name: "De-shedding (Kurangi Bulu Rontok)", desc: "Sisir khusus mengangkat bulu mati", price: 30000, duration: 20, selected: false },
+      { id: "dental", name: "Sikat Gigi & Penyegar Mulut", desc: "Pasta gigi enzim aman tertelan", price: 20000, duration: 10, selected: false },
+      { id: "trim", name: "Cukur Rapih / Lion & Teddy Cut", desc: "Styling bulu sesuai ras anabul", price: 50000, duration: 35, selected: false }
+    ];
+
+    const GROOMERS = [
+      { name: "Kak Rina Wijaya", spec: "Cat & Sensitive Pet Pro • ★ 4.9", img: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80" },
+      { name: "Kak Dimas Pratama", spec: "Styling & Large Breed • ★ 4.8", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" }
+    ];
 
     let currentUser = null;
-    let activePet = null;
+    let activePet = { id: "", name: "Mochi", emoji: "🐱", character: "Jinak & Tenang", allergy: "Parfum menyengat" };
+    let selectedSize = "Small (<5kg)";
+    let sizeFee = 0;
+    let packageMode = "preset"; // 'preset' | 'custom'
+    let selectedPresetIdx = 0;
+    let selectedGroomerIdx = 0;
+    let selectedPaymentMethod = "QRIS Instan";
+
+    const formatRupiah = (num) => "Rp " + num.toLocaleString("id-ID");
+
+    // Set default tanggal besok
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById("groom-date").value = tomorrow.toISOString().split("T")[0];
+
+    function renderCustomItems() {
+      const container = document.getElementById("custom-items-list");
+      container.innerHTML = CUSTOM_ADDONS.map((item, idx) => `
+        <label class="py-3 flex items-center justify-between gap-3 cursor-pointer select-none">
+          <div class="flex items-start gap-3">
+            <input
+              type="checkbox"
+              ${item.selected ? "checked" : ""}
+              onchange="toggleCustomAddon(${idx})"
+              class="w-4 h-4 mt-0.5 rounded accent-petgo-sage cursor-pointer"
+            />
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">${item.name}</p>
+              <p class="text-[11px] text-slate-500">${item.desc} • <span class="text-slate-400">±${item.duration} mnt</span></p>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold text-petgo-forest shrink-0">+${formatRupiah(item.price)}</span>
+        </label>
+      `).join("");
+
+      const selectedCount = CUSTOM_ADDONS.filter(i => i.selected).length;
+      document.getElementById("custom-count-badge").textContent = `${selectedCount} Dipilih`;
+    }
+
+    function updateSummaryCalculation() {
+      let baseServicePrice = 0;
+      let totalDuration = 0;
+      let summaryName = "";
+
+      if (packageMode === "preset") {
+        const pkg = PRESET_PACKAGES[selectedPresetIdx];
+        baseServicePrice = pkg.price;
+        totalDuration = pkg.duration;
+        summaryName = pkg.name;
+      } else {
+        const chosen = CUSTOM_ADDONS.filter(i => i.selected);
+        baseServicePrice = chosen.reduce((sum, item) => sum + item.price, 0);
+        totalDuration = chosen.reduce((sum, item) => sum + item.duration, 0);
+        summaryName = chosen.length > 0 ? `Custom (${chosen.length} layanan)` : "Belum ada item dipilih";
+      }
+
+      const estimatedSubtotal = baseServicePrice + sizeFee;
+      document.getElementById("bar-pkg-name").textContent = summaryName;
+      document.getElementById("bar-total-price").textContent = formatRupiah(estimatedSubtotal);
+      document.getElementById("est-duration-badge").textContent = `⏱ Estimasi ±${totalDuration || 15} mnt`;
+
+      return { baseServicePrice, totalDuration, summaryName, estimatedSubtotal };
+    }
+
+    async function renderPets() {
+      const pets = await fetchPets(currentUser);
+      activePet = (await fetchActivePet(currentUser)) || activePet;
+
+      const container = document.getElementById("pet-circles");
+      container.innerHTML = (pets.length > 0 ? pets.map((p) => {
+        const isSelected = p.id === activePet.id;
+        return `
+          <button type="button" onclick="choosePet('${p.id}')" class="flex flex-col items-center gap-1.5 shrink-0">
+            <div class="w-14 h-14 rounded-full bg-white flex items-center justify-center text-2xl shadow-xs transition ${
+              isSelected ? "ring-2 ring-petgo-sage ring-offset-2 ring-offset-petgo-cream" : "border border-slate-200 opacity-75 hover:opacity-100"
+            }">
+              ${p.emoji}
+            </div>
+            <span class="text-xs ${isSelected ? "font-extrabold text-slate-900" : "font-medium text-slate-500"}">${p.name}</span>
+          </button>`;
+      }).join("") : "") + `
+        <a href="create-pet.html" class="flex flex-col items-center gap-1.5 shrink-0">
+          <div class="w-14 h-14 rounded-full bg-white border border-dashed border-slate-300 flex items-center justify-center text-slate-400 hover:border-petgo-sage hover:text-petgo-sage transition">
+            <i data-lucide="plus" class="w-5 h-5"></i>
+          </div>
+          <span class="text-xs font-medium text-slate-400">Add</span>
+        </a>`;
+
+      document.getElementById("pet-integration").innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-white text-petgo-berry flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+        </div>
+        <div class="text-xs space-y-0.5">
+          <p class="font-extrabold text-slate-900">Info Otomatis Pet ID (${activePet.emoji} ${activePet.name})</p>
+          <p class="text-slate-700">Karakter: <strong>${activePet.character || "Jinak"}</strong> • Hindari alergen: <strong class="text-petgo-berry">${activePet.allergy || "Tidak ada"}</strong></p>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    lucide.createIcons();
+    renderCustomItems();
+    updateSummaryCalculation();
 
     watchAuthState(async (user) => {
       if (!user) return window.smoothNavigate("onboarding.html", true);
       currentUser = user;
-      activePet = (await fetchActivePet(user)) || { name: "Anabul", emoji: "🐾", character: "Jinak", allergy: "Tidak ada" };
-
-      document.getElementById("pet-integration").innerHTML = `
-        <p class="text-xs font-extrabold text-slate-900">Info Otomatis untuk Groomer (${activePet.emoji} ${activePet.name})</p>
-        <p class="text-xs text-slate-700">Karakter: <strong>${activePet.character}</strong> • Hindari alergen: <strong>${activePet.allergy}</strong></p>
-      `;
-      lucide.createIcons();
+      await renderPets();
     });
 
-    window.bookGroom = () => {
-      const selected = document.querySelector('input[name="pkg"]:checked').value;
-      const [pkgName, price] = selected.split("|");
-      const slot = document.getElementById("groom-slot").value;
-      addOrder(currentUser, {
-        service: "PetGroom",
-        detail: `${pkgName} (${activePet.name} • ${slot})`,
-        total: Number(price)
+    window.choosePet = async (id) => { setActivePetId(currentUser, id); await renderPets(); };
+
+    window.setPetSize = (sizeLabel, extraFee, btn) => {
+      selectedSize = sizeLabel;
+      sizeFee = extraFee;
+      document.querySelectorAll(".size-btn").forEach((b) => {
+        b.className = "size-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center hover:border-petgo-sage transition";
       });
-      const box = document.getElementById("groom-confirm");
-      box.innerHTML = `<strong>Booking PetGroom Berhasil!</strong> Paket <strong>${pkgName}</strong> untuk <strong>${activePet.name}</strong> dijadwalkan pukul ${slot}. Groomer telah menerima catatan alergi & karakter anabulmu.`;
-      box.classList.remove("hidden");
+      btn.className = "size-btn py-2 px-2 rounded-xl border-2 border-petgo-sage bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center transition";
+      updateSummaryCalculation();
+    };
+
+    window.switchPackageMode = (mode, btn) => {
+      packageMode = mode;
+      document.querySelectorAll(".pmode-btn").forEach((b) => {
+        b.className = "pmode-btn py-2 rounded-full text-xs font-semibold text-slate-500 hover:text-slate-800 transition";
+      });
+      btn.className = "pmode-btn py-2 rounded-full text-xs font-bold bg-petgo-sage text-white transition";
+
+      document.getElementById("preset-packages-panel").classList.toggle("hidden", mode !== "preset");
+      document.getElementById("custom-package-panel").classList.toggle("hidden", mode !== "custom");
+      updateSummaryCalculation();
+    };
+
+    window.selectPresetPackage = (idx) => {
+      selectedPresetIdx = idx;
+      PRESET_PACKAGES.forEach((_, i) => {
+        const card = document.getElementById(`preset-card-${i}`);
+        const check = document.getElementById(`preset-check-${i}`);
+        if (i === idx) {
+          card.className = "preset-card bg-white border-2 border-petgo-sage rounded-2xl p-4 cursor-pointer shadow-xs transition";
+          check.className = "inline-flex items-center justify-center w-5 h-5 rounded-full bg-petgo-sage text-white mt-2";
+        } else {
+          card.className = "preset-card bg-white border border-slate-200/90 rounded-2xl p-4 cursor-pointer shadow-xs hover:border-petgo-rose transition";
+          check.className = "inline-flex items-center justify-center w-5 h-5 rounded-full border border-slate-300 text-transparent mt-2";
+        }
+      });
+      updateSummaryCalculation();
+    };
+
+    window.toggleCustomAddon = (idx) => {
+      CUSTOM_ADDONS[idx].selected = !CUSTOM_ADDONS[idx].selected;
+      renderCustomItems();
+      updateSummaryCalculation();
+    };
+
+    window.selectGroomer = (idx, btn) => {
+      selectedGroomerIdx = idx;
+      document.querySelectorAll(".groomer-btn").forEach((b) => {
+        b.className = "groomer-btn p-2.5 rounded-xl border border-slate-200 bg-white flex items-center gap-2.5 text-left hover:border-petgo-sage transition";
+      });
+      btn.className = "groomer-btn p-2.5 rounded-xl border-2 border-petgo-sage bg-petgo-sage/10 flex items-center gap-2.5 text-left transition";
+    };
+
+    // Checkout Modal
+    window.openCheckout = () => {
+      const calc = updateSummaryCalculation();
+      if (packageMode === "custom" && calc.baseServicePrice === 0) {
+        alert("Pilih minimal 1 layanan pada Custom Package terlebih dahulu.");
+        return;
+      }
+
+      const groomer = GROOMERS[selectedGroomerIdx];
+      const dateVal = document.getElementById("groom-date").value;
+      const slotVal = document.getElementById("groom-slot").value;
+      const customNote = document.getElementById("groom-custom-note").value.trim();
+      const transportFee = 15000;
+      const grandTotal = calc.estimatedSubtotal + transportFee;
+
+      document.getElementById("co-mode-tag").textContent = packageMode === "preset" ? "Paket Lengkap" : "Custom Package";
+      document.getElementById("co-schedule-text").textContent = `${dateVal} • ${slotVal}`;
+      document.getElementById("co-groomer-name").textContent = groomer.name;
+      document.getElementById("co-pet-badge").textContent = `${activePet.emoji} ${activePet.name} (${selectedSize.split(" ")[0]})`;
+
+      if (packageMode === "preset") {
+        const pkg = PRESET_PACKAGES[selectedPresetIdx];
+        document.getElementById("co-pkg-title").textContent = pkg.name;
+        document.getElementById("co-pkg-items").textContent = pkg.desc;
+      } else {
+        const chosenNames = CUSTOM_ADDONS.filter(i => i.selected).map(i => i.name).join(", ");
+        document.getElementById("co-pkg-title").textContent = "Custom Grooming Package";
+        document.getElementById("co-pkg-items").textContent = chosenNames + (customNote ? ` (Catatan: "${customNote}")` : "");
+      }
+
+      document.getElementById("co-service-fee").textContent = formatRupiah(calc.baseServicePrice);
+      document.getElementById("co-size-row").classList.toggle("hidden", sizeFee === 0);
+      document.getElementById("co-size-label").textContent = `Penyesuaian Ukuran (${selectedSize})`;
+      document.getElementById("co-size-fee").textContent = formatRupiah(sizeFee);
+      document.getElementById("co-total-fee").textContent = formatRupiah(grandTotal);
+
+      document.getElementById("checkout-overlay").classList.remove("hidden");
+      setTimeout(() => document.getElementById("checkout-sheet").classList.remove("translate-y-full"), 10);
+      lucide.createIcons();
+    };
+
+    window.closeCheckout = () => {
+      document.getElementById("checkout-sheet").classList.add("translate-y-full");
+      setTimeout(() => document.getElementById("checkout-overlay").classList.add("hidden"), 250);
+    };
+
+    window.selectPayment = (method, btn) => {
+      selectedPaymentMethod = method;
+      document.querySelectorAll(".pay-btn").forEach((b) => {
+        b.className = "pay-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center hover:border-petgo-sage transition";
+      });
+      btn.className = "pay-btn py-2.5 px-2 rounded-xl border-2 border-petgo-forest bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center transition";
+    };
+
+    window.confirmGroomingOrder = async () => {
+      const calc = updateSummaryCalculation();
+      const groomer = GROOMERS[selectedGroomerIdx];
+      const slotVal = document.getElementById("groom-slot").value;
+      const grandTotal = calc.estimatedSubtotal + 15000;
+      const orderId = "PG-GRM" + Math.floor(100 + Math.random() * 900);
+
+      const detailTitle = packageMode === "preset"
+        ? PRESET_PACKAGES[selectedPresetIdx].name
+        : `Custom (${CUSTOM_ADDONS.filter(i => i.selected).map(i => i.name).join(" + ")})`;
+
+      await addOrder(currentUser, {
+        id: orderId,
+        service: "PetGroom",
+        detail: `${detailTitle} (${activePet.name} • ${slotVal})`,
+        paymentMethod: selectedPaymentMethod,
+        total: grandTotal
+      });
+
+      closeCheckout();
+      document.getElementById("booking-view").classList.add("hidden");
+      document.getElementById("sticky-checkout-bar").classList.add("hidden");
+      document.getElementById("active-groom-view").classList.remove("hidden");
+      document.getElementById("header-sub").textContent = `ID Booking #${orderId}`;
+
+      document.getElementById("ag-schedule-badge").textContent = slotVal;
+      document.getElementById("ag-groomer-img").src = groomer.img;
+      document.getElementById("ag-groomer-name").textContent = groomer.name;
+      document.getElementById("ag-groomer-spec").textContent = groomer.spec;
+      document.getElementById("ag-pet-tag").textContent = `${activePet.emoji} ${activePet.name} • ${selectedSize}`;
+      document.getElementById("ag-service-summary").textContent = detailTitle;
+      document.getElementById("ag-allergy-note").textContent = `⚠️ Catatan Pet ID: Karakter ${activePet.character || "Jinak"}, hindari ${activePet.allergy || "alergen"}`;
+      lucide.createIcons();
+    };
+
+    window.finishGroomingSession = () => {
+      document.getElementById("done-pet-name").textContent = activePet.name;
+      document.getElementById("done-groomer-name").textContent = GROOMERS[selectedGroomerIdx].name;
+      document.getElementById("groom-done-modal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    window.setRating = (stars) => {
+      document.querySelectorAll(".star-btn").forEach((btn, idx) => {
+        btn.className = idx < stars ? "star-btn text-2xl text-amber-400" : "star-btn text-2xl text-slate-300";
+      });
+    };
+
+    window.resetGroomingView = () => {
+      document.getElementById("groom-done-modal").classList.add("hidden");
+      document.getElementById("active-groom-view").classList.add("hidden");
+      document.getElementById("booking-view").classList.remove("hidden");
+      document.getElementById("sticky-checkout-bar").classList.remove("hidden");
+      document.getElementById("header-sub").textContent = "Grooming profesional langsung ke rumahmu";
     };
   </script>
 </body>

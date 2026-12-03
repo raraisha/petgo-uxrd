@@ -13,121 +13,593 @@
       theme: {
         extend: {
           colors: {
-            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+            petgo: {
+              blush: '#F7DCE3',
+              rose: '#DE9BAE',
+              berry: '#CE718F',
+              sage: '#769A72',
+              forest: '#416B51',
+              cream: '#FFFCF1'
+            }
           },
           fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
         }
       }
     }
   </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
 <body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
 
-  <main class="w-full max-w-md md:max-w-2xl mx-auto flex-1 px-5 pt-6 pb-12 space-y-5">
-    <div class="flex items-center justify-between">
-      <a href="home.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-petgo-forest transition">
-        <i data-lucide="arrow-left" class="w-5 h-5"></i> Home
-      </a>
-      <span class="text-xs font-bold text-petgo-berry bg-petgo-blush/70 px-3 py-1 rounded-full">Live CCTV 24/7</span>
-    </div>
-
-    <div>
-      <h1 class="text-2xl font-extrabold text-slate-900">PetHotel</h1>
-      <p class="text-xs text-slate-500 mt-1">Penitipan & daycare ber-AC dengan pemantauan Live CCTV serta laporan harian.</p>
-    </div>
-
-    <!-- Filter Fasilitas -->
-    <div class="flex gap-2 overflow-x-auto pb-1">
-      <button onclick="filterHotel('Semua', this)" class="hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-sage text-white">Semua</button>
-      <button onclick="filterHotel('AC', this)" class="hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Ruangan Ber-AC</button>
-      <button onclick="filterHotel('Private', this)" class="hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Kandang Private</button>
-      <button onclick="filterHotel('Daycare', this)" class="hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Daycare Harian</button>
-    </div>
-
-    <!-- Direktori Hotel -->
-    <section id="hotel-list" class="space-y-3.5"></section>
-
-    <!-- Live CCTV & Laporan Harian Modal/Panel -->
-    <section id="cctv-panel" class="hidden bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-extrabold text-petgo-berry flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> LIVE CCTV • Room A-04
-        </span>
-        <button onclick="document.getElementById('cctv-panel').classList.add('hidden')" class="text-xs font-bold text-slate-400">Tutup</button>
+  <!-- Sticky Top Traveloka/Airbnb Search Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-5 pt-3.5 pb-3">
+    <div class="max-w-md md:max-w-2xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <a href="home.html" aria-label="Kembali ke Home" class="p-1.5 -ml-1 rounded-full text-slate-700 hover:text-petgo-forest hover:bg-petgo-blush/40 transition">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </a>
+        <div>
+          <h1 class="text-lg font-extrabold text-slate-900 leading-none">PetHotel</h1>
+          <p id="header-sub" class="text-[11px] text-slate-500 mt-1">Penitipan & Daycare dengan Live CCTV</p>
+        </div>
       </div>
-      <div class="h-40 rounded-xl bg-slate-900 text-white flex flex-col items-center justify-center relative overflow-hidden">
-        <p class="text-2xl">🐾</p>
-        <p class="text-xs font-semibold mt-1">Anabul sedang beristirahat nyaman di kamar ber-AC</p>
-        <span class="absolute bottom-2 right-3 text-[10px] text-emerald-400 font-mono">CAM 04 • 21°C • HD</span>
-      </div>
-      <div class="bg-petgo-cream rounded-xl p-3 border border-slate-200/60 space-y-1.5">
-        <p class="text-xs font-extrabold text-slate-900">Laporan Harian Pengasuh</p>
-        <p class="text-[11px] text-slate-600">• 08:30 — Sarapan habis 100%, minum air bersih</p>
-        <p class="text-[11px] text-slate-600">• 11:00 — Sesi bermain 30 menit, kondisi aktif & ceria</p>
+      <span class="text-[10px] font-extrabold text-petgo-berry bg-petgo-blush/70 px-3 py-1 rounded-full inline-flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-petgo-berry animate-ping"></span> Live CCTV 24/7
+      </span>
+    </div>
+  </header>
+
+  <main class="w-full max-w-md md:max-w-2xl mx-auto flex-1 px-4 sm:px-5 pt-4 pb-16 space-y-5">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: ACTIVE STAY DASHBOARD & LIVE CCTV (SETELAH BOOKING)-->
+    <!-- ========================================================= -->
+    <section id="active-stay-view" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl border-2 border-petgo-sage p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-petgo-sage/15 text-petgo-forest inline-flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            Sedang Menginap (Checked-In)
+          </span>
+          <span id="as-order-id" class="text-xs font-extrabold text-petgo-berry">#PG-HTL402</span>
+        </div>
+
+        <!-- Simulated Live CCTV Feed -->
+        <div class="rounded-2xl bg-slate-900 text-white overflow-hidden relative border border-slate-800">
+          <div class="p-3 flex items-center justify-between bg-black/40 backdrop-blur-xs text-[10px]">
+            <span class="font-mono font-bold text-rose-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> REC • CAM-04
+            </span>
+            <span id="as-room-label" class="font-semibold text-slate-300">Deluxe AC Suite • 21°C</span>
+          </div>
+
+          <div class="h-44 flex flex-col items-center justify-center p-4 text-center relative">
+            <div class="text-5xl mb-2 animate-bounce" id="as-pet-emoji">🐱</div>
+            <p class="text-xs font-bold text-white" id="as-cctv-caption">Mochi sedang beristirahat nyaman di kasur empuk</p>
+            <p class="text-[10px] text-emerald-400 mt-0.5 font-mono">Sinyal HD Stabil • Pengasuh: Kak Clara</p>
+          </div>
+
+          <!-- Camera Angle Switcher -->
+          <div class="px-3 py-2 bg-black/50 flex items-center justify-between text-[10px]">
+            <div class="flex gap-1.5">
+              <button type="button" onclick="switchCctvCam('Kamar Tidur', this)" class="cam-btn px-2.5 py-1 rounded-md bg-petgo-sage text-white font-bold">Cam 1: Kamar</button>
+              <button type="button" onclick="switchCctvCam('Area Bermain', this)" class="cam-btn px-2.5 py-1 rounded-md bg-white/15 text-slate-300 hover:bg-white/25">Cam 2: Playground</button>
+            </div>
+            <button type="button" onclick="alert('Tangkapan layar CCTV tersimpan ke galeri!')" class="text-white/80 hover:text-white inline-flex items-center gap-1">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i> Snapshot
+            </button>
+          </div>
+        </div>
+
+        <!-- Caregiver Daily Report Timeline -->
+        <div class="bg-petgo-cream rounded-2xl p-3.5 border border-slate-200/80 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <p class="font-extrabold text-slate-900">Laporan Harian Pengasuh</p>
+            <span class="text-[10px] font-bold text-petgo-forest">Update Real-time</span>
+          </div>
+          <div class="space-y-1.5 text-[11px] text-slate-600">
+            <p class="flex items-center gap-2"><span class="font-bold text-petgo-forest">08:30</span> • Sarapan pakan sesuai catatan Pet ID habis 100%</p>
+            <p class="flex items-center gap-2"><span class="font-bold text-petgo-forest">11:15</span> • Sesi bermain & sisir bulu ringan, kondisi ceria</p>
+            <p class="flex items-center gap-2"><span class="font-bold text-petgo-forest">14:00</span> • Tidur siang di ruangan ber-AC (21°C)</p>
+          </div>
+        </div>
+
+        <!-- Booking Summary Bar & Check-out Button -->
+        <div class="pt-1 space-y-2">
+          <button
+            type="button"
+            onclick="finishHotelStay()"
+            class="w-full bg-petgo-forest hover:bg-petgo-sage active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Check-Out & Selesaikan Penitipan</span>
+          </button>
+        </div>
       </div>
     </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: AIRBNB / TRAVELOKA DIRECTORY & BOOKING FLOW       -->
+    <!-- ========================================================= -->
+    <div id="directory-view" class="space-y-5">
+
+      <!-- 1. Traveloka-Style Date & Pet Selector Box -->
+      <section class="bg-white rounded-3xl border border-slate-200/90 p-4 shadow-xs space-y-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="calendar-days" class="w-4 h-4 text-petgo-berry"></i> Atur Jadwal Menginap
+          </span>
+          <span id="night-count-badge" class="text-[11px] font-extrabold text-petgo-forest bg-petgo-sage/15 px-2.5 py-0.5 rounded-full">
+            2 Malam
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+            <label for="checkin-date" class="text-[10px] font-bold text-slate-400 uppercase block">Check-In</label>
+            <input id="checkin-date" type="date" onchange="updateNights()" class="w-full bg-transparent text-xs font-extrabold text-slate-800 mt-0.5 focus:outline-none" />
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+            <label for="checkout-date" class="text-[10px] font-bold text-slate-400 uppercase block">Check-Out</label>
+            <input id="checkout-date" type="date" onchange="updateNights()" class="w-full bg-transparent text-xs font-extrabold text-slate-800 mt-0.5 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Tamu Anabul (Pet ID) -->
+        <div class="pt-1 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-600">Tamu Anabul:</span>
+          <div id="pet-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        </div>
+      </section>
+
+      <!-- 2. Airbnb-Style Category Filter Bar -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" onclick="filterHotel('Semua', this)" class="hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-forest text-white transition">Semua Properti</button>
+        <button type="button" onclick="filterHotel('AC', this)" class="hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition">❄️ Full AC</button>
+        <button type="button" onclick="filterHotel('Private', this)" class="hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition">🏡 Private Suite</button>
+        <button type="button" onclick="filterHotel('Daycare', this)" class="hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition">☀️ Daycare</button>
+        <button type="button" onclick="filterHotel('Vet On-Site', this)" class="hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition">🩺 Vet Siaga</button>
+      </div>
+
+      <!-- 3. Airbnb/Traveloka Property Cards -->
+      <section id="hotel-list" class="space-y-4"></section>
+    </div>
+
   </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: PROPERTY DETAIL & ROOM TYPE SELECTOR (AIRBNB)    -->
+  <!-- ========================================================= -->
+  <div id="hotel-detail-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-petgo-cream w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-petgo-rose/30 max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Top Cover Image -->
+      <div class="relative h-48 shrink-0">
+        <img id="hd-img" src="" alt="Hotel" class="w-full h-full object-cover" />
+        <button type="button" onclick="closeHotelDetail()" class="absolute top-4 right-4 p-2 rounded-full bg-white/90 text-slate-700 hover:bg-petgo-blush hover:text-petgo-berry shadow-sm transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <span id="hd-badge" class="absolute bottom-3 left-4 text-[10px] font-extrabold bg-petgo-forest text-white px-3 py-1 rounded-full shadow-xs">
+          Guest Favorite
+        </span>
+      </div>
+
+      <!-- Scrollable Details & Room Options -->
+      <div class="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <h3 id="hd-name" class="text-lg font-extrabold text-slate-900 leading-tight">Fluffy Suite Boarding</h3>
+            <span class="text-xs font-extrabold text-slate-800 shrink-0">★ <span id="hd-rating">4.9</span></span>
+          </div>
+          <p id="hd-area" class="text-slate-500 mt-0.5">Kemang, Jakarta Selatan • 1.1 km</p>
+        </div>
+
+        <!-- Fasilitas Unggulan -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <p class="font-bold text-slate-800">Fasilitas Termasuk</p>
+          <div id="hd-amenities" class="grid grid-cols-2 gap-2 text-[11px] text-slate-600"></div>
+        </div>
+
+        <!-- Room Type Selection (Ala Traveloka) -->
+        <div class="space-y-2">
+          <p class="font-bold text-slate-800">Pilih Tipe Kamar</p>
+          <div id="hd-rooms" class="space-y-2"></div>
+        </div>
+
+        <!-- Add-on Extra Care -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <p class="font-bold text-slate-800">Layanan Tambahan (Opsional)</p>
+          <label class="flex items-center justify-between cursor-pointer py-1">
+            <span class="text-slate-600">Antar-Jemput PetRide PP</span>
+            <span class="font-bold text-petgo-forest flex items-center gap-2">
+              +Rp 50.000 <input type="checkbox" id="addon-shuttle" onchange="recalcHotelModal()" class="accent-petgo-sage w-4 h-4" />
+            </span>
+          </label>
+          <label class="flex items-center justify-between cursor-pointer py-1">
+            <span class="text-slate-600">Mandi Segar Sebelum Check-Out</span>
+            <span class="font-bold text-petgo-forest flex items-center gap-2">
+              +Rp 65.000 <input type="checkbox" id="addon-bath" onchange="recalcHotelModal()" class="accent-petgo-sage w-4 h-4" />
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Sticky Footer Booking CTA -->
+      <div class="p-4 bg-white border-t border-slate-100 flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <span id="hd-night-summary" class="text-[10px] text-slate-400 block">Total 2 malam</span>
+          <span id="hd-total-price" class="text-base font-extrabold text-petgo-forest">Rp 240.000</span>
+        </div>
+        <button type="button" onclick="openCheckoutFromModal()" class="bg-petgo-berry hover:bg-petgo-rose text-white font-bold text-xs px-6 py-3.5 rounded-xl transition shadow-xs">
+          Pesan Kamar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: CHECKOUT & PAYMENT SUMMARY                       -->
+  <!-- ========================================================= -->
+  <div id="checkout-overlay" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-petgo-cream w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-petgo-rose/30 max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-white border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Konfirmasi Reservasi</h3>
+          <p class="text-[11px] text-slate-500">Data Pet ID & jadwal makan otomatis dilampirkan</p>
+        </div>
+        <button type="button" onclick="closeCheckout()" class="p-2 rounded-full bg-slate-100 text-slate-600 hover:bg-petgo-blush hover:text-petgo-berry">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <span class="text-[10px] font-extrabold text-petgo-forest bg-petgo-sage/15 px-2.5 py-0.5 rounded-full">Voucher Reservasi Instan</span>
+          <p id="co-hotel-name" class="text-sm font-extrabold text-slate-900">Fluffy Suite Boarding</p>
+          <p id="co-room-name" class="text-slate-600 font-semibold">Deluxe Private AC Suite • 2 Malam</p>
+          <div class="pt-2 border-t border-slate-100 flex justify-between text-[11px] text-slate-500">
+            <span id="co-dates">Check-in: Besok</span>
+            <span id="co-pet-label" class="font-bold text-petgo-berry">🐱 Mochi</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <p class="font-bold text-slate-700">Metode Pembayaran</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectPayment('QRIS Instan', this)" class="pay-btn py-2.5 px-2 rounded-xl border-2 border-petgo-forest bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center">QRIS Instan</button>
+            <button type="button" onclick="selectPayment('Virtual Account', this)" class="pay-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center">Virtual Acc</button>
+            <button type="button" onclick="selectPayment('PetGo Pay', this)" class="pay-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center">PetGo Pay</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-1.5">
+          <div class="flex justify-between text-slate-500">
+            <span id="co-room-calc">Kamar (2 malam)</span>
+            <span id="co-room-fee" class="font-medium text-slate-700">Rp 240.000</span>
+          </div>
+          <div id="co-addon-row" class="hidden flex justify-between text-slate-500">
+            <span>Layanan Tambahan</span>
+            <span id="co-addon-fee" class="font-medium text-slate-700">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-slate-500">
+            <span>Biaya Layanan & Kebersihan</span>
+            <span class="font-medium text-slate-700">Rp 10.000</span>
+          </div>
+          <div class="border-t border-dashed border-slate-200 pt-2 mt-1 flex justify-between items-center">
+            <span class="font-extrabold text-slate-900">Total Pembayaran</span>
+            <span id="co-grand-total" class="text-base font-extrabold text-petgo-forest">Rp 250.000</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-white border-t border-slate-100 shrink-0">
+        <button type="button" onclick="confirmHotelBooking()" class="w-full bg-petgo-forest hover:bg-petgo-sage text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Bayar & Aktifkan Live CCTV</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script type="module">
     import { watchAuthState } from "./firebase-config.js";
-    import { fetchActivePet, addOrder } from "./pet-store.js";
+    import { fetchPets, fetchActivePet, setActivePetId, addOrder } from "./pet-store.js";
 
-    const hotels = [
-      { id: 1, name: "Fluffy Suite Boarding", area: "Kemang • 1.1 km", tags: ["AC", "Private"], rating: "4.9 (142 ulasan)", price: 120000 },
-      { id: 2, name: "GreenPaws Daycare & Stay", area: "Senopati • 2.3 km", tags: ["AC", "Daycare"], rating: "4.8 (98 ulasan)", price: 95000 },
-      { id: 3, name: "CozyCat Villa", area: "Pondok Indah • 3.0 km", tags: ["AC", "Private", "Daycare"], rating: "5.0 (210 ulasan)", price: 150000 }
+    const HOTELS = [
+      {
+        id: 0,
+        name: "Fluffy Suite Pet Boarding",
+        area: "Kemang, Jakarta Selatan • 1.1 km",
+        badge: "Pilihan Favorit",
+        tags: ["AC", "Private", "Vet On-Site"],
+        rating: "4.9",
+        reviews: 142,
+        basePrice: 120000,
+        img: "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=600&q=80",
+        amenities: ["❄️ Full AC 21°C", "📹 Live CCTV 24 Jam", "🩺 Dokter Hewan Siaga", "🎾 Playground Indoor"],
+        rooms: [
+          { name: "Standard Cozy Cabin", desc: "Kandang luas 1.2m + kasur empuk + laporan foto 2x/hari", price: 120000 },
+          { name: "Deluxe Private Suite", desc: "Kamar kaca privat + akses CCTV pribadi 24/7 + waktu main ekstra", price: 175000 }
+        ]
+      },
+      {
+        id: 1,
+        name: "GreenPaws Daycare & Villa",
+        area: "Senopati, Jakarta Selatan • 2.3 km",
+        badge: "Taman Luas",
+        tags: ["AC", "Daycare"],
+        rating: "4.8",
+        reviews: 98,
+        basePrice: 95000,
+        img: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80",
+        amenities: ["☀️ Daycare Harian", "🌿 Taman Rumput Aman", "📹 Live CCTV", "🥣 Jadwal Makan Teratur"],
+        rooms: [
+          { name: "Daycare Full-Day Pass", desc: "Penitipan pagi–malam (08:00–20:00) + sosialisasi grup", price: 95000 },
+          { name: "Overnight Garden Room", desc: "Menginap semalam + akses taman rumput pagi & sore", price: 140000 }
+        ]
+      },
+      {
+        id: 2,
+        name: "CozyCat Boutique Hotel",
+        area: "Alam Sutera, Tangerang • 1.8 km",
+        badge: "Khusus Kucing",
+        tags: ["AC", "Private", "Daycare"],
+        rating: "5.0",
+        reviews: 210,
+        basePrice: 135000,
+        img: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80",
+        amenities: ["🐱 Bebas Stres (Cat Only)", "❄️ Air Purifier & AC", "📹 CCTV HD Pribadi", "🧶 Cat Tree & Mainan"],
+        rooms: [
+          { name: "Junior Cat Condo", desc: "Kabin bertingkat dengan area tidur & litter box terpisah", price: 135000 },
+          { name: "Royal Meow Penthouse", desc: "Ruangan kaca besar muat hingga 2 kucing serumah", price: 210000 }
+        ]
+      }
     ];
 
     let currentUser = null;
-    let activePet = null;
+    let activePet = { id: "", name: "Mochi", emoji: "🐱" };
     let currentFilter = "Semua";
+    let totalNights = 2;
+    let selectedHotel = HOTELS[0];
+    let selectedRoomIdx = 0;
+    let selectedPaymentMethod = "QRIS Instan";
+
+    const formatRupiah = (num) => "Rp " + num.toLocaleString("id-ID");
+
+    // Set Default Check-In Besok & Check-Out +2 Hari
+    const d1 = new Date(); d1.setDate(d1.getDate() + 1);
+    const d2 = new Date(); d2.setDate(d2.getDate() + 3);
+    document.getElementById("checkin-date").value = d1.toISOString().split("T")[0];
+    document.getElementById("checkout-date").value = d2.toISOString().split("T")[0];
+
+    window.updateNights = () => {
+      const inVal = new Date(document.getElementById("checkin-date").value);
+      const outVal = new Date(document.getElementById("checkout-date").value);
+      const diff = Math.round((outVal - inVal) / (1000 * 60 * 60 * 24));
+      totalNights = Math.max(1, isNaN(diff) ? 1 : diff);
+      document.getElementById("night-count-badge").textContent = `${totalNights} Malam`;
+      renderHotels();
+    };
+
+    async function renderPetPills() {
+      const pets = await fetchPets(currentUser);
+      activePet = (await fetchActivePet(currentUser)) || activePet;
+      const list = pets.length > 0 ? pets : [activePet];
+
+      document.getElementById("pet-pills").innerHTML = list.map(p => {
+        const isSelected = p.id === activePet.id;
+        return `
+          <button type="button" onclick="choosePet('${p.id}')" class="px-3 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 shrink-0 transition ${
+            isSelected ? "bg-petgo-sage text-white" : "bg-slate-100 text-slate-600 hover:bg-petgo-blush"
+          }">
+            <span>${p.emoji}</span> <span>${p.name}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderHotels() {
+      const list = HOTELS.filter((h) => currentFilter === "Semua" || h.tags.includes(currentFilter));
+      document.getElementById("hotel-list").innerHTML = list.map((h) => `
+        <article onclick="openHotelDetail(${h.id})" class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs cursor-pointer hover:border-petgo-rose transition group">
+          <div class="relative h-44 overflow-hidden">
+            <img src="${h.img}" alt="${h.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            <span class="absolute top-3 left-3 bg-white/95 backdrop-blur-xs text-petgo-forest text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-xs">
+              ${h.badge}
+            </span>
+            <span class="absolute bottom-3 right-3 bg-slate-900/80 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
+              <i data-lucide="video" class="w-3 h-3 text-rose-400"></i> Live CCTV
+            </span>
+          </div>
+
+          <div class="p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 group-hover:text-petgo-forest transition">${h.name}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${h.area}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-xs font-extrabold text-slate-900">★ ${h.rating}</span>
+                <span class="text-[10px] text-slate-400 block">(${h.reviews})</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              ${h.tags.map((t) => `<span class="text-[10px] font-bold bg-petgo-cream border border-slate-200/80 px-2.5 py-0.5 rounded-md text-slate-600">${t}</span>`).join("")}
+            </div>
+
+            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between">
+              <div>
+                <span class="text-base font-extrabold text-petgo-forest">${formatRupiah(h.basePrice)}</span>
+                <span class="text-[11px] text-slate-400"> / malam</span>
+                <span class="text-[10px] text-slate-500 block">Total ${totalNights} malam: <strong>${formatRupiah(h.basePrice * totalNights)}</strong></span>
+              </div>
+              <span class="bg-petgo-sage group-hover:bg-petgo-forest text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                Pilih Kamar
+              </span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    lucide.createIcons();
+    renderHotels();
 
     watchAuthState(async (user) => {
       if (!user) return window.smoothNavigate("onboarding.html", true);
       currentUser = user;
-      activePet = (await fetchActivePet(user)) || { name: "Anabul", emoji: "🐾" };
+      await renderPetPills();
       renderHotels();
-      lucide.createIcons();
     });
+
+    window.choosePet = async (id) => { setActivePetId(currentUser, id); await renderPetPills(); };
 
     window.filterHotel = (tag, btn) => {
       currentFilter = tag;
       document.querySelectorAll(".hfilter").forEach((b) => {
-        b.className = "hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600";
+        b.className = "hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition";
       });
-      btn.className = "hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-sage text-white";
+      btn.className = "hfilter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-forest text-white transition";
       renderHotels();
     };
 
-    function renderHotels() {
-      const list = hotels.filter((h) => currentFilter === "Semua" || h.tags.includes(currentFilter));
-      document.getElementById("hotel-list").innerHTML = list.map((h) => `
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-3">
-          <div class="flex items-start justify-between">
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-900">${h.name}</h3>
-              <p class="text-xs text-slate-500 mt-0.5">${h.area} • ★ ${h.rating}</p>
-              <div class="flex gap-1.5 mt-2">
-                ${h.tags.map((t) => `<span class="text-[10px] font-bold bg-petgo-cream border border-slate-200 px-2 py-0.5 rounded-md text-slate-600">${t}</span>`).join("")}
-              </div>
-            </div>
-            <p class="text-sm font-extrabold text-petgo-forest">Rp ${h.price.toLocaleString("id-ID")}<span class="text-[10px] font-normal text-slate-400">/malam</span></p>
+    // Modal Detail Properti & Tipe Kamar
+    window.openHotelDetail = (id) => {
+      selectedHotel = HOTELS.find(h => h.id === id);
+      selectedRoomIdx = 0;
+      document.getElementById("addon-shuttle").checked = false;
+      document.getElementById("addon-bath").checked = false;
+
+      document.getElementById("hd-img").src = selectedHotel.img;
+      document.getElementById("hd-badge").textContent = selectedHotel.badge;
+      document.getElementById("hd-name").textContent = selectedHotel.name;
+      document.getElementById("hd-rating").textContent = `${selectedHotel.rating} (${selectedHotel.reviews})`;
+      document.getElementById("hd-area").textContent = selectedHotel.area;
+
+      document.getElementById("hd-amenities").innerHTML = selectedHotel.amenities.map(a => `<span>${a}</span>`).join("");
+      renderRoomOptions();
+      recalcHotelModal();
+
+      document.getElementById("hotel-detail-modal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    function renderRoomOptions() {
+      document.getElementById("hd-rooms").innerHTML = selectedHotel.rooms.map((r, idx) => `
+        <div onclick="selectRoomOption(${idx})" class="p-3 rounded-2xl border cursor-pointer transition ${
+          idx === selectedRoomIdx
+            ? "border-2 border-petgo-sage bg-petgo-sage/10"
+            : "border-slate-200 bg-white hover:border-petgo-rose"
+        }">
+          <div class="flex items-center justify-between">
+            <p class="font-extrabold text-slate-900">${r.name}</p>
+            <p class="font-extrabold text-petgo-forest">${formatRupiah(r.price)}<span class="text-[10px] font-normal text-slate-400">/mlm</span></p>
           </div>
-          <div class="flex gap-2">
-            <button onclick="document.getElementById('cctv-panel').classList.remove('hidden')" class="flex-1 py-2.5 rounded-xl bg-petgo-cream border border-slate-200 text-xs font-bold text-slate-700 hover:border-petgo-rose transition">
-              Preview Live CCTV
-            </button>
-            <button onclick="bookHotel('${h.name}', ${h.price})" class="flex-1 py-2.5 rounded-xl bg-petgo-sage hover:bg-petgo-forest text-white text-xs font-bold transition">
-              Booking Kamar
-            </button>
-          </div>
+          <p class="text-[11px] text-slate-500 mt-1">${r.desc}</p>
         </div>
       `).join("");
     }
 
-    window.bookHotel = (name, price) => {
-      addOrder(currentUser, { service: "PetHotel", detail: `${name} untuk ${activePet.name}`, total: price });
-      alert(`Kamar di ${name} berhasil dipesan! Pet ID ${activePet.name} sudah dilampirkan.`);
+    window.selectRoomOption = (idx) => {
+      selectedRoomIdx = idx;
+      renderRoomOptions();
+      recalcHotelModal();
+    };
+
+    window.recalcHotelModal = () => {
+      const room = selectedHotel.rooms[selectedRoomIdx];
+      let addonCost = 0;
+      if (document.getElementById("addon-shuttle").checked) addonCost += 50000;
+      if (document.getElementById("addon-bath").checked) addonCost += 65000;
+
+      const roomSubtotal = room.price * totalNights;
+      const total = roomSubtotal + addonCost;
+      document.getElementById("hd-night-summary").textContent = `Total ${totalNights} malam${addonCost > 0 ? " + Add-on" : ""}`;
+      document.getElementById("hd-total-price").textContent = formatRupiah(total);
+      return { room, roomSubtotal, addonCost, grandTotal: total + 10000 };
+    };
+
+    window.closeHotelDetail = () => {
+      document.getElementById("hotel-detail-modal").classList.add("hidden");
+    };
+
+    window.openCheckoutFromModal = () => {
+      const calc = recalcHotelModal();
+      closeHotelDetail();
+
+      const inDate = document.getElementById("checkin-date").value;
+      const outDate = document.getElementById("checkout-date").value;
+
+      document.getElementById("co-hotel-name").textContent = selectedHotel.name;
+      document.getElementById("co-room-name").textContent = `${calc.room.name} • ${totalNights} Malam`;
+      document.getElementById("co-dates").textContent = `${inDate} s/d ${outDate}`;
+      document.getElementById("co-pet-label").textContent = `${activePet.emoji} ${activePet.name}`;
+
+      document.getElementById("co-room-calc").textContent = `${calc.room.name} (${totalNights} malam)`;
+      document.getElementById("co-room-fee").textContent = formatRupiah(calc.roomSubtotal);
+      document.getElementById("co-addon-row").classList.toggle("hidden", calc.addonCost === 0);
+      document.getElementById("co-addon-fee").textContent = formatRupiah(calc.addonCost);
+      document.getElementById("co-grand-total").textContent = formatRupiah(calc.grandTotal);
+
+      document.getElementById("checkout-overlay").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    window.closeCheckout = () => {
+      document.getElementById("checkout-overlay").classList.add("hidden");
+    };
+
+    window.selectPayment = (method, btn) => {
+      selectedPaymentMethod = method;
+      document.querySelectorAll(".pay-btn").forEach(b => {
+        b.className = "pay-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center";
+      });
+      btn.className = "pay-btn py-2.5 px-2 rounded-xl border-2 border-petgo-forest bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center";
+    };
+
+    window.confirmHotelBooking = async () => {
+      const calc = recalcHotelModal();
+      const orderId = "PG-HTL" + Math.floor(100 + Math.random() * 900);
+
+      await addOrder(currentUser, {
+        id: orderId,
+        service: "PetHotel",
+        detail: `${selectedHotel.name} (${calc.room.name}, ${totalNights} mlm) • ${activePet.name}`,
+        paymentMethod: selectedPaymentMethod,
+        total: calc.grandTotal
+      });
+
+      closeCheckout();
+      document.getElementById("directory-view").classList.add("hidden");
+      document.getElementById("active-stay-view").classList.remove("hidden");
+      document.getElementById("header-sub").textContent = `Live Monitoring • ${selectedHotel.name}`;
+      document.getElementById("as-order-id").textContent = `#${orderId}`;
+      document.getElementById("as-room-label").textContent = `${calc.room.name} • 21°C`;
+      document.getElementById("as-pet-emoji").textContent = activePet.emoji;
+      document.getElementById("as-cctv-caption").textContent = `${activePet.name} sedang beristirahat nyaman di kamar ber-AC`;
+      lucide.createIcons();
+    };
+
+    window.switchCctvCam = (camName, btn) => {
+      document.querySelectorAll(".cam-btn").forEach(b => {
+        b.className = "cam-btn px-2.5 py-1 rounded-md bg-white/15 text-slate-300 hover:bg-white/25";
+      });
+      btn.className = "cam-btn px-2.5 py-1 rounded-md bg-petgo-sage text-white font-bold";
+      document.getElementById("as-cctv-caption").textContent =
+        camName === "Area Bermain"
+          ? `${activePet.name} sedang aktif bermain bersama pengasuh di Playground`
+          : `${activePet.name} sedang beristirahat nyaman di kamar ber-AC`;
+    };
+
+    window.finishHotelStay = () => {
+      alert(`Check-out berhasil! Terima kasih telah menitipkan ${activePet.name} di ${selectedHotel.name}.`);
+      document.getElementById("active-stay-view").classList.add("hidden");
+      document.getElementById("directory-view").classList.remove("hidden");
+      document.getElementById("header-sub").textContent = "Penitipan & Daycare dengan Live CCTV";
     };
   </script>
 </body>

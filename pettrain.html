@@ -13,110 +13,602 @@
       theme: {
         extend: {
           colors: {
-            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+            petgo: {
+              blush: '#F7DCE3',
+              rose: '#DE9BAE',
+              berry: '#CE718F',
+              sage: '#769A72',
+              forest: '#416B51',
+              cream: '#FFFCF1'
+            }
           },
           fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
         }
       }
     }
   </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
 <body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
 
-  <main class="w-full max-w-md md:max-w-2xl mx-auto flex-1 px-5 pt-6 pb-12 space-y-5">
-    <div class="flex items-center justify-between">
-      <a href="home.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-petgo-forest transition">
-        <i data-lucide="arrow-left" class="w-5 h-5"></i> Home
-      </a>
-      <span class="text-xs font-bold text-petgo-berry bg-petgo-blush/70 px-3 py-1 rounded-full">Trainer Bersertifikat</span>
-    </div>
-
-    <div>
-      <h1 class="text-2xl font-extrabold text-slate-900">PetTrain</h1>
-      <p class="text-xs text-slate-500 mt-1">Sesi pelatihan kepatuhan dasar, sosialisasi, & koreksi perilaku bersama trainer ahli.</p>
-    </div>
-
-    <div id="attached-pet" class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-xs"></div>
-
-    <!-- Pilihan Kelas: Privat vs Grup -->
-    <div class="grid grid-cols-2 gap-3">
-      <button type="button" onclick="setClass('Sesi Privat (1-on-1)', 180000, this)" class="tclass-btn text-left bg-white border-2 border-petgo-sage rounded-2xl p-3.5 shadow-xs">
-        <p class="text-sm font-extrabold text-slate-900">Sesi Privat</p>
-        <p class="text-[11px] text-slate-500 mt-0.5">Trainer datang ke rumah (1-on-1)</p>
-        <p class="text-xs font-extrabold text-petgo-forest mt-2">Rp 180.000 / sesi</p>
-      </button>
-      <button type="button" onclick="setClass('Kelas Grup Sosialisasi', 110000, this)" class="tclass-btn text-left bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs">
-        <p class="text-sm font-extrabold text-slate-900">Kelas Grup</p>
-        <p class="text-[11px] text-slate-500 mt-0.5">Latihan sosialisasi bersama pet lain</p>
-        <p class="text-xs font-extrabold text-petgo-berry mt-2">Rp 110.000 / sesi</p>
-      </button>
-    </div>
-
-    <!-- Fokus Pelatihan -->
-    <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-2.5">
-      <h2 class="text-xs font-bold text-slate-800">Fokus Materi Pelatihan</h2>
-      <select id="train-focus" class="w-full bg-petgo-cream border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium">
-        <option>Kepatuhan Dasar (Sit, Stay, Come)</option>
-        <option>Koreksi Perilaku (Menggigit / Agresif)</option>
-        <option>Toilet Training (Berhenti Buang Air Sembarangan)</option>
-        <option>Sosialisasi dengan Hewan & Orang Baru</option>
-      </select>
-    </section>
-
-    <button onclick="bookTrain()" class="w-full bg-petgo-rose hover:bg-petgo-berry text-white font-bold text-sm py-3.5 rounded-xl shadow-xs transition">
-      Jadwalkan Sesi PetTrain
-    </button>
-
-    <div id="train-confirm" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900"></div>
-
-    <!-- Laporan Progres Latihan -->
-    <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-2.5">
-      <div class="flex items-center justify-between">
-        <h3 class="text-xs font-extrabold text-slate-900">Contoh Laporan Progres Latihan</h3>
-        <span class="text-[10px] font-bold text-petgo-forest bg-petgo-sage/15 px-2.5 py-0.5 rounded-full">Evaluasi Trainer</span>
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-5 pt-3.5 pb-3">
+    <div class="max-w-md md:max-w-2xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <a href="home.html" aria-label="Kembali ke Home" class="p-1.5 -ml-1 rounded-full text-slate-700 hover:text-petgo-forest hover:bg-petgo-blush/40 transition">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </a>
+        <div>
+          <h1 class="text-lg font-extrabold text-slate-900 leading-none">PetTrain</h1>
+          <p id="header-sub" class="text-[11px] text-slate-500 mt-1">Pelatihan perilaku & kepatuhan positif</p>
+        </div>
       </div>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        <strong>Sesi #1 — Coach Kevin:</strong> Anabul sudah merespons perintah <em>"Sit"</em> 8/10 kali dengan reward snack. Lanjutkan latihan 10 menit setiap pagi di rumah.
-      </p>
+      <span class="text-[10px] font-extrabold text-petgo-berry bg-petgo-blush/70 px-3 py-1 rounded-full inline-flex items-center gap-1">
+        <i data-lucide="award" class="w-3.5 h-3.5"></i> Positive Reinforcement
+      </span>
+    </div>
+  </header>
+
+  <main class="w-full max-w-md md:max-w-2xl mx-auto flex-1 px-4 sm:px-5 pt-4 pb-28 space-y-5">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: ACTIVE TRAINING SESSION VIEW                      -->
+    <!-- ========================================================= -->
+    <section id="active-train-view" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl border-2 border-petgo-sage p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-petgo-sage/15 text-petgo-forest inline-flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            Sesi Latihan Berlangsung
+          </span>
+          <span id="at-order-id" class="text-xs font-extrabold text-petgo-berry">#PG-TRN309</span>
+        </div>
+
+        <!-- Trainer Profile Card -->
+        <div class="flex items-center justify-between pt-1">
+          <div class="flex items-center gap-3">
+            <img id="at-trainer-img" src="" alt="Trainer" class="w-12 h-12 rounded-full object-cover border border-slate-100" />
+            <div>
+              <p id="at-trainer-name" class="text-sm font-extrabold text-slate-900">Coach Kevin Tan</p>
+              <p id="at-trainer-spec" class="text-[11px] text-slate-500">★ 4.9 • Certified Behaviorist</p>
+              <p id="at-pet-badge" class="text-[10px] font-semibold text-petgo-forest mt-0.5">🐶 Milo • Sesi Privat (1-on-1)</p>
+            </div>
+          </div>
+          <div class="flex gap-1.5">
+            <a href="chat.html" class="p-2.5 rounded-xl bg-petgo-cream border border-slate-200 text-petgo-forest hover:bg-petgo-blush/40 transition">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+            </a>
+            <button type="button" onclick="alert('Menghubungi trainer...')" class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-petgo-berry hover:bg-rose-100 transition">
+              <i data-lucide="phone-call" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Syllabus Checklist -->
+        <div class="bg-petgo-cream rounded-2xl p-3.5 border border-slate-200/80 text-xs space-y-2">
+          <p class="font-extrabold text-slate-900">Materi Latihan Hari Ini (60 Menit)</p>
+          <div id="at-syllabus-list" class="space-y-1.5 text-[11px] text-slate-700"></div>
+        </div>
+
+        <button
+          type="button"
+          onclick="finishTrainingSession()"
+          class="w-full bg-petgo-forest hover:bg-petgo-sage active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+        >
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span>Selesaikan Sesi & Lihat Rapor Evaluasi</span>
+        </button>
+      </div>
     </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: FORM PEMESANAN PETTRAIN                           -->
+    <!-- ========================================================= -->
+    <div id="booking-view" class="space-y-5">
+
+      <!-- 1. Select Pet ID -->
+      <section class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-slate-900">1. Pilih Pet ID</h2>
+          <span class="text-[11px] text-slate-400">Karakter & usia otomatis dikirim</span>
+        </div>
+        <div id="pet-circles" class="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="attached-pet" class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-xs text-xs"></div>
+      </section>
+
+      <!-- 2. Format Kelas & Paket Pertemuan -->
+      <section class="space-y-3">
+        <h2 class="text-sm font-extrabold text-slate-900">2. Pilih Format & Paket Latihan</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="setClass('Sesi Privat (1-on-1)', 180000, this)" class="tclass-btn text-left bg-white border-2 border-petgo-sage rounded-2xl p-3.5 shadow-xs transition">
+            <span class="text-[10px] font-extrabold text-petgo-forest bg-petgo-sage/15 px-2 py-0.5 rounded-md">Ke Rumah</span>
+            <p class="text-sm font-extrabold text-slate-900 mt-1.5">Sesi Privat</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Trainer datang ke rumah (fokus 1-on-1)</p>
+            <p class="text-xs font-extrabold text-petgo-forest mt-2">Rp 180.000 / sesi</p>
+          </button>
+
+          <button type="button" onclick="setClass('Kelas Grup Sosialisasi', 110000, this)" class="tclass-btn text-left bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-xs hover:border-petgo-rose transition">
+            <span class="text-[10px] font-extrabold text-petgo-berry bg-petgo-blush px-2 py-0.5 rounded-md">Pet Park</span>
+            <p class="text-sm font-extrabold text-slate-900 mt-1.5">Kelas Grup</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Latihan sosialisasi bersama anabul lain</p>
+            <p class="text-xs font-extrabold text-petgo-berry mt-2">Rp 110.000 / sesi</p>
+          </button>
+        </div>
+
+        <!-- Jumlah Pertemuan -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-xs grid grid-cols-2 gap-2">
+          <button type="button" onclick="setBundle(1, 0, this)" class="bundle-btn py-2.5 px-3 rounded-xl border-2 border-petgo-sage bg-petgo-sage/10 text-left transition">
+            <p class="text-xs font-extrabold text-petgo-forest">1x Sesi Single</p>
+            <p class="text-[10px] text-slate-500">Evaluasi & latihan dasar</p>
+          </button>
+          <button type="button" onclick="setBundle(4, 0.15, this)" class="bundle-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-left hover:border-petgo-sage transition">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-extrabold text-slate-800">Paket 4x Sesi</p>
+              <span class="text-[9px] font-extrabold bg-petgo-berry text-white px-1.5 py-0.5 rounded">Hemat 15%</span>
+            </div>
+            <p class="text-[10px] text-slate-500">Program intensif 1 bulan</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Fokus Materi Pelatihan (Multi-select) -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-slate-900">3. Fokus Materi Pelatihan</h2>
+          <span class="text-[10px] font-semibold text-petgo-forest bg-petgo-sage/15 px-2 py-0.5 rounded-full">Pilih 1 atau lebih</span>
+        </div>
+
+        <div class="space-y-2 text-xs text-slate-700">
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-petgo-cream border border-slate-200/70 cursor-pointer">
+            <input type="checkbox" value="Kepatuhan Dasar (Sit, Stay, Come, Recall)" checked class="focus-cb accent-petgo-sage w-4 h-4 mt-0.5 rounded" />
+            <div>
+              <p class="font-extrabold text-slate-900">Kepatuhan Dasar (Basic Obedience)</p>
+              <p class="text-[11px] text-slate-500">Perintah Sit, Stay, Come, Down, & jalan tenang di tali</p>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-petgo-cream border border-slate-200/70 cursor-pointer">
+            <input type="checkbox" value="Koreksi Perilaku (Menggigit / Gonggong Berlebih)" class="focus-cb accent-petgo-sage w-4 h-4 mt-0.5 rounded" />
+            <div>
+              <p class="font-extrabold text-slate-900">Koreksi Perilaku (Behavior Modification)</p>
+              <p class="text-[11px] text-slate-500">Mengatasi kebiasaan menggigit, cemas berlebih, atau agresif</p>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-petgo-cream border border-slate-200/70 cursor-pointer">
+            <input type="checkbox" value="Toilet / Litter Box Training" class="focus-cb accent-petgo-sage w-4 h-4 mt-0.5 rounded" />
+            <div>
+              <p class="font-extrabold text-slate-900">Toilet & Litter Box Training</p>
+              <p class="text-[11px] text-slate-500">Membiasakan buang air di area khusus / pee pad</p>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-petgo-cream border border-slate-200/70 cursor-pointer">
+            <input type="checkbox" value="Sosialisasi dengan Hewan & Lingkungan Baru" class="focus-cb accent-petgo-sage w-4 h-4 mt-0.5 rounded" />
+            <div>
+              <p class="font-extrabold text-slate-900">Sosialisasi & Kepercayaan Diri</p>
+              <p class="text-[11px] text-slate-500">Mengurangi rasa takut terhadap suara, orang asing, & hewan lain</p>
+            </div>
+          </label>
+        </div>
+
+        <input
+          id="train-notes"
+          type="text"
+          placeholder="Catatan perilaku spesifik anabul (opsional)..."
+          class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage focus:bg-white transition"
+        />
+      </section>
+
+      <!-- 4. Pilih Trainer & Jadwal -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-4">
+        <div class="space-y-2">
+          <h2 class="text-sm font-extrabold text-slate-900">4. Pilih Trainer & Jadwal Mulai</h2>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="selectTrainer(0, this)" class="trainer-btn p-2.5 rounded-xl border-2 border-petgo-sage bg-petgo-sage/10 flex items-center gap-2.5 text-left transition">
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80" alt="Coach Kevin" class="w-10 h-10 rounded-full object-cover shrink-0" />
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-slate-900 truncate">Coach Kevin</p>
+                <p class="text-[10px] text-petgo-forest font-semibold truncate">★ 4.9 • Obedience</p>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectTrainer(1, this)" class="trainer-btn p-2.5 rounded-xl border border-slate-200 bg-white flex items-center gap-2.5 text-left hover:border-petgo-sage transition">
+              <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80" alt="Coach Bella" class="w-10 h-10 rounded-full object-cover shrink-0" />
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-slate-900 truncate">Coach Bella</p>
+                <p class="text-[10px] text-slate-500 font-semibold truncate">★ 5.0 • Cat & Puppy</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+          <div>
+            <label for="train-date" class="text-[11px] font-bold text-slate-600">Tanggal Sesi Pertama</label>
+            <input id="train-date" type="date" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-petgo-sage" />
+          </div>
+          <div>
+            <label for="train-slot" class="text-[11px] font-bold text-slate-600">Slot Jam (60 Mnt)</label>
+            <select id="train-slot" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-petgo-sage">
+              <option>08:30 WIB</option>
+              <option>10:30 WIB</option>
+              <option>15:30 WIB</option>
+              <option>17:00 WIB</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+    </div>
   </main>
+
+  <!-- Sticky Bottom Bar -->
+  <div id="sticky-bar" class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-petgo-blush px-5 py-3.5 z-40">
+    <div class="max-w-md md:max-w-2xl mx-auto flex items-center justify-between gap-4">
+      <div>
+        <span id="bar-class-label" class="text-[11px] font-bold text-petgo-forest block">Sesi Privat (1-on-1) • 1x Sesi</span>
+        <span id="bar-total-price" class="text-lg font-extrabold text-slate-900">Rp 180.000</span>
+      </div>
+      <button
+        type="button"
+        onclick="openCheckout()"
+        class="bg-petgo-berry hover:bg-petgo-rose active:scale-[0.99] text-white font-bold text-xs sm:text-sm px-6 py-3.5 rounded-xl shadow-xs transition flex items-center gap-2 shrink-0"
+      >
+        <span>Lanjut Checkout</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: CHECKOUT SUMMARY                                 -->
+  <!-- ========================================================= -->
+  <div id="checkout-overlay" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-petgo-cream w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-petgo-rose/30 max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-white border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">PetTrain Checkout</h3>
+          <p class="text-[11px] text-slate-500">Konfirmasi kurikulum latihan & jadwal trainer</p>
+        </div>
+        <button type="button" onclick="closeCheckout()" class="p-2 rounded-full bg-slate-100 text-slate-600 hover:bg-petgo-blush hover:text-petgo-berry">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="co-bundle-badge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-petgo-sage/15 text-petgo-forest">1x Sesi Single</span>
+            <span id="co-schedule" class="font-bold text-slate-700">Besok • 08:30 WIB</span>
+          </div>
+          <p id="co-class-title" class="text-sm font-extrabold text-slate-900">Sesi Privat (1-on-1)</p>
+          <p id="co-focus-list" class="text-[11px] text-slate-500 leading-relaxed">-</p>
+          <div class="pt-2 border-t border-slate-100 flex justify-between text-[11px]">
+            <span class="text-slate-500">Trainer: <strong id="co-trainer-name" class="text-slate-800">Coach Kevin</strong></span>
+            <span class="font-bold text-petgo-berry" id="co-pet-label">🐶 Milo</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-1.5">
+          <label for="co-address" class="font-bold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-petgo-berry"></i> Lokasi Latihan
+          </label>
+          <input
+            id="co-address"
+            type="text"
+            value="Jl. Alam Sutera Boulevard No. 21, Tangerang Selatan"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-petgo-sage focus:bg-white"
+          />
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <p class="font-bold text-slate-700">Metode Pembayaran</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectPayment('QRIS Instan', this)" class="pay-btn py-2 px-2 rounded-xl border-2 border-petgo-forest bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center">QRIS Instan</button>
+            <button type="button" onclick="selectPayment('Virtual Account', this)" class="pay-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center">Virtual Acc</button>
+            <button type="button" onclick="selectPayment('PetGo Pay', this)" class="pay-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center">PetGo Pay</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-1.5">
+          <div class="flex justify-between text-slate-500">
+            <span id="co-base-label">Biaya Pelatihan</span>
+            <span id="co-base-fee" class="font-medium text-slate-700">Rp 180.000</span>
+          </div>
+          <div id="co-discount-row" class="hidden flex justify-between text-petgo-berry font-semibold">
+            <span>Diskon Paket 4x Sesi (15%)</span>
+            <span id="co-discount-fee">-Rp 0</span>
+          </div>
+          <div class="flex justify-between text-slate-500">
+            <span>Biaya Layanan & Modul Evaluasi</span>
+            <span class="font-medium text-slate-700">Rp 5.000</span>
+          </div>
+          <div class="border-t border-dashed border-slate-200 pt-2 mt-1 flex justify-between items-center">
+            <span class="font-extrabold text-slate-900">Total Pembayaran</span>
+            <span id="co-grand-total" class="text-base font-extrabold text-petgo-forest">Rp 185.000</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-white border-t border-slate-100 shrink-0">
+        <button type="button" onclick="confirmTrainBooking()" class="w-full bg-petgo-forest hover:bg-petgo-sage text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Bayar & Mulai Sesi Latihan</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: RAPOR EVALUASI PROGRES LATIHAN                   -->
+  <!-- ========================================================= -->
+  <div id="report-card-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden flex items-center justify-center p-5">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-petgo-blush space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="text-center space-y-1.5">
+        <div class="w-14 h-14 rounded-full bg-petgo-sage/20 text-petgo-forest mx-auto flex items-center justify-center">
+          <i data-lucide="award" class="w-7 h-7"></i>
+        </div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-petgo-forest bg-petgo-sage/15 px-3 py-1 rounded-full inline-block">
+          Rapor Evaluasi Trainer
+        </span>
+        <h3 class="text-lg font-extrabold text-slate-900">Progres Latihan <span id="rc-pet-name">Mochi</span></h3>
+        <p class="text-[11px] text-slate-500">Dievaluasi oleh <strong id="rc-trainer-name">Coach Kevin</strong></p>
+      </div>
+
+      <!-- Progress Bars -->
+      <div class="bg-petgo-cream rounded-2xl p-3.5 border border-petgo-rose/30 text-xs space-y-3">
+        <div>
+          <div class="flex justify-between font-bold text-slate-800 mb-1">
+            <span>Fokus & Respons Perintah</span>
+            <span class="text-petgo-forest">85% (Sangat Baik)</span>
+          </div>
+          <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+            <div class="bg-petgo-forest h-full rounded-full" style="width: 85%"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between font-bold text-slate-800 mb-1">
+            <span>Ketenangan & Kontrol Impuls</span>
+            <span class="text-petgo-berry">75% (Berkembang)</span>
+          </div>
+          <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+            <div class="bg-petgo-berry h-full rounded-full" style="width: 75%"></div>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-200/70">
+          <span class="text-[10px] font-bold text-slate-400 uppercase block">Catatan & PR di Rumah</span>
+          <p class="text-[11px] text-slate-700 mt-0.5 leading-relaxed">
+            Anabul sangat responsif terhadap <em>positive reward</em>. Ulangi latihan dasar selama 10 menit sebelum jam makan pagi dan sore.
+          </p>
+        </div>
+      </div>
+
+      <!-- Rating Trainer -->
+      <div class="text-center space-y-1">
+        <p class="text-[11px] font-semibold text-slate-500">Beri penilaian untuk trainer</p>
+        <div class="flex items-center justify-center gap-1.5">
+          <button type="button" onclick="setRating(1)" class="star-btn text-xl text-amber-400">★</button>
+          <button type="button" onclick="setRating(2)" class="star-btn text-xl text-amber-400">★</button>
+          <button type="button" onclick="setRating(3)" class="star-btn text-xl text-amber-400">★</button>
+          <button type="button" onclick="setRating(4)" class="star-btn text-xl text-amber-400">★</button>
+          <button type="button" onclick="setRating(5)" class="star-btn text-xl text-amber-400">★</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" onclick="resetTrainView()" class="w-full bg-petgo-forest hover:bg-petgo-sage text-white font-bold text-xs py-3.5 rounded-xl transition">
+          Selesai & Simpan Rapor
+        </button>
+        <a href="home.html" class="w-full text-center bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 rounded-xl transition">
+          Kembali ke Home
+        </a>
+      </div>
+    </div>
+  </div>
 
   <script type="module">
     import { watchAuthState } from "./firebase-config.js";
-    import { fetchActivePet, addOrder } from "./pet-store.js";
+    import { fetchPets, fetchActivePet, setActivePetId, addOrder } from "./pet-store.js";
+
+    const TRAINERS = [
+      { name: "Coach Kevin Tan", spec: "★ 4.9 • Obedience & Behaviorist", img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80" },
+      { name: "Coach Bella Wijaya", spec: "★ 5.0 • Puppy & Feline Specialist", img: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80" }
+    ];
 
     let currentUser = null;
-    let activePet = null;
+    let activePet = { id: "", name: "Mochi", emoji: "🐱", breed: "Persian", character: "Aktif & Penasaran" };
     let className = "Sesi Privat (1-on-1)";
-    let classPrice = 180000;
+    let baseClassPrice = 180000;
+    let bundleCount = 1;
+    let bundleDiscountRate = 0;
+    let selectedTrainerIdx = 0;
+    let selectedPaymentMethod = "QRIS Instan";
+
+    const formatRupiah = (num) => "Rp " + Math.round(num).toLocaleString("id-ID");
+
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById("train-date").value = tomorrow.toISOString().split("T")[0];
+
+    function getPriceCalc() {
+      const gross = baseClassPrice * bundleCount;
+      const discount = gross * bundleDiscountRate;
+      const net = gross - discount;
+      return { gross, discount, net, grandTotal: net + 5000 };
+    }
+
+    function updateStickyBar() {
+      const calc = getPriceCalc();
+      document.getElementById("bar-class-label").textContent = `${className} • ${bundleCount}x Sesi`;
+      document.getElementById("bar-total-price").textContent = formatRupiah(calc.net);
+    }
+
+    async function renderPets() {
+      const pets = await fetchPets(currentUser);
+      activePet = (await fetchActivePet(currentUser)) || activePet;
+
+      const container = document.getElementById("pet-circles");
+      container.innerHTML = (pets.length > 0 ? pets.map((p) => {
+        const isSelected = p.id === activePet.id;
+        return `
+          <button type="button" onclick="choosePet('${p.id}')" class="flex flex-col items-center gap-1.5 shrink-0">
+            <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center text-xl shadow-xs transition ${
+              isSelected ? "ring-2 ring-petgo-sage ring-offset-2 ring-offset-petgo-cream" : "border border-slate-200 opacity-75"
+            }">
+              ${p.emoji}
+            </div>
+            <span class="text-[11px] ${isSelected ? "font-extrabold text-slate-900" : "font-medium text-slate-500"}">${p.name}</span>
+          </button>`;
+      }).join("") : "") + `
+        <a href="create-pet.html" class="flex flex-col items-center gap-1.5 shrink-0">
+          <div class="w-12 h-12 rounded-full bg-white border border-dashed border-slate-300 flex items-center justify-center text-slate-400">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+          </div>
+          <span class="text-[11px] font-medium text-slate-400">Add</span>
+        </a>`;
+
+      document.getElementById("attached-pet").innerHTML = `
+        <p class="font-extrabold text-slate-900">${activePet.emoji} ${activePet.name} • ${activePet.breed || "Anabul"}</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Karakter saat ini: <strong>${activePet.character || "Jinak"}</strong></p>
+      `;
+      lucide.createIcons();
+    }
+
+    lucide.createIcons();
+    updateStickyBar();
 
     watchAuthState(async (user) => {
       if (!user) return window.smoothNavigate("onboarding.html", true);
       currentUser = user;
-      activePet = (await fetchActivePet(user)) || { name: "Anabul", emoji: "🐾", breed: "Umum", character: "Jinak" };
-
-      document.getElementById("attached-pet").innerHTML = `
-        <p class="text-xs font-extrabold text-slate-900">${activePet.emoji} ${activePet.name} • ${activePet.breed}</p>
-        <p class="text-[11px] text-slate-500">Karakter saat ini: ${activePet.character}</p>
-      `;
-      lucide.createIcons();
+      await renderPets();
     });
+
+    window.choosePet = async (id) => { setActivePetId(currentUser, id); await renderPets(); };
 
     window.setClass = (name, price, btn) => {
       className = name;
-      classPrice = price;
+      baseClassPrice = price;
       document.querySelectorAll(".tclass-btn").forEach((b) => {
-        b.className = "tclass-btn text-left bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs";
+        b.className = "tclass-btn text-left bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-xs hover:border-petgo-rose transition";
       });
-      btn.className = "tclass-btn text-left bg-white border-2 border-petgo-sage rounded-2xl p-3.5 shadow-xs";
+      btn.className = "tclass-btn text-left bg-white border-2 border-petgo-sage rounded-2xl p-3.5 shadow-xs transition";
+      updateStickyBar();
     };
 
-    window.bookTrain = () => {
-      const focus = document.getElementById("train-focus").value;
-      addOrder(currentUser, { service: "PetTrain", detail: `${className} - ${focus} (${activePet.name})`, total: classPrice });
-      const box = document.getElementById("train-confirm");
-      box.innerHTML = `<strong>Jadwal PetTrain Dikonfirmasi!</strong> ${className} (${focus}) untuk <strong>${activePet.name}</strong>.`;
-      box.classList.remove("hidden");
+    window.setBundle = (count, discRate, btn) => {
+      bundleCount = count;
+      bundleDiscountRate = discRate;
+      document.querySelectorAll(".bundle-btn").forEach((b) => {
+        b.className = "bundle-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-left hover:border-petgo-sage transition";
+      });
+      btn.className = "bundle-btn py-2.5 px-3 rounded-xl border-2 border-petgo-sage bg-petgo-sage/10 text-left transition";
+      updateStickyBar();
+    };
+
+    window.selectTrainer = (idx, btn) => {
+      selectedTrainerIdx = idx;
+      document.querySelectorAll(".trainer-btn").forEach((b) => {
+        b.className = "trainer-btn p-2.5 rounded-xl border border-slate-200 bg-white flex items-center gap-2.5 text-left hover:border-petgo-sage transition";
+      });
+      btn.className = "trainer-btn p-2.5 rounded-xl border-2 border-petgo-sage bg-petgo-sage/10 flex items-center gap-2.5 text-left transition";
+    };
+
+    window.openCheckout = () => {
+      const focuses = Array.from(document.querySelectorAll(".focus-cb:checked")).map(cb => cb.value);
+      if (focuses.length === 0) {
+        alert("Pilih minimal 1 fokus materi pelatihan terlebih dahulu.");
+        return;
+      }
+
+      const calc = getPriceCalc();
+      const trainer = TRAINERS[selectedTrainerIdx];
+      const dateVal = document.getElementById("train-date").value;
+      const slotVal = document.getElementById("train-slot").value;
+
+      document.getElementById("co-bundle-badge").textContent = bundleCount === 1 ? "1x Sesi Single" : "Paket Intensif 4x Sesi";
+      document.getElementById("co-schedule").textContent = `${dateVal} • ${slotVal}`;
+      document.getElementById("co-class-title").textContent = className;
+      document.getElementById("co-focus-list").textContent = "Fokus: " + focuses.join(", ");
+      document.getElementById("co-trainer-name").textContent = trainer.name;
+      document.getElementById("co-pet-label").textContent = `${activePet.emoji} ${activePet.name}`;
+
+      document.getElementById("co-base-label").textContent = `${className} (${bundleCount}x)`;
+      document.getElementById("co-base-fee").textContent = formatRupiah(calc.gross);
+      document.getElementById("co-discount-row").classList.toggle("hidden", calc.discount === 0);
+      document.getElementById("co-discount-fee").textContent = `-${formatRupiah(calc.discount)}`;
+      document.getElementById("co-grand-total").textContent = formatRupiah(calc.grandTotal);
+
+      document.getElementById("checkout-overlay").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    window.closeCheckout = () => {
+      document.getElementById("checkout-overlay").classList.add("hidden");
+    };
+
+    window.selectPayment = (method, btn) => {
+      selectedPaymentMethod = method;
+      document.querySelectorAll(".pay-btn").forEach(b => {
+        b.className = "pay-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center";
+      });
+      btn.className = "pay-btn py-2 px-2 rounded-xl border-2 border-petgo-forest bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center";
+    };
+
+    window.confirmTrainBooking = async () => {
+      const focuses = Array.from(document.querySelectorAll(".focus-cb:checked")).map(cb => cb.value);
+      const calc = getPriceCalc();
+      const trainer = TRAINERS[selectedTrainerIdx];
+      const orderId = "PG-TRN" + Math.floor(100 + Math.random() * 900);
+
+      await addOrder(currentUser, {
+        id: orderId,
+        service: "PetTrain",
+        detail: `${className} (${bundleCount}x • ${focuses[0]}) • ${activePet.name}`,
+        paymentMethod: selectedPaymentMethod,
+        total: calc.grandTotal
+      });
+
+      closeCheckout();
+      document.getElementById("booking-view").classList.add("hidden");
+      document.getElementById("sticky-bar").classList.add("hidden");
+      document.getElementById("active-train-view").classList.remove("hidden");
+
+      document.getElementById("at-order-id").textContent = `#${orderId}`;
+      document.getElementById("at-trainer-img").src = trainer.img;
+      document.getElementById("at-trainer-name").textContent = trainer.name;
+      document.getElementById("at-trainer-spec").textContent = trainer.spec;
+      document.getElementById("at-pet-badge").textContent = `${activePet.emoji} ${activePet.name} • ${className}`;
+
+      document.getElementById("at-syllabus-list").innerHTML = focuses.map(f => `
+        <p class="flex items-center gap-2"><span class="text-petgo-forest font-extrabold">✓</span> <span>${f}</span></p>
+      `).join("");
+      lucide.createIcons();
+    };
+
+    window.finishTrainingSession = () => {
+      document.getElementById("rc-pet-name").textContent = activePet.name;
+      document.getElementById("rc-trainer-name").textContent = TRAINERS[selectedTrainerIdx].name;
+      document.getElementById("report-card-modal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    window.setRating = (stars) => {
+      document.querySelectorAll(".star-btn").forEach((btn, idx) => {
+        btn.className = idx < stars ? "star-btn text-xl text-amber-400" : "star-btn text-xl text-slate-300";
+      });
+    };
+
+    window.resetTrainView = () => {
+      document.getElementById("report-card-modal").classList.add("hidden");
+      document.getElementById("active-train-view").classList.add("hidden");
+      document.getElementById("booking-view").classList.remove("hidden");
+      document.getElementById("sticky-bar").classList.remove("hidden");
     };
   </script>
 </body>

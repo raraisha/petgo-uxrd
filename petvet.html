@@ -13,111 +13,459 @@
       theme: {
         extend: {
           colors: {
-            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+            petgo: {
+              blush: '#F7DCE3',
+              rose: '#DE9BAE',
+              berry: '#CE718F',
+              sage: '#769A72',
+              forest: '#416B51',
+              cream: '#FFFCF1'
+            }
           },
           fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
         }
       }
     }
   </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
 <body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
 
-  <main class="w-full max-w-md md:max-w-xl mx-auto flex-1 px-5 pt-5 pb-10 space-y-5">
+  <main class="w-full max-w-md md:max-w-xl mx-auto flex-1 px-5 pt-5 pb-12 space-y-5">
     <!-- Top Header -->
     <header class="flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <a href="home.html" aria-label="Kembali ke Home" class="p-1 -ml-1 text-slate-700 hover:text-petgo-forest transition">
+        <a href="home.html" aria-label="Kembali ke Home" class="p-1.5 -ml-1.5 rounded-full text-slate-700 hover:text-petgo-forest hover:bg-petgo-blush/40 transition">
           <i data-lucide="arrow-left" class="w-5 h-5"></i>
         </a>
-        <h1 class="text-xl font-extrabold text-slate-900">PetVet</h1>
+        <div>
+          <h1 class="text-xl font-extrabold text-slate-900 leading-none">PetVet</h1>
+          <p id="header-sub" class="text-[11px] text-slate-500 mt-1">Konsultasi & Dokter Hewan ke Rumah</p>
+        </div>
       </div>
       <img src="assets/splash-logo.png" alt="Pet Go" class="h-10 w-auto object-contain" />
     </header>
 
-    <!-- Segmented Toggle: Home Visit vs Telemedicine -->
-    <div class="bg-white border border-slate-200/90 rounded-full p-1 grid grid-cols-2 shadow-xs">
-      <button type="button" onclick="setMode('Home Visit', this)" class="mode-btn py-2 rounded-full text-xs font-bold bg-petgo-sage text-white transition">
-        Home Visit
-      </button>
-      <button type="button" onclick="setMode('Telemedicine', this)" class="mode-btn py-2 rounded-full text-xs font-semibold text-slate-500 hover:text-slate-800 transition">
-        Telemedicine
-      </button>
-    </div>
-
-    <!-- Pet ID Circular Selector -->
-    <section class="space-y-2.5">
-      <h2 class="text-sm font-extrabold text-slate-900">Pet ID</h2>
-      <div id="pet-circles" class="flex items-center gap-5 overflow-x-auto pb-1"></div>
-    </section>
-
-    <!-- Main Symptoms -->
-    <section class="space-y-3">
-      <h2 class="text-sm font-extrabold text-slate-900">Main Symptoms</h2>
-      <div class="grid grid-cols-3 gap-2">
-        <button type="button" onclick="toggleSymptom(this)" class="sym-chip py-2 rounded-full text-xs font-bold bg-petgo-sage text-white border border-petgo-sage transition">
-          Vomiting
-        </button>
-        <button type="button" onclick="toggleSymptom(this)" class="sym-chip py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-500 hover:border-petgo-sage transition">
-          Lethargy
-        </button>
-        <button type="button" onclick="toggleSymptom(this)" class="sym-chip py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-500 hover:border-petgo-sage transition">
-          Skin Rash
-        </button>
+    <!-- ========================================================= -->
+    <!-- VIEW 1: ACTIVE TELEMEDICINE CHAT ROOM (ALA HALODOC)       -->
+    <!-- ========================================================= -->
+    <section id="telemedicine-room" class="hidden space-y-3">
+      <!-- Doctor Session Top Bar -->
+      <div class="bg-white rounded-2xl border-2 border-petgo-sage p-3.5 shadow-sm flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <img id="chat-vet-img" src="" alt="Vet" class="w-11 h-11 rounded-full object-cover border border-slate-100" />
+            <span class="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white absolute bottom-0 right-0"></span>
+          </div>
+          <div>
+            <p id="chat-vet-name" class="text-sm font-extrabold text-slate-900">Dr. Maya Chen</p>
+            <p id="chat-vet-spec" class="text-[11px] text-petgo-forest font-semibold">Online • Sesi Telemedicine Aktif</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="alert('Memulai panggilan video dengan dokter...')" aria-label="Video Call" class="p-2 rounded-xl bg-petgo-sage/15 text-petgo-forest hover:bg-petgo-sage hover:text-white transition">
+            <i data-lucide="video" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="endConsultation()" class="bg-rose-50 hover:bg-petgo-berry text-petgo-berry hover:text-white border border-rose-200 text-[11px] font-extrabold px-3 py-2 rounded-xl transition">
+            Selesai
+          </button>
+        </div>
       </div>
-      <textarea
-        id="symptom-notes"
-        rows="3"
-        placeholder="Add notes about your pet's symptoms..."
-        class="w-full bg-white border border-slate-200/90 rounded-xl p-3.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage transition resize-none"
-      ></textarea>
-    </section>
 
-    <!-- Available Vets -->
-    <section class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-extrabold text-slate-900">Available Vets</h2>
-        <button type="button" onclick="alert('Menampilkan semua dokter hewan terdekat')" class="text-xs font-bold text-petgo-forest hover:underline inline-flex items-center gap-1">
-          See all <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+      <!-- Chat Messages Container -->
+      <div id="chat-messages" class="bg-white rounded-2xl border border-slate-200/90 p-4 h-80 overflow-y-auto space-y-3 text-xs shadow-xs">
+        <!-- Otomatis diisi oleh JS saat sesi dimulai -->
+      </div>
+
+      <!-- Quick Reply Chips -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" onclick="sendQuickChat('Sudah sejak tadi pagi dok, nafsu makannya juga turun.')" class="text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage px-3 py-1.5 rounded-full shrink-0 transition">
+          Sejak tadi pagi dok
+        </button>
+        <button type="button" onclick="sendQuickChat('Apakah perlu diberikan obat tertentu dulu di rumah?')" class="text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage px-3 py-1.5 rounded-full shrink-0 transition">
+          Perlu obat apa dok?
         </button>
       </div>
 
-      <div id="vet-list" class="space-y-2.5"></div>
+      <!-- Chat Input Form -->
+      <form onsubmit="handleSendChat(event)" class="flex items-center gap-2">
+        <input
+          id="chat-input"
+          type="text"
+          placeholder="Tulis pesan atau tanya ke dokter hewan..."
+          class="flex-1 bg-white border border-slate-200/90 rounded-xl px-4 py-3 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage transition"
+        />
+        <button type="submit" aria-label="Kirim Pesan" class="p-3 rounded-xl bg-petgo-forest hover:bg-petgo-sage text-white transition shrink-0">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
     </section>
 
-    <!-- Confirmation Banner -->
-    <div id="vet-confirm" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900 space-y-1"></div>
+    <!-- ========================================================= -->
+    <!-- VIEW 2: ACTIVE HOME VISIT TRACKING                        -->
+    <!-- ========================================================= -->
+    <section id="homevisit-room" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border-2 border-petgo-sage p-4 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-petgo-sage/15 text-petgo-forest inline-flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-petgo-forest animate-ping"></span>
+            <span id="hv-status-badge">Dokter Menuju Lokasimu</span>
+          </span>
+          <span class="text-xs font-extrabold text-petgo-berry">ETA 25 mnt</span>
+        </div>
 
-    <!-- Bottom Cute Cat Vet Illustration -->
-    <div class="rounded-2xl overflow-hidden bg-[#F5F7EC] border border-slate-200/60 p-4 flex items-center justify-center relative">
-      <svg viewBox="0 0 320 115" class="w-full max-w-[290px] h-auto" aria-hidden="true">
-        <!-- Soft hills & paws -->
-        <path d="M0 95 Q80 65 160 90 T320 85 L320 115 L0 115 Z" fill="#DCE8D1" />
-        <circle cx="42" cy="40" r="6" fill="#C9DAB9" />
-        <circle cx="34" cy="30" r="3" fill="#C9DAB9" />
-        <circle cx="42" cy="27" r="3" fill="#C9DAB9" />
-        <circle cx="50" cy="30" r="3" fill="#C9DAB9" />
-        <path d="M245 34 C245 28 254 28 254 35 C254 41 245 46 245 46 C245 46 236 41 236 35 C236 28 245 28 245 34 Z" fill="#F4A8B8" />
-        <!-- Cute Cat Doctor -->
-        <path d="M122 115 L128 84 Q160 76 192 84 L198 115 Z" fill="#FFFFFF" stroke="#B7C4B1" stroke-width="2" />
-        <path d="M148 83 L160 100 L172 83 Z" fill="#B8D8E3" />
-        <!-- Cat Head -->
-        <path d="M125 46 L132 18 L150 32 Q160 30 170 32 L188 18 L195 46 Q200 72 160 76 Q120 72 125 46 Z" fill="#FFFFFF" stroke="#8F7E73" stroke-width="2" />
-        <path d="M127 42 L133 21 L148 33 Q138 40 127 42 Z" fill="#A9998E" />
-        <path d="M193 42 L187 21 L172 33 Q182 40 193 42 Z" fill="#A9998E" />
-        <!-- Happy Eyes & Smile -->
-        <path d="M140 50 Q145 45 150 50" fill="none" stroke="#4B3E37" stroke-width="2.2" stroke-linecap="round" />
-        <path d="M170 50 Q175 45 180 50" fill="none" stroke="#4B3E37" stroke-width="2.2" stroke-linecap="round" />
-        <path d="M155 58 Q160 63 165 58" fill="none" stroke="#4B3E37" stroke-width="2" stroke-linecap="round" />
-        <ellipse cx="137" cy="57" rx="4" ry="2.5" fill="#F4B6C2" />
-        <ellipse cx="183" cy="57" rx="4" ry="2.5" fill="#F4B6C2" />
-        <!-- Stethoscope -->
-        <path d="M143 82 C138 98 145 106 155 106" fill="none" stroke="#5E8B9E" stroke-width="3" stroke-linecap="round" />
-        <path d="M177 82 C182 98 175 106 165 106" fill="none" stroke="#5E8B9E" stroke-width="3" stroke-linecap="round" />
-        <circle cx="185" cy="98" r="6" fill="#DCE7EC" stroke="#5E8B9E" stroke-width="2.5" />
-      </svg>
+        <!-- Stepper 3 Tahap -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <div class="h-1.5 rounded-full bg-petgo-forest"></div>
+          <div id="hv-bar-2" class="h-1.5 rounded-full bg-petgo-forest"></div>
+          <div id="hv-bar-3" class="h-1.5 rounded-full bg-slate-200"></div>
+        </div>
+
+        <!-- Doctor Info -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-3">
+            <img id="hv-vet-img" src="" alt="Vet" class="w-12 h-12 rounded-full object-cover border border-slate-100" />
+            <div>
+              <p id="hv-vet-name" class="text-sm font-extrabold text-slate-900">Dr. Maya Chen</p>
+              <p id="hv-vet-clinic" class="text-[11px] text-slate-500">Klinik Satwa Sehat • STR-PDHI 8821</p>
+              <p id="hv-pet-tag" class="text-[10px] font-semibold text-petgo-forest mt-0.5">🐱 Mochi • Vomiting</p>
+            </div>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="alert('Membuka chat dengan dokter...')" class="p-2.5 rounded-xl bg-petgo-cream border border-slate-200 text-petgo-forest">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+            </button>
+            <button type="button" onclick="alert('Menghubungi dokter...')" class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-petgo-berry">
+              <i data-lucide="phone-call" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-petgo-cream rounded-xl p-3 border border-slate-200/70 text-xs space-y-1">
+          <span class="text-[10px] text-slate-400 block">Alamat Kunjungan</span>
+          <p id="hv-address-text" class="font-bold text-slate-800">Jl. Alam Sutera Boulevard No. 21</p>
+        </div>
+
+        <button
+          type="button"
+          onclick="endConsultation()"
+          class="w-full bg-petgo-forest hover:bg-petgo-sage active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+        >
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span>Selesaikan Pemeriksaan</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: BOOKING & DOCTOR DIRECTORY (TAMPILAN AWAL)        -->
+    <!-- ========================================================= -->
+    <div id="booking-view" class="space-y-5">
+      <!-- Segmented Toggle: Home Visit vs Telemedicine -->
+      <div class="bg-white border border-slate-200/90 rounded-full p-1 grid grid-cols-2 shadow-xs">
+        <button type="button" onclick="setMode('Home Visit', this)" class="mode-btn py-2 rounded-full text-xs font-bold bg-petgo-sage text-white transition">
+          Home Visit
+        </button>
+        <button type="button" onclick="setMode('Telemedicine', this)" class="mode-btn py-2 rounded-full text-xs font-semibold text-slate-500 hover:text-slate-800 transition">
+          Telemedicine (Chat/Video)
+        </button>
+      </div>
+
+      <!-- Pet ID Circular Selector -->
+      <section class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-slate-900">1. Pilih Pet ID</h2>
+          <span class="text-[11px] text-slate-400">Rekam medis otomatis terlampir</span>
+        </div>
+        <div id="pet-circles" class="flex items-center gap-5 overflow-x-auto no-scrollbar pb-1"></div>
+      </section>
+
+      <!-- Main Symptoms & Duration -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-slate-900">2. Keluhan Utama</h2>
+          <span class="text-[10px] font-semibold text-petgo-berry bg-petgo-blush/60 px-2 py-0.5 rounded-full">Bisa pilih lebih dari 1</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="toggleSymptom(this)" class="sym-chip py-2 rounded-full text-xs font-bold bg-petgo-sage text-white border border-petgo-sage transition">
+            Vomiting
+          </button>
+          <button type="button" onclick="toggleSymptom(this)" class="sym-chip py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-500 hover:border-petgo-sage transition">
+            Lethargy
+          </button>
+          <button type="button" onclick="toggleSymptom(this)" class="sym-chip py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-500 hover:border-petgo-sage transition">
+            Skin Rash
+          </button>
+          <button type="button" onclick="toggleSymptom(this)" class="sym-chip py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-500 hover:border-petgo-sage transition">
+            Tidak Nafsu Makan
+          </button>
+          <button type="button" onclick="toggleSymptom(this)" class="sym-chip py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-500 hover:border-petgo-sage transition">
+            Diare
+          </button>
+          <button type="button" onclick="toggleSymptom(this)" class="sym-chip py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-500 hover:border-petgo-sage transition">
+            Vaksinasi
+          </button>
+        </div>
+
+        <textarea
+          id="symptom-notes"
+          rows="2"
+          placeholder="Ceritakan sejak kapan gejala muncul atau obat yang sudah diberikan..."
+          class="w-full bg-slate-50 border border-slate-200/90 rounded-xl p-3 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage focus:bg-white transition resize-none"
+        ></textarea>
+      </section>
+
+      <!-- Halodoc-Style Search & Specialty Filter -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-slate-900">3. Pilih Dokter Hewan</h2>
+          <span class="text-[11px] font-semibold text-petgo-forest inline-flex items-center gap-1">
+            <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> Terverifikasi PDHI
+          </span>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input
+            type="text"
+            id="vet-search"
+            oninput="filterVets()"
+            placeholder="Cari nama dokter, spesialisasi, atau klinik..."
+            class="w-full bg-white border border-slate-200/90 rounded-xl py-2.5 pl-10 pr-4 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage transition"
+          />
+        </div>
+
+        <!-- Specialty Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" onclick="setSpecialty('Semua', this)" class="spec-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-petgo-forest text-white shrink-0 transition">
+            Semua Dokter
+          </button>
+          <button type="button" onclick="setSpecialty('Umum', this)" class="spec-btn px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage shrink-0 transition">
+            Dokter Umum
+          </button>
+          <button type="button" onclick="setSpecialty('Kucing & Exotics', this)" class="spec-btn px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage shrink-0 transition">
+            Kucing & Exotics
+          </button>
+          <button type="button" onclick="setSpecialty('Dermatologi', this)" class="spec-btn px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage shrink-0 transition">
+            Kulit & Alergi
+          </button>
+        </div>
+
+        <!-- Detailed Vet Cards List -->
+        <div id="vet-list" class="space-y-3"></div>
+      </section>
     </div>
   </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: DOCTOR PROFILE & CREDENTIALS (ALA HALODOC)       -->
+  <!-- ========================================================= -->
+  <div id="vet-detail-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-petgo-rose/30 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900">Profil Dokter Hewan</h3>
+        <button type="button" onclick="closeVetDetail()" class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-petgo-blush hover:text-petgo-berry">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3.5">
+        <img id="vd-img" src="" alt="Vet" class="w-16 h-16 rounded-2xl object-cover border border-slate-100" />
+        <div>
+          <span id="vd-spec-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-petgo-sage/15 text-petgo-forest">Spesialis Kucing</span>
+          <h4 id="vd-name" class="text-base font-extrabold text-slate-900 mt-1">Dr. Maya Chen</h4>
+          <p id="vd-meta" class="text-xs text-slate-500 mt-0.5">★ 4.9 (128 ulasan) • 8 Tahun Pengalaman</p>
+        </div>
+      </div>
+
+      <div class="bg-petgo-cream rounded-2xl p-3.5 border border-slate-200/80 space-y-2.5 text-xs">
+        <div class="flex items-start gap-2.5">
+          <i data-lucide="graduation-cap" class="w-4 h-4 text-petgo-forest shrink-0 mt-0.5"></i>
+          <div>
+            <span class="text-[10px] text-slate-400 block">Alumnus Pendidikan</span>
+            <p id="vd-edu" class="font-bold text-slate-800">Kedokteran Hewan - IPB University</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <i data-lucide="building-2" class="w-4 h-4 text-petgo-berry shrink-0 mt-0.5"></i>
+          <div>
+            <span class="text-[10px] text-slate-400 block">Tempat Praktik</span>
+            <p id="vd-clinic" class="font-bold text-slate-800">Klinik Satwa Sehat Alam Sutera</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <i data-lucide="file-badge" class="w-4 h-4 text-petgo-sage shrink-0 mt-0.5"></i>
+          <div>
+            <span class="text-[10px] text-slate-400 block">Nomor STR Aktif</span>
+            <p id="vd-str" class="font-bold text-slate-800">STR-PDHI-2026-88412</p>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="vd-book-btn" class="w-full bg-petgo-forest hover:bg-petgo-sage text-white font-bold text-sm py-3.5 rounded-xl transition">
+        Lanjut ke Pembayaran
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: CHECKOUT ORDER SUMMARY & PAYMENT                 -->
+  <!-- ========================================================= -->
+  <div id="checkout-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
+    <div id="checkout-sheet" class="bg-petgo-cream w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-petgo-rose/30 max-h-[90vh] flex flex-col overflow-hidden transform translate-y-full sm:translate-y-0 transition-transform duration-300">
+      
+      <div class="px-5 py-4 bg-white border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Ringkasan Pembayaran</h3>
+          <p class="text-[11px] text-slate-500">Periksa detail layanan sebelum memulai sesi</p>
+        </div>
+        <button type="button" onclick="closeCheckout()" aria-label="Tutup" class="p-2 rounded-full bg-slate-100 text-slate-600 hover:bg-petgo-blush hover:text-petgo-berry transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <img id="co-vet-img" src="" alt="Vet" class="w-11 h-11 rounded-full object-cover border border-slate-100" />
+            <div>
+              <span id="co-mode-badge" class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-petgo-sage/15 text-petgo-forest mb-1">
+                Home Visit
+              </span>
+              <p id="co-vet-name" class="text-sm font-extrabold text-slate-900">Dr. Maya Chen</p>
+              <p id="co-vet-dist" class="text-[11px] text-slate-500">Spesialis Kucing & Exotics</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] text-slate-400 block">Mulai</span>
+            <span id="co-eta" class="font-bold text-petgo-forest">30 - 45 mnt</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="id-card" class="w-3.5 h-3.5 text-petgo-berry"></i> Lampiran Pet ID
+            </span>
+            <span class="text-[10px] font-semibold text-petgo-sage bg-petgo-sage/10 px-2 py-0.5 rounded-full">Otomatis Terkirim</span>
+          </div>
+          <div class="bg-petgo-cream rounded-xl p-2.5 border border-petgo-rose/30">
+            <p class="font-extrabold text-slate-900" id="co-pet-info">🐱 Mochi • Vomiting</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 italic" id="co-pet-notes">"Tidak ada catatan tambahan"</p>
+          </div>
+        </div>
+
+        <div id="co-address-section" class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <label for="co-address" class="font-bold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-petgo-berry"></i> Alamat Kunjungan Dokter
+          </label>
+          <input
+            type="text"
+            id="co-address"
+            value="Jl. Alam Sutera Boulevard No. 21, Tangerang Selatan"
+            placeholder="Masukkan alamat lengkap kunjungan..."
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-petgo-sage focus:bg-white transition"
+          />
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2.5">
+          <p class="font-bold text-slate-700">Metode Pembayaran</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectPayment('QRIS Instan', this)" class="pay-btn py-2.5 px-2 rounded-xl border-2 border-petgo-forest bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center transition">QRIS Instan</button>
+            <button type="button" onclick="selectPayment('Virtual Account', this)" class="pay-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center hover:border-petgo-sage transition">Virtual Acc</button>
+            <button type="button" onclick="selectPayment('PetGo Pay', this)" class="pay-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center hover:border-petgo-sage transition">PetGo Pay</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <p class="font-bold text-slate-700 mb-1">Rincian Biaya</p>
+          <div class="flex justify-between text-slate-500">
+            <span id="co-consult-label">Biaya Konsultasi Dokter</span>
+            <span id="co-consult-fee" class="font-medium text-slate-700">Rp 120.000</span>
+          </div>
+          <div id="co-visit-row" class="flex justify-between text-slate-500">
+            <span>Biaya Transportasi Home Visit</span>
+            <span class="font-medium text-slate-700">Rp 25.000</span>
+          </div>
+          <div class="flex justify-between text-slate-500">
+            <span>Biaya Layanan Aplikasi</span>
+            <span class="font-medium text-slate-700">Rp 5.000</span>
+          </div>
+          <div class="border-t border-dashed border-slate-200 pt-2 mt-2 flex justify-between items-center">
+            <span class="font-extrabold text-slate-900">Total Pembayaran</span>
+            <span id="co-total-fee" class="text-base font-extrabold text-petgo-forest">Rp 150.000</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-white border-t border-slate-100 shrink-0">
+        <button type="button" onclick="confirmPayment()" class="w-full bg-petgo-forest hover:bg-petgo-sage active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Bayar & Mulai Sesi</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: RESEP DIGITAL & CATATAN MEDIS (ALA HALODOC)      -->
+  <!-- ========================================================= -->
+  <div id="prescription-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden flex items-center justify-center p-5">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-petgo-blush space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="text-center space-y-1.5">
+        <div class="w-14 h-14 rounded-full bg-petgo-sage/20 text-petgo-forest mx-auto flex items-center justify-center">
+          <i data-lucide="file-check-2" class="w-7 h-7"></i>
+        </div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-petgo-forest bg-petgo-sage/15 px-3 py-1 rounded-full inline-block">
+          Sesi Selesai • Rekam Medis Tersimpan
+        </span>
+        <h3 class="text-lg font-extrabold text-slate-900">Catatan & Resep Digital</h3>
+        <p class="text-[11px] text-slate-500">Otomatis tersimpan ke dalam profil <strong id="rx-pet-name">Mochi</strong></p>
+      </div>
+
+      <!-- Diagnosa & Anjuran -->
+      <div class="bg-petgo-cream rounded-2xl p-3.5 border border-petgo-rose/30 text-xs space-y-2">
+        <div>
+          <span class="text-[10px] font-bold text-slate-400 uppercase">Diagnosa Awal</span>
+          <p id="rx-diagnosis" class="font-extrabold text-slate-900 mt-0.5">Gangguan Pencernaan Ringan (Acute Gastritis)</p>
+        </div>
+        <div class="border-t border-slate-200/70 pt-2">
+          <span class="text-[10px] font-bold text-slate-400 uppercase">Rekomendasi Obat & Vitamin</span>
+          <ul class="mt-1 space-y-1 text-slate-700 font-medium">
+            <li>• <strong>PetGo Gastro Probiotic</strong> (2x sehari, 1 kapsul)</li>
+            <li>• <strong>Electrolyte Hydration Gel</strong> (secukupnya)</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Rating Dokter -->
+      <div class="text-center space-y-1">
+        <p class="text-[11px] font-semibold text-slate-500">Beri penilaian untuk <span id="rx-vet-name" class="font-bold text-slate-800">Dr. Maya Chen</span></p>
+        <div class="flex items-center justify-center gap-1.5">
+          <button type="button" onclick="setRating(1)" class="star-btn text-xl text-amber-400">★</button>
+          <button type="button" onclick="setRating(2)" class="star-btn text-xl text-amber-400">★</button>
+          <button type="button" onclick="setRating(3)" class="star-btn text-xl text-amber-400">★</button>
+          <button type="button" onclick="setRating(4)" class="star-btn text-xl text-amber-400">★</button>
+          <button type="button" onclick="setRating(5)" class="star-btn text-xl text-amber-400">★</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-1">
+        <a href="petmart.html" class="w-full text-center bg-petgo-berry hover:bg-petgo-rose text-white font-bold text-xs py-3.5 rounded-xl transition flex items-center justify-center gap-1.5">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span>Tebus Resep di PetMart</span>
+        </a>
+        <button type="button" onclick="resetPetVet()" class="w-full bg-petgo-forest hover:bg-petgo-sage text-white font-bold text-xs py-3 rounded-xl transition">
+          Selesai & Kembali
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script type="module">
     import { watchAuthState } from "./firebase-config.js";
@@ -125,36 +473,69 @@
 
     const vets = [
       {
+        id: 0,
         name: "Dr. Maya Chen",
-        rating: "4.9 (128)",
-        distance: "1.2 km away",
-        price: 120000,
+        specialty: "Kucing & Exotics",
+        exp: "8 thn",
+        rating: "4.9",
+        reviews: 128,
+        distance: "1.2 km",
+        homePrice: 120000,
+        telePrice: 45000,
+        online: true,
+        edu: "Kedokteran Hewan - IPB University",
+        clinic: "Klinik Satwa Sehat Alam Sutera",
+        str: "STR-PDHI-2026-88412",
         img: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=200&q=80"
       },
       {
+        id: 1,
         name: "Dr. Daniel Lee",
-        rating: "4.8 (96)",
-        distance: "2.4 km away",
-        price: 110000,
+        specialty: "Umum",
+        exp: "6 thn",
+        rating: "4.8",
+        reviews: 96,
+        distance: "2.4 km",
+        homePrice: 110000,
+        telePrice: 40000,
+        online: true,
+        edu: "Kedokteran Hewan - Universitas Gadjah Mada",
+        clinic: "Gading Serpong Pet Medical Center",
+        str: "STR-PDHI-2026-77310",
         img: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=200&q=80"
       },
       {
+        id: 2,
         name: "Dr. Sarah Putri",
-        rating: "4.9 (84)",
-        distance: "3.1 km away",
-        price: 125000,
+        specialty: "Dermatologi",
+        exp: "9 thn",
+        rating: "4.9",
+        reviews: 154,
+        distance: "3.1 km",
+        homePrice: 130000,
+        telePrice: 50000,
+        online: true,
+        edu: "Kedokteran Hewan - Universitas Airlangga",
+        clinic: "Bintaro Vet & Skin Care Clinic",
+        str: "STR-PDHI-2026-91024",
         img: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=200&q=80"
       }
     ];
 
     let currentUser = null;
-    let activePet = null;
+    let activePet = { id: "", name: "Mochi", emoji: "🐱" };
     let currentMode = "Home Visit";
+    let currentSpecialty = "Semua";
+    let selectedVet = vets[0];
+    let selectedPaymentMethod = "QRIS Instan";
+    let finalCheckoutTotal = 0;
     const selectedSymptoms = new Set(["Vomiting"]);
+
+    const formatRupiah = (num) => "Rp " + num.toLocaleString("id-ID");
 
     async function renderPets() {
       const pets = await fetchPets(currentUser);
-      activePet = (await fetchActivePet(currentUser)) || { id: "", name: "Anabul", emoji: "🐾" };
+      activePet = (await fetchActivePet(currentUser)) || { id: "", name: "Mochi", emoji: "🐱" };
 
       const container = document.getElementById("pet-circles");
       container.innerHTML = (pets.length > 0 ? pets.map((p) => {
@@ -167,42 +548,79 @@
               ${p.emoji}
             </div>
             <span class="text-xs ${isSelected ? "font-extrabold text-slate-900" : "font-medium text-slate-500"}">${p.name}</span>
-          </button>
-        `;
+          </button>`;
       }).join("") : `<span class="text-xs text-slate-500">Belum ada Pet ID</span>`) + `
         <a href="create-pet.html" class="flex flex-col items-center gap-1.5 shrink-0">
           <div class="w-14 h-14 rounded-full bg-white border border-dashed border-slate-300 flex items-center justify-center text-slate-400 hover:border-petgo-sage hover:text-petgo-sage transition">
             <i data-lucide="plus" class="w-5 h-5"></i>
           </div>
           <span class="text-xs font-medium text-slate-400">Add</span>
-        </a>
-      `;
+        </a>`;
       lucide.createIcons();
     }
 
     function renderVets() {
-      document.getElementById("vet-list").innerHTML = vets.map((v) => `
-        <div class="bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-xs flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <img src="${v.img}" alt="${v.name}" class="w-12 h-12 rounded-full object-cover border border-slate-100 shrink-0" />
-            <div class="min-w-0">
-              <p class="text-sm font-extrabold text-slate-900 truncate">${v.name}</p>
-              <p class="text-xs text-slate-600 flex items-center gap-1 mt-0.5">
-                <span class="text-amber-400">★</span> ${v.rating}
-              </p>
-              <p class="text-[11px] text-slate-400 mt-0.5">${v.distance}</p>
+      const query = (document.getElementById("vet-search")?.value || "").toLowerCase();
+      const filtered = vets.filter(v => {
+        const matchSpec = currentSpecialty === "Semua" || v.specialty === currentSpecialty;
+        const matchQuery = v.name.toLowerCase().includes(query) || v.specialty.toLowerCase().includes(query) || v.clinic.toLowerCase().includes(query);
+        return matchSpec && matchQuery;
+      });
+
+      document.getElementById("vet-list").innerHTML = filtered.map((v) => {
+        const price = currentMode === "Home Visit" ? v.homePrice : v.telePrice;
+        const ctaLabel = currentMode === "Home Visit" ? "Pilih" : "Chat";
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-xs space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="relative shrink-0">
+                  <img src="${v.img}" alt="${v.name}" class="w-14 h-14 rounded-2xl object-cover border border-slate-100" />
+                  <span class="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white absolute -bottom-0.5 -right-0.5" title="Online"></span>
+                </div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold text-petgo-forest bg-petgo-sage/15 px-2 py-0.5 rounded-md">${v.specialty}</span>
+                  <p class="text-sm font-extrabold text-slate-900 truncate mt-1">${v.name}</p>
+                  <div class="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
+                    <span class="inline-flex items-center gap-0.5 font-semibold text-slate-700"><i data-lucide="briefcase" class="w-3 h-3 text-petgo-sage"></i> ${v.exp}</span>
+                    <span>•</span>
+                    <span class="inline-flex items-center gap-0.5 font-semibold text-slate-700"><span class="text-amber-400">★</span> ${v.rating}</span>
+                    <span>•</span>
+                    <span>${v.distance}</span>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-          <button
-            type="button"
-            onclick="selectVet('${v.name}', ${v.price})"
-            class="bg-petgo-sage hover:bg-petgo-forest text-white text-xs font-bold px-5 py-2 rounded-lg transition shrink-0"
-          >
-            Select
-          </button>
-        </div>
-      `).join("");
+
+            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] text-slate-400 block">${currentMode === "Home Visit" ? "Tarif Kunjungan" : "Tarif Konsultasi"}</span>
+                <span class="text-sm font-extrabold text-petgo-forest">${formatRupiah(price)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="openVetDetail(${v.id})"
+                  class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:border-petgo-sage hover:text-petgo-forest transition"
+                >
+                  Profil
+                </button>
+                <button
+                  type="button"
+                  onclick="openCheckout(${v.id})"
+                  class="bg-petgo-sage hover:bg-petgo-forest text-white text-xs font-bold px-5 py-2 rounded-xl transition shadow-2xs"
+                >
+                  ${ctaLabel}
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+      lucide.createIcons();
     }
+
+    lucide.createIcons();
+    renderVets();
 
     watchAuthState(async (user) => {
       if (!user) return window.smoothNavigate("onboarding.html", true);
@@ -211,9 +629,16 @@
       renderVets();
     });
 
-    window.choosePet = async (id) => {
-      setActivePetId(currentUser, id);
-      await renderPets();
+    window.choosePet = async (id) => { setActivePetId(currentUser, id); await renderPets(); };
+    window.filterVets = () => renderVets();
+
+    window.setSpecialty = (spec, btn) => {
+      currentSpecialty = spec;
+      document.querySelectorAll(".spec-btn").forEach(b => {
+        b.className = "spec-btn px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage shrink-0 transition";
+      });
+      btn.className = "spec-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-petgo-forest text-white shrink-0 transition";
+      renderVets();
     };
 
     window.setMode = (mode, btn) => {
@@ -222,6 +647,7 @@
         b.className = "mode-btn py-2 rounded-full text-xs font-semibold text-slate-500 hover:text-slate-800 transition";
       });
       btn.className = "mode-btn py-2 rounded-full text-xs font-bold bg-petgo-sage text-white transition";
+      renderVets();
     };
 
     window.toggleSymptom = (btn) => {
@@ -235,17 +661,194 @@
       }
     };
 
-    window.selectVet = (vetName, price) => {
+    // Modal Profil Dokter Ala Halodoc
+    window.openVetDetail = (vetId) => {
+      const v = vets.find(item => item.id === vetId);
+      document.getElementById("vd-img").src = v.img;
+      document.getElementById("vd-spec-badge").textContent = `Spesialis ${v.specialty}`;
+      document.getElementById("vd-name").textContent = v.name;
+      document.getElementById("vd-meta").textContent = `★ ${v.rating} (${v.reviews} ulasan) • ${v.exp} Pengalaman`;
+      document.getElementById("vd-edu").textContent = v.edu;
+      document.getElementById("vd-clinic").textContent = v.clinic;
+      document.getElementById("vd-str").textContent = v.str;
+      document.getElementById("vd-book-btn").onclick = () => {
+        closeVetDetail();
+        openCheckout(v.id);
+      };
+      document.getElementById("vet-detail-modal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    window.closeVetDetail = () => {
+      document.getElementById("vet-detail-modal").classList.add("hidden");
+    };
+
+    // Checkout Modal
+    window.openCheckout = (vetId) => {
+      selectedVet = vets.find(item => item.id === vetId);
       const syms = Array.from(selectedSymptoms).join(", ") || "General Checkup";
-      addOrder(currentUser, {
-        service: "PetVet",
-        detail: `${currentMode} • ${vetName} (${activePet.name}: ${syms})`,
-        total: price
+      const notes = document.getElementById("symptom-notes").value.trim();
+      const basePrice = currentMode === "Home Visit" ? selectedVet.homePrice : selectedVet.telePrice;
+      const visitFee = currentMode === "Home Visit" ? 25000 : 0;
+      const appFee = 5000;
+      finalCheckoutTotal = basePrice + visitFee + appFee;
+
+      document.getElementById("co-vet-img").src = selectedVet.img;
+      document.getElementById("co-vet-name").textContent = selectedVet.name;
+      document.getElementById("co-vet-dist").textContent = `Spesialis ${selectedVet.specialty}`;
+      document.getElementById("co-mode-badge").textContent = currentMode;
+      document.getElementById("co-eta").textContent = currentMode === "Home Visit" ? "30 - 45 mnt" : "Langsung Chat";
+
+      document.getElementById("co-pet-info").textContent = `${activePet.emoji} ${activePet.name} • ${syms}`;
+      document.getElementById("co-pet-notes").textContent = notes ? `"${notes}"` : `"Tidak ada catatan tambahan"`;
+
+      document.getElementById("co-address-section").classList.toggle("hidden", currentMode !== "Home Visit");
+      document.getElementById("co-visit-row").classList.toggle("hidden", currentMode !== "Home Visit");
+
+      document.getElementById("co-consult-label").textContent = currentMode === "Home Visit" ? "Biaya Pemeriksaan Home Visit" : "Biaya Sesi Telemedicine (30 mnt)";
+      document.getElementById("co-consult-fee").textContent = formatRupiah(basePrice);
+      document.getElementById("co-total-fee").textContent = formatRupiah(finalCheckoutTotal);
+
+      document.getElementById("checkout-overlay").classList.remove("hidden");
+      setTimeout(() => document.getElementById("checkout-sheet").classList.remove("translate-y-full"), 10);
+      lucide.createIcons();
+    };
+
+    window.closeCheckout = () => {
+      document.getElementById("checkout-sheet").classList.add("translate-y-full");
+      setTimeout(() => document.getElementById("checkout-overlay").classList.add("hidden"), 250);
+    };
+
+    window.selectPayment = (method, btn) => {
+      selectedPaymentMethod = method;
+      document.querySelectorAll(".pay-btn").forEach((b) => {
+        b.className = "pay-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center hover:border-petgo-sage transition";
       });
-      const box = document.getElementById("vet-confirm");
-      box.innerHTML = `<strong>Booking ${currentMode} Berhasil!</strong> <strong>${vetName}</strong> telah menerima data Pet ID <strong>${activePet.name}</strong> (Gejala: ${syms}).`;
-      box.classList.remove("hidden");
-      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      btn.className = "pay-btn py-2.5 px-2 rounded-xl border-2 border-petgo-forest bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center transition";
+    };
+
+    // Masuk ke Sesi Aktif (Telemedicine Chat atau Home Visit Tracking)
+    window.confirmPayment = async () => {
+      const addressInput = document.getElementById("co-address").value.trim();
+      if (currentMode === "Home Visit" && !addressInput) {
+        alert("Mohon isi alamat kunjungan dokter terlebih dahulu.");
+        return;
+      }
+
+      const syms = Array.from(selectedSymptoms).join(", ") || "General Checkup";
+      const notes = document.getElementById("symptom-notes").value.trim();
+      const orderId = "PG-VET" + Math.floor(100 + Math.random() * 900);
+
+      await addOrder(currentUser, {
+        id: orderId,
+        service: "PetVet",
+        detail: `${currentMode} • ${selectedVet.name} (${activePet.name}: ${syms})`,
+        address: currentMode === "Home Visit" ? addressInput : "Online Telemedicine",
+        paymentMethod: selectedPaymentMethod,
+        total: finalCheckoutTotal
+      });
+
+      closeCheckout();
+      document.getElementById("booking-view").classList.add("hidden");
+      document.getElementById("header-sub").textContent = `ID Sesi #${orderId}`;
+
+      if (currentMode === "Telemedicine") {
+        // Tampilkan Ruang Chat Konsultasi Ala Halodoc
+        document.getElementById("telemedicine-room").classList.remove("hidden");
+        document.getElementById("chat-vet-img").src = selectedVet.img;
+        document.getElementById("chat-vet-name").textContent = selectedVet.name;
+
+        const chatBox = document.getElementById("chat-messages");
+        chatBox.innerHTML = `
+          <!-- Kartu Pet ID Otomatis Terlampir -->
+          <div class="bg-petgo-cream border border-petgo-rose/40 rounded-2xl p-3 space-y-1">
+            <span class="text-[10px] font-extrabold text-petgo-berry uppercase">Lampiran Rekam Medis Pet ID</span>
+            <p class="font-extrabold text-slate-900">${activePet.emoji} ${activePet.name}</p>
+            <p class="text-[11px] text-slate-600">Keluhan: <strong>${syms}</strong></p>
+            ${notes ? `<p class="text-[11px] text-slate-500 italic">"${notes}"</p>` : ""}
+          </div>
+
+          <!-- Pesan Sambutan Otomatis dari Dokter -->
+          <div class="flex items-start gap-2.5">
+            <img src="${selectedVet.img}" class="w-7 h-7 rounded-full object-cover shrink-0 mt-0.5" />
+            <div class="bg-slate-100 rounded-2xl rounded-tl-none p-3 max-w-[82%] text-slate-800 leading-relaxed">
+              Halo! Saya <strong>${selectedVet.name}</strong>. Saya sudah menerima data Pet ID <strong>${activePet.name}</strong> terkait keluhan <strong>${syms}</strong>. Boleh dibantu info apakah masih mau minum air putih?
+            </div>
+          </div>
+        `;
+      } else {
+        // Tampilkan Live Tracking Home Visit
+        document.getElementById("homevisit-room").classList.remove("hidden");
+        document.getElementById("hv-vet-img").src = selectedVet.img;
+        document.getElementById("hv-vet-name").textContent = selectedVet.name;
+        document.getElementById("hv-vet-clinic").textContent = `${selectedVet.clinic} • ${selectedVet.str}`;
+        document.getElementById("hv-pet-tag").textContent = `${activePet.emoji} ${activePet.name} • ${syms}`;
+        document.getElementById("hv-address-text").textContent = addressInput;
+      }
+      lucide.createIcons();
+    };
+
+    // Interaksi Chat Telemedicine
+    window.handleSendChat = (e) => {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      appendUserMessage(text);
+    };
+
+    window.sendQuickChat = (text) => {
+      appendUserMessage(text);
+    };
+
+    function appendUserMessage(text) {
+      const chatBox = document.getElementById("chat-messages");
+      chatBox.innerHTML += `
+        <div class="flex justify-end">
+          <div class="bg-petgo-forest text-white rounded-2xl rounded-tr-none p-3 max-w-[80%] leading-relaxed">
+            ${text}
+          </div>
+        </div>
+      `;
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // Simulasi balasan dokter setelah 1.2 detik
+      setTimeout(() => {
+        chatBox.innerHTML += `
+          <div class="flex items-start gap-2.5">
+            <img src="${selectedVet.img}" class="w-7 h-7 rounded-full object-cover shrink-0 mt-0.5" />
+            <div class="bg-slate-100 rounded-2xl rounded-tl-none p-3 max-w-[82%] text-slate-800 leading-relaxed">
+              Baik, terima kasih infonya. Untuk kondisi <strong>${activePet.name}</strong> saat ini, pastikan tetap terhidrasi dan hindari pakan padat berlemak dulu ya. Saya buatkan catatan diagnosa & resep vitaminnya sekarang. Jika sudah cukup jelas, silakan tekan tombol <strong>Selesai</strong> di atas.
+            </div>
+          </div>
+        `;
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }, 1200);
+    }
+
+    // Selesaikan Konsultasi / Home Visit -> Muncul Resep Digital
+    window.endConsultation = () => {
+      const syms = Array.from(selectedSymptoms).join(", ") || "Pemeriksaan Umum";
+      document.getElementById("rx-pet-name").textContent = activePet.name;
+      document.getElementById("rx-vet-name").textContent = selectedVet.name;
+      document.getElementById("rx-diagnosis").textContent = `Observasi Gejala: ${syms} (Kondisi Stabil)`;
+      document.getElementById("prescription-modal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    window.setRating = (stars) => {
+      document.querySelectorAll(".star-btn").forEach((btn, idx) => {
+        btn.className = idx < stars ? "star-btn text-xl text-amber-400" : "star-btn text-xl text-slate-300";
+      });
+    };
+
+    window.resetPetVet = () => {
+      document.getElementById("prescription-modal").classList.add("hidden");
+      document.getElementById("telemedicine-room").classList.add("hidden");
+      document.getElementById("homevisit-room").classList.add("hidden");
+      document.getElementById("booking-view").classList.remove("hidden");
+      document.getElementById("header-sub").textContent = "Konsultasi & Dokter Hewan ke Rumah";
     };
   </script>
 </body>

@@ -13,36 +13,64 @@
       theme: {
         extend: {
           colors: {
-            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+            petgo: {
+              blush: '#F7DCE3',
+              rose: '#DE9BAE',
+              berry: '#CE718F',
+              sage: '#769A72',
+              forest: '#416B51',
+              cream: '#FFFCF1'
+            }
           },
           fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
         }
       }
     }
   </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
 <body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
 
   <div id="petgo-top-nav"></div>
 
-  <main class="w-full max-w-md md:max-w-3xl mx-auto flex-1 px-5 pt-6 pb-24 md:pb-12 space-y-5">
+  <main class="w-full max-w-md md:max-w-3xl mx-auto flex-1 px-4 sm:px-5 pt-6 pb-28 md:pb-12 space-y-5">
+    <!-- Header -->
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-2xl font-extrabold text-slate-900">Activity</h1>
-        <p class="text-xs text-slate-500 mt-0.5">Riwayat pesanan & jadwal layanan anabul kamu.</p>
+        <div class="flex items-center gap-2">
+          <h1 class="text-2xl font-extrabold text-slate-900">Activity</h1>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5">Pantau layanan aktif & riwayat transaksi anabul secara real-time.</p>
       </div>
-      <a href="home.html" class="text-xs font-bold text-petgo-forest bg-petgo-sage/15 px-3 py-1.5 rounded-full hover:bg-petgo-sage/25 transition">
-        + Pesan Layanan
-      </a>
     </div>
 
-    <!-- Filter Chips -->
-    <div class="flex gap-2 overflow-x-auto pb-1">
-      <button onclick="setFilter('Semua', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-sage text-white">Semua</button>
-      <button onclick="setFilter('PetRide', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">PetRide</button>
-      <button onclick="setFilter('PetVet', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">PetVet</button>
-      <button onclick="setFilter('PetGroom', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">PetGroom</button>
-      <button onclick="setFilter('PetMart', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">PetMart</button>
+    <!-- Status Tabs: Sedang Berlangsung vs Riwayat Selesai -->
+    <div class="bg-white border border-slate-200/90 rounded-2xl p-1 grid grid-cols-3 shadow-xs text-xs">
+      <button type="button" onclick="setStatusTab('all', this)" class="stab-btn py-2 rounded-xl font-extrabold bg-petgo-sage text-white transition">
+        Semua (<span id="count-all">0</span>)
+      </button>
+      <button type="button" onclick="setStatusTab('active', this)" class="stab-btn py-2 rounded-xl font-semibold text-slate-500 hover:text-slate-800 transition flex items-center justify-center gap-1.5">
+        <span>Berlangsung</span>
+        <span id="count-active" class="px-1.5 py-0.2 rounded-full bg-petgo-blush text-petgo-berry text-[10px] font-extrabold">0</span>
+      </button>
+      <button type="button" onclick="setStatusTab('completed', this)" class="stab-btn py-2 rounded-xl font-semibold text-slate-500 hover:text-slate-800 transition">
+        Selesai (<span id="count-completed">0</span>)
+      </button>
+    </div>
+
+    <!-- Service Filter Chips -->
+    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+      <button type="button" onclick="setFilter('Semua', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-forest text-white transition">Semua Layanan</button>
+      <button type="button" onclick="setFilter('PetRide', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition">PetRide</button>
+      <button type="button" onclick="setFilter('PetVet', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition">PetVet</button>
+      <button type="button" onclick="setFilter('PetGroom', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition">PetGroom</button>
+      <button type="button" onclick="setFilter('PetMart', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition">PetMart</button>
+      <button type="button" onclick="setFilter('PetHotel', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition">PetHotel</button>
+      <button type="button" onclick="setFilter('PetWalk', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition">PetWalk</button>
+      <button type="button" onclick="setFilter('PetTrain', this)" class="act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition">PetTrain</button>
     </div>
 
     <!-- Orders List -->
@@ -51,24 +79,190 @@
 
   <div id="petgo-bottom-nav"></div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL DETAIL AKTIVITAS & LIVE PROGRESS TIMELINE           -->
+  <!-- ========================================================= -->
+  <div id="detail-overlay" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="detail-sheet" class="bg-petgo-cream w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-petgo-rose/30 max-h-[92vh] flex flex-col overflow-hidden transform translate-y-full sm:translate-y-0 transition-transform duration-300">
+      
+      <!-- Modal Header -->
+      <div class="px-5 py-4 bg-white border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div id="md-icon-box" class="w-9 h-9 rounded-xl bg-petgo-sage/15 text-petgo-forest flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 id="md-service-title" class="text-base font-extrabold text-slate-900 leading-none">PetRide</h3>
+            <p id="md-order-id" class="text-[11px] font-mono text-slate-400 mt-1">#PG-RIDE412</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeOrderDetail()" aria-label="Tutup" class="p-2 rounded-full bg-slate-100 text-slate-600 hover:bg-petgo-blush hover:text-petgo-berry transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div class="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
+
+        <!-- 1. Status & Live Progress Timeline -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-slate-800">Status Layanan</span>
+            <span id="md-status-pill" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-petgo-forest">
+              Sedang Diproses
+            </span>
+          </div>
+
+          <!-- Vertical Timeline -->
+          <div id="md-timeline" class="space-y-3 pt-1 pl-1"></div>
+        </div>
+
+        <!-- 2. Rincian Layanan & Lokasi -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 space-y-2.5">
+          <p class="font-extrabold text-slate-800">Detail Pesanan</p>
+          <div class="bg-petgo-cream rounded-xl p-3 border border-petgo-rose/30 space-y-1.5">
+            <p id="md-detail-text" class="font-bold text-slate-900 leading-relaxed">-</p>
+            <p id="md-date-text" class="text-[11px] text-slate-400 flex items-center gap-1">
+              <i data-lucide="clock" class="w-3 h-3"></i> <span>-</span>
+            </p>
+          </div>
+
+          <div id="md-address-row" class="flex items-start gap-2 pt-1 text-[11px] text-slate-600">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-petgo-berry shrink-0 mt-0.5"></i>
+            <span id="md-address-text">-</span>
+          </div>
+        </div>
+
+        <!-- 3. Rincian Pembayaran -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 space-y-2">
+          <p class="font-extrabold text-slate-800">Rincian Transaksi</p>
+          <div class="flex justify-between text-slate-500">
+            <span>Metode Pembayaran</span>
+            <span id="md-payment-method" class="font-bold text-slate-800">QRIS Instan</span>
+          </div>
+          <div class="flex justify-between text-slate-500">
+            <span>Status Pembayaran</span>
+            <span class="font-bold text-petgo-forest">Lunas ✓</span>
+          </div>
+          <div class="border-t border-dashed border-slate-200 pt-2 mt-1 flex justify-between items-center">
+            <span class="font-extrabold text-slate-900">Total Dibayar</span>
+            <span id="md-total-price" class="text-base font-extrabold text-petgo-berry">Rp 0</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <div class="p-4 bg-white border-t border-slate-100 flex items-center gap-2.5 shrink-0">
+        <a id="md-reorder-btn" href="home.html" class="flex-1 text-center py-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:border-petgo-sage hover:text-petgo-forest transition">
+          Buka Halaman Layanan
+        </a>
+        <button
+          type="button"
+          id="md-complete-btn"
+          onclick="markCurrentOrderCompleted()"
+          class="flex-1 bg-petgo-forest hover:bg-petgo-sage text-white font-bold text-xs py-3 rounded-xl shadow-xs transition flex items-center justify-center gap-1.5"
+        >
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span>Tandai Selesai</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
-    import { watchAuthState, logoutUser } from "./firebase-config.js";
+    import { watchAuthState, logoutUser, db } from "./firebase-config.js";
     import { fetchOrders, getOrders } from "./pet-store.js";
     import { renderNavbar } from "./components/navbar.js";
+    import { collection, query, orderBy, onSnapshot, doc, updateDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     let currentUser = null;
     let currentFilter = "Semua";
+    let currentStatusTab = "all"; // 'all' | 'active' | 'completed'
     let allOrders = [];
+    let selectedOrder = null;
+    let unsubscribeSnapshot = null;
 
-    const serviceIconMap = {
-      PetRide: { icon: "car", bg: "bg-petgo-blush/70 text-petgo-forest" },
-      PetVet: { icon: "stethoscope", bg: "bg-petgo-berry/15 text-petgo-berry" },
-      PetGroom: { icon: "scissors", bg: "bg-petgo-sage/15 text-petgo-forest" },
-      PetMart: { icon: "shopping-bag", bg: "bg-petgo-blush/70 text-petgo-berry" },
-      PetHotel: { icon: "hotel", bg: "bg-petgo-berry/15 text-petgo-berry" },
-      PetWalk: { icon: "footprints", bg: "bg-petgo-sage/15 text-petgo-sage" },
-      PetTrain: { icon: "award", bg: "bg-petgo-blush/70 text-petgo-forest" }
+    const serviceMetaMap = {
+      PetRide: { icon: "car", bg: "bg-petgo-blush/70 text-petgo-forest", page: "petride.html", step2: "Mitra PetRide menuju titik jemput / mengantar anabul" },
+      PetVet: { icon: "stethoscope", bg: "bg-petgo-berry/15 text-petgo-berry", page: "petvet.html", step2: "Dokter hewan sedang menangani / sesi konsultasi aktif" },
+      PetGroom: { icon: "scissors", bg: "bg-petgo-sage/15 text-petgo-forest", page: "petgroom.html", step2: "Groomer sedang melakukan perawatan di lokasi" },
+      PetMart: { icon: "shopping-bag", bg: "bg-petgo-blush/70 text-petgo-berry", page: "petmart.html", step2: "Pesanan dikemas & dikirim kurir instan" },
+      PetHotel: { icon: "hotel", bg: "bg-petgo-berry/15 text-petgo-berry", page: "pethotel.html", step2: "Anabul sedang menginap (Live CCTV 24/7 aktif)" },
+      PetWalk: { icon: "footprints", bg: "bg-petgo-sage/15 text-petgo-sage", page: "petwalk.html", step2: "Sesi jalan santai GPS / kunjungan PetSitter berlangsung" },
+      PetTrain: { icon: "award", bg: "bg-petgo-blush/70 text-petgo-forest", page: "pettrain.html", step2: "Sesi latihan perilaku bersama trainer berlangsung" }
     };
+
+    const formatRupiah = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+
+    function normalizeOrder(raw, docId = "") {
+      const id = raw.id || docId || "PG-ORD";
+      const status = raw.status === "Selesai" || raw.completed === true ? "Selesai" : "Diproses";
+      let timeLabel = raw.createdAt || "Baru saja";
+      if (raw.createdAt && typeof raw.createdAt.toDate === "function") {
+        timeLabel = raw.createdAt.toDate().toLocaleString("id-ID", {
+          day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+      }
+      return {
+        docId,
+        id,
+        service: raw.service || "Layanan PetGo",
+        detail: raw.detail || "-",
+        address: raw.address || "Alamat terdaftar di akun PetGo",
+        paymentMethod: raw.paymentMethod || "QRIS Instan",
+        total: raw.total || 0,
+        status,
+        createdAt: timeLabel
+      };
+    }
+
+    function mergeAndRender(firestoreList = []) {
+      const localList = (getOrders(currentUser) || []).map(o => normalizeOrder(o, o.docId || ""));
+      const mapById = new Map();
+
+      // Gabungkan lokal & Firestore (Firestore prioritas terbaru)
+      localList.forEach(item => mapById.set(item.id, item));
+      firestoreList.forEach(item => mapById.set(item.id, item));
+
+      allOrders = Array.from(mapById.values());
+      updateTabCounters();
+      renderOrders();
+
+      // Jika modal detail sedang terbuka, update isinya secara real-time juga
+      if (selectedOrder) {
+        const updated = allOrders.find(o => o.id === selectedOrder.id);
+        if (updated) populateDetailModal(updated);
+      }
+    }
+
+    function setupRealtimeOrders(user) {
+      // 1. Muat awal dari pet-store
+      fetchOrders(user).then(initial => {
+        mergeAndRender((initial || []).map(o => normalizeOrder(o)));
+      });
+
+      // 2. Listener Real-Time Firestore (onSnapshot)
+      try {
+        const ordersRef = collection(db, "users", user.uid, "orders");
+        const q = query(ordersRef, orderBy("createdAt", "desc"));
+        if (unsubscribeSnapshot) unsubscribeSnapshot();
+
+        unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
+          const liveDocs = snapshot.docs.map(d => normalizeOrder(d.data(), d.id));
+          mergeAndRender(liveDocs);
+        }, (err) => {
+          console.warn("Realtime Firestore listener fallback ke cache lokal:", err);
+        });
+      } catch (e) {
+        console.warn("Firestore tidak aktif, memakai sinkronisasi lokal:", e);
+      }
+
+      // 3. Sinkronisasi Real-Time antar-tab browser via storage event
+      window.addEventListener("storage", () => {
+        mergeAndRender(allOrders);
+      });
+    }
 
     watchAuthState(async (user) => {
       if (!user) return window.smoothNavigate("onboarding.html", true);
@@ -78,38 +272,61 @@
         activeTab: "activity",
         user,
         onLogout: async () => {
+          if (unsubscribeSnapshot) unsubscribeSnapshot();
           await logoutUser();
           window.smoothNavigate("onboarding.html", true);
         }
       });
-      // Fetch dari Firestore (dengan fallback ke localStorage cache)
-      allOrders = await fetchOrders(currentUser);
-      renderOrders();
+
+      setupRealtimeOrders(user);
     });
+
+    function updateTabCounters() {
+      const activeCount = allOrders.filter(o => o.status !== "Selesai").length;
+      const doneCount = allOrders.filter(o => o.status === "Selesai").length;
+      document.getElementById("count-all").textContent = String(allOrders.length);
+      document.getElementById("count-active").textContent = String(activeCount);
+      document.getElementById("count-completed").textContent = String(doneCount);
+    }
+
+    window.setStatusTab = (tab, btn) => {
+      currentStatusTab = tab;
+      document.querySelectorAll(".stab-btn").forEach(b => {
+        b.className = "stab-btn py-2 rounded-xl font-semibold text-slate-500 hover:text-slate-800 transition flex items-center justify-center gap-1.5";
+      });
+      btn.className = "stab-btn py-2 rounded-xl font-extrabold bg-petgo-sage text-white transition flex items-center justify-center gap-1.5";
+      renderOrders();
+    };
 
     window.setFilter = (filter, btn) => {
       currentFilter = filter;
       document.querySelectorAll(".act-filter").forEach((b) => {
-        b.className = "act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600";
+        b.className = "act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-petgo-sage transition";
       });
-      btn.className = "act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-sage text-white";
+      btn.className = "act-filter shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-petgo-forest text-white transition";
       renderOrders();
     };
 
     function renderOrders() {
-      const orders = allOrders.filter(
-        (o) => currentFilter === "Semua" || o.service === currentFilter
-      );
+      const filtered = allOrders.filter((o) => {
+        const matchService = currentFilter === "Semua" || o.service === currentFilter;
+        const matchStatus =
+          currentStatusTab === "all" ||
+          (currentStatusTab === "active" && o.status !== "Selesai") ||
+          (currentStatusTab === "completed" && o.status === "Selesai");
+        return matchService && matchStatus;
+      });
+
       const container = document.getElementById("orders-list");
 
-      if (orders.length === 0) {
+      if (filtered.length === 0) {
         container.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200/80 p-8 text-center shadow-xs">
             <div class="w-12 h-12 rounded-2xl bg-petgo-blush/60 text-petgo-berry flex items-center justify-center mx-auto mb-3">
               <i data-lucide="clipboard-list" class="w-6 h-6"></i>
             </div>
-            <p class="text-sm font-extrabold text-slate-900">Belum ada aktivitas</p>
-            <p class="text-xs text-slate-500 mt-1">Pesan PetRide, PetVet, PetGroom, atau layanan lainnya untuk melihat riwayat di sini.</p>
+            <p class="text-sm font-extrabold text-slate-900">Tidak ada aktivitas di kategori ini</p>
+            <p class="text-xs text-slate-500 mt-1">Pesan PetRide, PetVet, PetGroom, atau layanan lainnya untuk memantau statusnya di sini.</p>
             <a href="home.html" class="inline-block mt-4 bg-petgo-rose hover:bg-petgo-berry text-white text-xs font-bold px-5 py-2.5 rounded-xl transition">
               Jelajahi Layanan
             </a>
@@ -119,31 +336,162 @@
         return;
       }
 
-      container.innerHTML = orders.map((o) => {
-        const meta = serviceIconMap[o.service] || { icon: "sparkles", bg: "bg-petgo-sage/15 text-petgo-forest" };
+      container.innerHTML = filtered.map((o) => {
+        const meta = serviceMetaMap[o.service] || { icon: "sparkles", bg: "bg-petgo-sage/15 text-petgo-forest" };
+        const isDone = o.status === "Selesai";
+
         return `
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-11 h-11 rounded-xl ${meta.bg} flex items-center justify-center shrink-0">
-                <i data-lucide="${meta.icon}" class="w-5 h-5"></i>
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold text-slate-900">${o.service}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-petgo-forest">Diproses</span>
+          <div
+            onclick="openOrderDetail('${o.id}')"
+            class="bg-white rounded-2xl border ${isDone ? "border-slate-200/80" : "border-petgo-sage/50"} p-4 shadow-xs hover:border-petgo-rose transition cursor-pointer group"
+          >
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-11 h-11 rounded-xl ${meta.bg} flex items-center justify-center shrink-0">
+                  <i data-lucide="${meta.icon}" class="w-5 h-5"></i>
                 </div>
-                <p class="text-xs text-slate-600 truncate mt-0.5">${o.detail}</p>
-                <p class="text-[10px] text-slate-400 mt-0.5">${o.id} • ${o.createdAt}</p>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-extrabold text-slate-900">${o.service}</span>
+                    ${
+                      isDone
+                        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Selesai ✓</span>`
+                        : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-petgo-forest inline-flex items-center gap-1">
+                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Diproses
+                           </span>`
+                    }
+                  </div>
+                  <p class="text-xs text-slate-700 font-medium truncate mt-0.5">${o.detail}</p>
+                  <p class="text-[10px] text-slate-400 mt-0.5">${o.id} • ${o.createdAt}</p>
+                </div>
               </div>
-            </div>
-            <div class="text-right shrink-0">
-              <p class="text-xs font-extrabold text-petgo-berry">Rp ${Number(o.total || 0).toLocaleString("id-ID")}</p>
+
+              <div class="text-right shrink-0 flex flex-col items-end gap-1">
+                <p class="text-xs font-extrabold text-petgo-berry">${formatRupiah(o.total)}</p>
+                <span class="text-[10px] font-bold text-petgo-forest group-hover:underline inline-flex items-center gap-0.5">
+                  Detail <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                </span>
+              </div>
             </div>
           </div>
         `;
       }).join("");
       lucide.createIcons();
     }
+
+    // ==========================================
+    // MODAL DETAIL PESANAN & LIVE TIMELINE
+    // ==========================================
+    function populateDetailModal(order) {
+      selectedOrder = order;
+      const meta = serviceMetaMap[order.service] || { icon: "sparkles", bg: "bg-petgo-sage/15 text-petgo-forest", page: "home.html", step2: "Layanan sedang diproses mitra PetGo" };
+      const isDone = order.status === "Selesai";
+
+      const iconBox = document.getElementById("md-icon-box");
+      iconBox.className = `w-9 h-9 rounded-xl ${meta.bg} flex items-center justify-center`;
+      iconBox.innerHTML = `<i data-lucide="${meta.icon}" class="w-4 h-4"></i>`;
+
+      document.getElementById("md-service-title").textContent = order.service;
+      document.getElementById("md-order-id").textContent = `#${order.id}`;
+      document.getElementById("md-detail-text").textContent = order.detail;
+      document.getElementById("md-date-text").innerHTML = `<i data-lucide="clock" class="w-3 h-3"></i> <span>${order.createdAt}</span>`;
+      document.getElementById("md-address-text").textContent = order.address;
+      document.getElementById("md-payment-method").textContent = order.paymentMethod;
+      document.getElementById("md-total-price").textContent = formatRupiah(order.total);
+      document.getElementById("md-reorder-btn").href = meta.page;
+
+      const statusPill = document.getElementById("md-status-pill");
+      const completeBtn = document.getElementById("md-complete-btn");
+
+      if (isDone) {
+        statusPill.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600";
+        statusPill.textContent = "Selesai ✓";
+        completeBtn.classList.add("hidden");
+      } else {
+        statusPill.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-petgo-forest";
+        statusPill.textContent = "Sedang Berlangsung";
+        completeBtn.classList.remove("hidden");
+      }
+
+      // Render Timeline 3 Langkah
+      document.getElementById("md-timeline").innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="w-4 h-4 rounded-full bg-petgo-forest text-white flex items-center justify-center text-[9px] font-bold shrink-0 mt-0.5">✓</div>
+          <div>
+            <p class="font-bold text-slate-900">Pesanan & Pet ID Terkonfirmasi</p>
+            <p class="text-[10px] text-slate-400">Pembayaran via ${order.paymentMethod} berhasil diverifikasi</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-4 h-4 rounded-full ${isDone ? "bg-petgo-forest text-white" : "bg-petgo-berry text-white animate-pulse"} flex items-center justify-center text-[9px] font-bold shrink-0 mt-0.5">
+            ${isDone ? "✓" : "•"}
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${meta.step2}</p>
+            <p class="text-[10px] text-slate-400">${isDone ? "Tahap pelaksanaan telah selesai" : "Pembaruan status otomatis real-time"}</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-4 h-4 rounded-full ${isDone ? "bg-petgo-forest text-white" : "bg-slate-200 text-slate-500"} flex items-center justify-center text-[9px] font-bold shrink-0 mt-0.5">
+            ${isDone ? "✓" : "3"}
+          </div>
+          <div>
+            <p class="font-bold ${isDone ? "text-slate-900" : "text-slate-400"}">Layanan Selesai</p>
+            <p class="text-[10px] text-slate-400">${isDone ? "Terima kasih telah mempercayakan anabul pada PetGo" : "Menunggu konfirmasi selesai"}</p>
+          </div>
+        </div>
+      `;
+
+      lucide.createIcons();
+    }
+
+    window.openOrderDetail = (orderId) => {
+      const order = allOrders.find(o => o.id === orderId);
+      if (!order) return;
+      populateDetailModal(order);
+
+      const overlay = document.getElementById("detail-overlay");
+      const sheet = document.getElementById("detail-sheet");
+      overlay.classList.remove("hidden");
+      setTimeout(() => sheet.classList.remove("translate-y-full"), 10);
+    };
+
+    window.closeOrderDetail = () => {
+      selectedOrder = null;
+      const overlay = document.getElementById("detail-overlay");
+      const sheet = document.getElementById("detail-sheet");
+      sheet.classList.add("translate-y-full");
+      setTimeout(() => overlay.classList.add("hidden"), 250);
+    };
+
+    window.markCurrentOrderCompleted = async () => {
+      if (!selectedOrder) return;
+      const targetId = selectedOrder.id;
+
+      // 1. Update di Firestore jika memiliki docId
+      if (currentUser && selectedOrder.docId) {
+        try {
+          const ref = doc(db, "users", currentUser.uid, "orders", selectedOrder.docId);
+          await updateDoc(ref, { status: "Selesai", completed: true });
+        } catch (err) {
+          console.warn("Gagal update Firestore, memperbarui cache lokal:", err);
+        }
+      }
+
+      // 2. Update di state & localStorage cache
+      allOrders = allOrders.map(o => o.id === targetId ? { ...o, status: "Selesai" } : o);
+      try {
+        const storageKey = `petgo_orders_${currentUser?.uid || "guest"}`;
+        const cached = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        const updatedCache = cached.map(o => (o.id === targetId ? { ...o, status: "Selesai", completed: true } : o));
+        localStorage.setItem(storageKey, JSON.stringify(updatedCache));
+      } catch {}
+
+      updateTabCounters();
+      renderOrders();
+      const refreshed = allOrders.find(o => o.id === targetId);
+      if (refreshed) populateDetailModal(refreshed);
+    };
   </script>
 </body>
 </html>
