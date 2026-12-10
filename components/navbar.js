@@ -1,16 +1,16 @@
-// Reusable Navbar Component (Desktop Top Nav + Mobile Bottom Nav)
-// Dipakai ulang di home.html, activity.html, chat.html, dan profile.html
+// Komponen Navigasi Pakai Ulang (Top Nav Desktop + Bottom Nav Seluler) — 100% Bahasa Indonesia
+import { openNotifModal } from "./ui.js";
 
 const NAV_ITEMS = [
-  { id: "home", label: "Home", href: "home.html", icon: "home" },
-  { id: "activity", label: "Activity", href: "activity.html", icon: "clipboard-list" },
-  { id: "chat", label: "Chat", href: "chat.html", icon: "message-circle", hasDot: true },
-  { id: "profile", label: "Profile", href: "profile.html", icon: "user" }
+  { id: "home", label: "Beranda", href: "home.html", icon: "home" },
+  { id: "activity", label: "Aktivitas", href: "activity.html", icon: "clipboard-list" },
+  { id: "chat", label: "Obrolan", href: "chat.html", icon: "message-circle", hasDot: true },
+  { id: "profile", label: "Profil", href: "profile.html", icon: "user" }
 ];
 
 function getInitials(user) {
   if (!user) return "PG";
-  const name = user.displayName || (user.email ? user.email.split("@")[0] : "Pet Lover");
+  const name = user.displayName || (user.email ? user.email.split("@")[0] : "Pecinta Hewan");
   return (
     name
       .split(" ")
@@ -46,17 +46,17 @@ export function renderNavbar({ activeTab = "home", user = null, onLogout = null 
     topContainer.innerHTML = `
       <nav class="hidden md:flex sticky top-0 z-50 bg-petgo-cream/90 backdrop-blur-md border-b border-slate-200/70 px-8 py-3.5 items-center justify-between">
         <a href="home.html" class="flex items-center gap-2.5">
-          <img src="assets/splash-logo.png" alt="Pet Go" class="h-10 w-auto object-contain" />
+          <img src="assets/splash-logo.png" alt="PetGo" class="h-10 w-auto object-contain" />
         </a>
         <div class="flex items-center gap-8 text-sm font-semibold text-slate-500">
           ${desktopLinks}
         </div>
         <div class="flex items-center gap-2.5">
-          <button id="nav-notif-btn" class="p-2 rounded-full bg-white border border-slate-200/80 text-slate-700 hover:border-petgo-rose transition relative shadow-xs" aria-label="Notifikasi">
+          <button id="nav-notif-btn" class="p-2 rounded-full bg-white border border-slate-200/80 text-slate-700 hover:border-petgo-rose transition relative shadow-xs" aria-label="Notifikasi" title="Notifikasi">
             <i data-lucide="bell" class="w-4 h-4"></i>
             <span class="w-2 h-2 bg-petgo-rose rounded-full absolute top-1.5 right-1.5"></span>
           </button>
-          <a href="profile.html" class="w-9 h-9 rounded-full bg-petgo-sage text-white font-bold text-xs flex items-center justify-center shadow-xs hover:bg-petgo-forest transition">
+          <a href="profile.html" title="Profil Saya" class="w-9 h-9 rounded-full bg-petgo-sage text-white font-bold text-xs flex items-center justify-center shadow-xs hover:bg-petgo-forest transition">
             ${initials}
           </a>
           <button id="nav-logout-btn" title="Keluar" class="p-2 rounded-full bg-white border border-slate-200/80 text-petgo-berry hover:bg-petgo-blush/40 transition shadow-xs" aria-label="Keluar">
@@ -69,11 +69,7 @@ export function renderNavbar({ activeTab = "home", user = null, onLogout = null 
     const notifBtn = document.getElementById("nav-notif-btn");
     if (notifBtn) {
       notifBtn.addEventListener("click", () => {
-        if (typeof window.showToast === "function") {
-          window.showToast("Tidak ada notifikasi baru");
-        } else {
-          alert("Tidak ada notifikasi baru");
-        }
+        openNotifModal(user);
       });
     }
 

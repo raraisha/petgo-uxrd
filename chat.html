@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chat - PetGo</title>
+  <title>Obrolan - PetGo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="page-transition.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -27,18 +27,18 @@
 
   <main class="w-full max-w-md md:max-w-3xl mx-auto flex-1 px-5 pt-6 pb-24 md:pb-12 space-y-5">
     <div>
-      <h1 class="text-2xl font-extrabold text-slate-900">Chat</h1>
-      <p class="text-xs text-slate-500 mt-0.5">Komunikasi langsung dengan dokter, driver, groomer, dan trainer.</p>
+      <h1 class="text-2xl font-extrabold text-slate-900">Obrolan</h1>
+      <p class="text-xs text-slate-500 mt-0.5">Komunikasi langsung dengan dokter, pengemudi, groomer, dan pelatih.</p>
     </div>
 
-    <!-- Chat List View -->
+    <!-- Daftar Percakapan -->
     <section id="chat-list" class="space-y-2.5"></section>
 
-    <!-- Active Chat Thread View -->
+    <!-- Ruang Obrolan Aktif -->
     <section id="chat-room" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
       <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-petgo-cream/60">
         <div class="flex items-center gap-3">
-          <button onclick="closeChat()" class="p-1.5 rounded-lg hover:bg-white text-slate-600">
+          <button type="button" onclick="closeChat()" aria-label="Kembali ke daftar obrolan" class="p-1.5 rounded-lg hover:bg-white text-slate-600">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
           </button>
           <div>
@@ -46,10 +46,15 @@
             <p id="room-role" class="text-[11px] text-petgo-sage font-semibold">-</p>
           </div>
         </div>
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        <span class="inline-flex items-center gap-1.5 text-[10px] font-bold text-petgo-forest bg-emerald-50 px-2.5 py-1 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Aktif
+        </span>
       </div>
 
-      <div id="room-messages" class="p-4 space-y-2.5 h-64 overflow-y-auto bg-petgo-cream/30 text-xs"></div>
+      <div id="room-messages" class="p-4 space-y-2.5 h-72 overflow-y-auto bg-petgo-cream/30 text-xs"></div>
+
+      <!-- Balasan Cepat -->
+      <div id="quick-replies" class="px-3 pt-2 pb-1 flex gap-1.5 overflow-x-auto border-t border-slate-100 bg-white"></div>
 
       <form onsubmit="sendMessage(event)" class="p-3 border-t border-slate-100 flex items-center gap-2 bg-white">
         <input id="msg-input" type="text" placeholder="Tulis pesan..." class="flex-1 bg-petgo-cream border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-petgo-sage" />
@@ -64,52 +69,46 @@
 
   <script type="module">
     import { watchAuthState, logoutUser } from "./firebase-config.js";
-    import { fetchActivePet } from "./pet-store.js";
+    import { fetchActivePet, fetchChats, saveChatThread } from "./pet-store.js";
     import { renderNavbar } from "./components/navbar.js";
 
-    const threads = [
-      {
-        id: 1,
-        name: "drh. Amanda Putri",
-        role: "PetVet Telemedicine",
-        initials: "AP",
-        badgeBg: "bg-petgo-blush text-petgo-berry",
-        time: "Baru saja",
-        unread: true,
-        messages: [
-          { from: "partner", text: "Halo! Saya sudah terima data Pet ID anabul kamu. Ada keluhan apa hari ini?" }
-        ]
-      },
-      {
-        id: 2,
-        name: "Budi Santoso",
-        role: "PetRide Driver • PetBox",
-        initials: "BS",
-        badgeBg: "bg-petgo-sage/20 text-petgo-forest",
-        time: "14:20",
-        unread: false,
-        messages: [
-          { from: "partner", text: "Siap kak, saya sudah siapkan pet carrier bersih dan AC sejuk." }
-        ]
-      },
-      {
-        id: 3,
-        name: "Groomer Sinta",
-        role: "PetGroom Home Service",
-        initials: "GS",
-        badgeBg: "bg-amber-100 text-amber-800",
-        time: "Kemarin",
-        unread: false,
-        messages: [
-          { from: "partner", text: "Terima kasih sudah pakai PetGroom! Jangan lupa sisir bulunya rutin ya kak." }
-        ]
-      }
-    ];
-
+    let currentUser = null;
+    let activePet = null;
+    let threads = [];
     let activeThreadId = null;
 
-    watchAuthState((user) => {
+    const quickReplyOptions = {
+      PetVet: ["Apakah bisa kunjungan hari ini?", "Gejala baru muncul pagi ini", "Terima kasih dokter!"],
+      PetRide: ["Saya sudah siap di depan pagar", "Mohon bawa Pet Carrier ya", "Estimasi sampai berapa menit?"],
+      PetGroom: ["Sampo hypoallergenic ya Kak", "Anabul agak penakut", "Sudah siap di rumah"],
+      PetTrain: ["Bagaimana progres hari ini?", "Jadwal latihan berikutnya kapan?", "Siap Kak, terima kasih!"]
+    };
+
+    function getCurrentTime() {
+      return new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function generateAutoReply(thread, userText) {
+      const petName = activePet?.name ? activePet.name : "anabul";
+      const allergyNote = activePet?.allergy && activePet.allergy !== "Tidak ada"
+        ? ` Catatan alergi (${activePet.allergy}) tetap kami perhatikan.`
+        : "";
+
+      if (thread.service === "PetVet") {
+        return `Baik Kak, pesan untuk ${petName} sudah kami terima.${allergyNote} Boleh informasikan sejak kapan gejala muncul atau kirim fotonya agar saya periksa lebih lanjut?`;
+      }
+      if (thread.service === "PetRide") {
+        return `Siap Kak! Saya pastikan kabin sejuk dan aman untuk ${petName}. Sekitar 2–5 menit lagi saya tiba di titik jemput ya.`;
+      }
+      if (thread.service === "PetGroom") {
+        return `Baik Kak, kami akan tangani ${petName} dengan lembut dan sabar.${allergyNote} Sampai jumpa di lokasi!`;
+      }
+      return `Terima kasih pesannya Kak! Untuk sesi latihan ${petName}, kami siap membantu sesuai jadwal yang dipilih.`;
+    }
+
+    watchAuthState(async (user) => {
       if (!user) return window.smoothNavigate("onboarding.html", true);
+      currentUser = user;
 
       renderNavbar({
         activeTab: "chat",
@@ -119,14 +118,27 @@
           window.smoothNavigate("onboarding.html", true);
         }
       });
-      renderList();
+
+      const [loadedChats, loadedPet] = await Promise.all([
+        fetchChats(user),
+        fetchActivePet(user)
+      ]);
+      threads = loadedChats;
+      activePet = loadedPet;
+
+      const partnerParam = new URLSearchParams(window.location.search).get("partner");
+      if (partnerParam && threads.some((t) => String(t.id) === String(partnerParam))) {
+        await window.openChat(partnerParam);
+      } else {
+        renderList();
+      }
     });
 
     function renderList() {
       document.getElementById("chat-list").innerHTML = threads.map((t) => {
-        const lastMsg = t.messages[t.messages.length - 1].text;
+        const lastMsg = t.messages[t.messages.length - 1]?.text || "";
         return `
-          <button onclick="openChat(${t.id})" class="w-full text-left bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:border-petgo-rose transition flex items-center justify-between gap-3">
+          <button type="button" onclick="openChat('${t.id}')" class="w-full text-left bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:border-petgo-rose transition flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-11 h-11 rounded-full ${t.badgeBg} font-extrabold text-xs flex items-center justify-center shrink-0">${t.initials}</div>
               <div class="min-w-0">
@@ -144,15 +156,27 @@
       }).join("");
     }
 
-    window.openChat = (id) => {
-      activeThreadId = id;
-      const t = threads.find((x) => x.id === id);
+    window.openChat = async (id) => {
+      activeThreadId = String(id);
+      const t = threads.find((x) => String(x.id) === activeThreadId);
       if (!t) return;
-      t.unread = false;
+      if (t.unread) {
+        t.unread = false;
+        await saveChatThread(currentUser, t);
+      }
+
       document.getElementById("chat-list").classList.add("hidden");
       document.getElementById("chat-room").classList.remove("hidden");
       document.getElementById("room-name").textContent = t.name;
       document.getElementById("room-role").textContent = t.role;
+
+      const replies = quickReplyOptions[t.service] || quickReplyOptions.PetVet;
+      document.getElementById("quick-replies").innerHTML = replies.map((text) => `
+        <button type="button" onclick="useQuickReply('${text.replace(/'/g, "\\'")}')" class="shrink-0 text-[11px] font-semibold px-3 py-1 rounded-full bg-petgo-cream border border-slate-200 text-slate-600 hover:border-petgo-sage hover:text-petgo-forest transition">
+          ${text}
+        </button>
+      `).join("");
+
       renderMessages(t);
       lucide.createIcons();
     };
@@ -172,22 +196,44 @@
               ? "bg-petgo-sage text-white rounded-br-xs"
               : "bg-white border border-slate-200/80 text-slate-800 rounded-bl-xs"
           }">
-            ${m.text}
+            <p>${m.text}</p>
+            ${m.time ? `<p class="text-[9px] mt-1 ${m.from === "me" ? "text-white/75 text-right" : "text-slate-400"}">${m.time}</p>` : ""}
           </div>
         </div>
       `).join("");
       box.scrollTop = box.scrollHeight;
     }
 
-    window.sendMessage = (e) => {
+    window.useQuickReply = (text) => {
+      document.getElementById("msg-input").value = text;
+      window.sendMessage({ preventDefault: () => {} });
+    };
+
+    window.sendMessage = async (e) => {
       e.preventDefault();
       const input = document.getElementById("msg-input");
       const text = input.value.trim();
       if (!text || !activeThreadId) return;
-      const t = threads.find((x) => x.id === activeThreadId);
-      t.messages.push({ from: "me", text });
+      const t = threads.find((x) => String(x.id) === activeThreadId);
+      if (!t) return;
+
+      const now = getCurrentTime();
+      t.messages.push({ from: "me", text, time: now });
+      t.time = now;
       input.value = "";
       renderMessages(t);
+      await saveChatThread(currentUser, t);
+
+      // Balasan otomatis kontekstual dari mitra yang juga disimpan ke database
+      setTimeout(async () => {
+        const replyTime = getCurrentTime();
+        t.messages.push({ from: "partner", text: generateAutoReply(t, text), time: replyTime });
+        t.time = replyTime;
+        if (activeThreadId === String(t.id)) {
+          renderMessages(t);
+        }
+        await saveChatThread(currentUser, t);
+      }, 650);
     };
   </script>
 </body>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pet ID - Master Profile Anabul</title>
+  <title>Pet ID - Profil Utama Anabul</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="page-transition.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@
     <!-- Header -->
     <div class="flex items-center justify-between">
       <a href="home.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-petgo-forest transition">
-        <i data-lucide="arrow-left" class="w-5 h-5"></i> Home
+        <i data-lucide="arrow-left" class="w-5 h-5"></i> Beranda
       </a>
       <a href="create-pet.html" class="inline-flex items-center gap-1.5 text-xs font-bold bg-petgo-rose hover:bg-petgo-berry text-white px-3.5 py-2 rounded-xl transition">
         <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Pet ID
@@ -36,22 +36,42 @@
 
     <div>
       <h1 class="text-2xl font-extrabold text-slate-900">Pet ID</h1>
-      <p class="text-xs text-slate-500 mt-1">Master Profile & Rekam Medis Digital — otomatis dilampirkan saat checkout.</p>
+      <p class="text-xs text-slate-500 mt-1">Profil Utama & Rekam Medis Digital — otomatis dilampirkan saat memesan layanan.</p>
     </div>
 
-    <!-- Switcher jika punya lebih dari 1 pet -->
+    <!-- Pengalih Anabul -->
     <div id="pet-switcher" class="flex gap-2 overflow-x-auto pb-1"></div>
 
+    <!-- Kartu Kosong Jika Belum Ada Pet ID -->
+    <section id="empty-pet-card" class="hidden bg-white rounded-2xl border border-slate-200/80 p-8 shadow-xs text-center space-y-3">
+      <div class="text-4xl">🐾</div>
+      <h2 class="text-base font-extrabold text-slate-900">Belum ada Pet ID</h2>
+      <p class="text-xs text-slate-500 max-w-xs mx-auto">Tambahkan profil anabulmu agar data alergi dan rekam medis otomatis terlampir saat memesan layanan.</p>
+      <a href="create-pet.html" class="inline-block bg-petgo-rose hover:bg-petgo-berry text-white text-xs font-bold px-5 py-2.5 rounded-xl transition">
+        Buat Pet ID Sekarang
+      </a>
+    </section>
+
     <!-- Kartu Identitas Terpusat -->
-    <section id="pet-card" class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
-      <div class="flex items-center gap-4">
-        <div id="pet-emoji" class="w-16 h-16 rounded-2xl bg-petgo-blush/70 flex items-center justify-center text-3xl shrink-0">🐱</div>
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h2 id="pet-name" class="text-xl font-extrabold text-slate-900">-</h2>
-            <span id="pet-character" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-petgo-sage/15 text-petgo-forest">-</span>
+    <section id="pet-card" class="hidden bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-4 min-w-0">
+          <div id="pet-emoji" class="w-16 h-16 rounded-2xl bg-petgo-blush/70 flex items-center justify-center text-3xl shrink-0">🐱</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="pet-name" class="text-xl font-extrabold text-slate-900 truncate">-</h2>
+              <span id="pet-character" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-petgo-sage/15 text-petgo-forest">-</span>
+            </div>
+            <p id="pet-meta" class="text-xs text-slate-500 mt-1">-</p>
           </div>
-          <p id="pet-meta" class="text-xs text-slate-500 mt-1">-</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <a id="edit-pet-btn" href="create-pet.html" title="Ubah Pet ID" class="p-2 rounded-xl bg-petgo-cream border border-slate-200 text-slate-600 hover:text-petgo-forest hover:border-petgo-sage transition">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </a>
+          <button id="delete-pet-btn" type="button" title="Hapus Pet ID" class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 transition">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
         </div>
       </div>
 
@@ -73,12 +93,12 @@
     </section>
 
     <!-- Catatan Medis & Pengingat Vaksin -->
-    <section class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+    <section id="medical-card" class="hidden bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
           <i data-lucide="file-heart" class="w-4 h-4 text-petgo-berry"></i> Catatan Medis & Pengingat
         </h3>
-        <span class="text-[11px] font-bold text-petgo-forest bg-petgo-sage/15 px-2.5 py-0.5 rounded-full">Auto-Sync</span>
+        <span class="text-[11px] font-bold text-petgo-forest bg-petgo-sage/15 px-2.5 py-0.5 rounded-full">Sinkron Otomatis</span>
       </div>
 
       <div class="space-y-3">
@@ -102,46 +122,48 @@
       </div>
     </section>
 
-    <!-- Info Otomatisasi Checkout -->
+    <!-- Info Otomatisasi Pemesanan -->
     <div class="rounded-2xl bg-petgo-blush/45 border border-petgo-rose/40 p-4 flex items-start gap-3">
       <i data-lucide="shield-check" class="w-5 h-5 text-petgo-forest shrink-0 mt-0.5"></i>
       <p class="text-xs text-slate-700 leading-relaxed">
-        <strong>Otomatisasi saat Checkout:</strong> Data Pet ID aktif otomatis dilampirkan setiap kali kamu memesan PetRide, PetVet, PetGroom, PetHotel, PetWalk, atau PetTrain.
+        <strong>Otomatisasi saat Pemesanan:</strong> Data Pet ID aktif otomatis dilampirkan setiap kali kamu memesan PetRide, PetVet, PetGroom, PetHotel, PetWalk, atau PetTrain.
       </p>
     </div>
   </main>
 
   <script type="module">
     import { watchAuthState } from "./firebase-config.js";
-    import { fetchPets, fetchActivePet, getPets, getActivePet, setActivePetId } from "./pet-store.js";
+    import { fetchPets, deletePet, getActivePetId, setActivePetId } from "./pet-store.js";
+    import { showToast, showConfirmModal } from "./components/ui.js";
 
     let currentUser = null;
-    let cachedPets = [];
+    let activePet = null;
 
     async function render() {
-      // Load dari Firestore (dengan localStorage sebagai fallback)
-      cachedPets = await fetchPets(currentUser);
-      const pets = cachedPets;
+      const pets = await fetchPets(currentUser);
+      const emptyCard = document.getElementById("empty-pet-card");
+      const petCard = document.getElementById("pet-card");
+      const medicalCard = document.getElementById("medical-card");
+      const switcher = document.getElementById("pet-switcher");
+
       if (pets.length === 0) {
-        document.getElementById("pet-switcher").innerHTML = "";
-        document.getElementById("pet-card").innerHTML = `
-          <div class="text-center py-6 space-y-3">
-            <div class="text-4xl">🐾</div>
-            <h2 class="text-base font-extrabold text-slate-900">Belum ada Pet ID</h2>
-            <p class="text-xs text-slate-500">Tambahkan profil anabulmu agar otomatis terlampir saat memesan layanan.</p>
-            <a href="create-pet.html" class="inline-block bg-petgo-rose hover:bg-petgo-berry text-white text-xs font-bold px-5 py-2.5 rounded-xl transition">
-              Buat Pet ID Sekarang
-            </a>
-          </div>
-        `;
+        switcher.innerHTML = "";
+        emptyCard.classList.remove("hidden");
+        petCard.classList.add("hidden");
+        medicalCard.classList.add("hidden");
+        lucide.createIcons();
         return;
       }
 
-      const activeId = localStorage.getItem(`petgo_active_pet_${currentUser.uid || currentUser.email || "guest"}`);
-      const active = pets.find((p) => p.id === activeId) || pets[0];
-      const switcher = document.getElementById("pet-switcher");
+      emptyCard.classList.add("hidden");
+      petCard.classList.remove("hidden");
+      medicalCard.classList.remove("hidden");
+
+      const activeId = getActivePetId(currentUser);
+      activePet = pets.find((p) => p.id === activeId) || pets[0];
+
       switcher.innerHTML = pets.map((p) => {
-        const isCurrent = p.id === active.id;
+        const isCurrent = p.id === activePet.id;
         return `<button data-id="${p.id}" class="pet-switch shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
           isCurrent
             ? "bg-petgo-sage text-white shadow-xs"
@@ -156,17 +178,36 @@
         });
       });
 
-      document.getElementById("pet-emoji").textContent = active.emoji || "🐾";
-      document.getElementById("pet-name").textContent = active.name;
-      document.getElementById("pet-character").textContent = active.character || "Jinak";
-      document.getElementById("pet-meta").textContent = `${active.species} • ${active.breed}`;
-      document.getElementById("pet-dob").textContent = active.dob || "-";
-      document.getElementById("pet-weight").textContent = `${active.weight} kg`;
-      document.getElementById("pet-traits").textContent = active.traits || "-";
-      document.getElementById("pet-allergy").textContent = active.allergy || "Tidak ada";
-      document.getElementById("pet-medical").textContent = active.medicalHistory || "Sehat";
-      document.getElementById("pet-vaccine").textContent = active.nextVaccine || "Belum dijadwalkan";
+      document.getElementById("pet-emoji").textContent = activePet.emoji || "🐾";
+      document.getElementById("pet-name").textContent = activePet.name;
+      document.getElementById("pet-character").textContent = activePet.character || "Jinak";
+      document.getElementById("pet-meta").textContent = `${activePet.species} • ${activePet.breed}`;
+      document.getElementById("pet-dob").textContent = activePet.dob || "-";
+      document.getElementById("pet-weight").textContent = `${activePet.weight} kg`;
+      document.getElementById("pet-traits").textContent = activePet.traits || "-";
+      document.getElementById("pet-allergy").textContent = activePet.allergy || "Tidak ada";
+      document.getElementById("pet-medical").textContent = activePet.medicalHistory || "Sehat";
+      document.getElementById("pet-vaccine").textContent = activePet.nextVaccine || "Belum dijadwalkan";
+      document.getElementById("edit-pet-btn").href = `create-pet.html?edit=${encodeURIComponent(activePet.id)}`;
+
+      lucide.createIcons();
     }
+
+    document.getElementById("delete-pet-btn").addEventListener("click", () => {
+      if (!activePet || !currentUser) return;
+      showConfirmModal({
+        title: `Hapus Pet ID ${activePet.name}?`,
+        message: "Data profil dan catatan medis anabul ini akan dihapus permanen.",
+        confirmText: "Ya, Hapus",
+        cancelText: "Batal",
+        danger: true,
+        onConfirm: async () => {
+          await deletePet(currentUser, activePet.id);
+          showToast(`Pet ID ${activePet.name} berhasil dihapus.`, "success");
+          await render();
+        }
+      });
+    });
 
     watchAuthState(async (user) => {
       if (!user) {
@@ -175,7 +216,6 @@
       }
       currentUser = user;
       await render();
-      lucide.createIcons();
     });
   </script>
 </body>

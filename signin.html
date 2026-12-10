@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign In - PetGo</title>
+  <title>Masuk - PetGo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="page-transition.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -34,7 +34,7 @@
 
   <main class="w-full max-w-md mx-auto flex-1 flex flex-col justify-between px-6 pt-7 pb-8">
     <div>
-      <!-- Top Back Arrow -->
+      <!-- Tombol Kembali -->
       <a
         href="onboarding.html"
         aria-label="Kembali"
@@ -43,20 +43,20 @@
         <i data-lucide="arrow-left" class="w-5 h-5"></i>
       </a>
 
-      <!-- Centered Logo & Welcome back -->
+      <!-- Logo & Sapaan -->
       <div class="flex flex-col items-center mt-4 mb-8">
         <img
           src="assets/splash-logo.png"
-          alt="Pet Go - Save ur time, Love ur pets"
+          alt="PetGo - Hemat waktu, sayangi anabulmu"
           class="w-44 sm:w-48 h-auto select-none pointer-events-none"
         />
-        <p class="text-sm font-bold text-slate-600 mt-4">Welcome back</p>
+        <p class="text-sm font-bold text-slate-600 mt-4">Selamat datang kembali</p>
       </div>
 
-      <!-- Status / Error Alert -->
+      <!-- Status / Peringatan -->
       <div id="status-box" class="hidden mb-4 p-3 rounded-xl text-xs font-medium"></div>
 
-      <!-- Sign In Form -->
+      <!-- Formulir Masuk -->
       <form id="signin-form" class="space-y-4">
         <!-- Email -->
         <div>
@@ -65,27 +65,27 @@
             id="email"
             type="email"
             required
-            placeholder="Enter your email"
+            placeholder="Masukkan alamat email"
             class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage focus:ring-2 focus:ring-petgo-sage/25 transition"
           />
         </div>
 
-        <!-- Password -->
+        <!-- Kata Sandi -->
         <div>
-          <label for="password" class="block text-xs font-bold text-slate-800 mb-1.5">Password</label>
+          <label for="password" class="block text-xs font-bold text-slate-800 mb-1.5">Kata Sandi</label>
           <div class="relative">
             <input
               id="password"
               type="password"
               required
-              placeholder="Enter your password"
+              placeholder="Masukkan kata sandi"
               class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-3 pr-10 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage focus:ring-2 focus:ring-petgo-sage/25 transition"
             />
             <button
               type="button"
               onclick="togglePassword('password', this)"
               class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
-              aria-label="Tampilkan password"
+              aria-label="Tampilkan kata sandi"
             >
               <i data-lucide="eye" class="w-4 h-4"></i>
             </button>
@@ -96,27 +96,27 @@
               id="forgot-btn"
               class="text-xs font-bold text-slate-800 hover:text-petgo-forest transition"
             >
-              Forgot Password
+              Lupa Kata Sandi?
             </button>
           </div>
         </div>
 
-        <!-- Sign In Button -->
+        <!-- Tombol Masuk -->
         <div class="pt-4">
           <button
             id="submit-btn"
             type="submit"
             class="w-full bg-petgo-sage hover:bg-petgo-forest active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-xs transition"
           >
-            Sign In
+            Masuk
           </button>
         </div>
       </form>
     </div>
 
     <p class="text-center text-xs text-slate-500 mt-8">
-      Don't have an account?
-      <a href="signup.html" class="font-bold text-petgo-berry hover:underline">Sign Up</a>
+      Belum punya akun?
+      <a href="signup.html" class="font-bold text-petgo-berry hover:underline">Daftar</a>
     </p>
   </main>
 
@@ -159,35 +159,35 @@
         case "auth/invalid-credential":
         case "auth/user-not-found":
         case "auth/wrong-password":
-          return "Email atau password salah.";
+          return "Email atau kata sandi salah.";
         case "auth/invalid-email":
           return "Format email tidak valid.";
         case "auth/too-many-requests":
           return "Terlalu banyak percobaan gagal. Coba lagi beberapa saat.";
         case "auth/operation-not-allowed":
-          return "Login Email/Password belum diaktifkan di Firebase Console (Authentication → Sign-in method).";
+          return "Metode masuk Email/Kata Sandi belum diaktifkan di Firebase Console.";
         case "auth/operation-not-supported-in-this-environment":
-          return "Jalankan web lewat Live Server / http://localhost (jangan dibuka langsung sebagai file://).";
+          return "Jalankan aplikasi lewat server lokal (http://localhost), bukan langsung sebagai file.";
         default:
-          return `Gagal masuk (${code || err?.message || "unknown error"}).`;
+          return `Gagal masuk (${code || err?.message || "kesalahan tidak dikenal"}).`;
       }
     }
 
     forgotBtn.addEventListener("click", async () => {
       const email = document.getElementById("email").value.trim();
       if (!email) {
-        showStatus("Masukkan email kamu terlebih dahulu untuk reset password.");
+        showStatus("Masukkan email kamu terlebih dahulu untuk mengatur ulang kata sandi.");
         return;
       }
 
       if (!isFirebaseConfigured) {
-        showStatus("Fitur Forgot Password akan aktif setelah firebase-config.js diisi.", true);
+        showStatus("Fitur atur ulang kata sandi aktif setelah konfigurasi Firebase diisi.", true);
         return;
       }
 
       try {
         await resetPassword(email);
-        showStatus(`Link reset password telah dikirim ke ${email}.`, true);
+        showStatus(`Tautan atur ulang kata sandi telah dikirim ke ${email}.`, true);
       } catch (err) {
         showStatus(mapFirebaseError(err));
       }
@@ -201,16 +201,16 @@
       const password = document.getElementById("password").value;
 
       submitBtn.disabled = true;
-      submitBtn.textContent = "Signing in...";
+      submitBtn.textContent = "Sedang masuk...";
 
       try {
         await loginUser(email, password);
         window.smoothNavigate("home.html", true);
       } catch (err) {
-        console.error("SignIn error:", err);
+        console.error("Kesalahan Masuk:", err);
         showStatus(mapFirebaseError(err));
         submitBtn.disabled = false;
-        submitBtn.textContent = "Sign In";
+        submitBtn.textContent = "Masuk";
       }
     });
   </script>

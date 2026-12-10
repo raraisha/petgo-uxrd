@@ -3,13 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PetGo - Super App untuk Hewan Peliharaan</title>
-  <!-- Tailwind CSS CDN -->
+  <title>Beranda - PetGo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="page-transition.js"></script>
-  <!-- Google Fonts: Plus Jakarta Sans -->
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
     tailwind.config = {
@@ -17,12 +14,12 @@
         extend: {
           colors: {
             petgo: {
-              blush: '#F7DCE3',   // Soft Pink
-              rose: '#DE9BAE',    // Muted Rose (sama dengan tombol Sign Up)
-              berry: '#CE718F',   // Deep Dusty Rose
-              sage: '#769A72',    // Sage Green (sama dengan tombol Sign In)
-              forest: '#416B51',  // Forest Pine
-              cream: '#FFFCF1'    // Warm Ivory Cream (sama dengan Splash/Onboarding/Auth)
+              blush: '#F7DCE3',
+              rose: '#DE9BAE',
+              berry: '#CE718F',
+              sage: '#769A72',
+              forest: '#416B51',
+              cream: '#FFFCF1'
             }
           },
           fontFamily: {
@@ -33,92 +30,92 @@
     }
   </script>
   <style>
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="bg-petgo-cream text-slate-800 min-h-screen flex flex-col petgo-page-hidden">
 
-  <!-- Reusable Desktop/Tablet Top Navigation Component -->
+  <!-- Navigasi Atas Desktop/Tablet Pakai Ulang -->
   <div id="petgo-top-nav"></div>
 
-  <!-- Main Responsive Container (Mobile-First: penuh di HP, terpusat & lega di Tablet/Desktop) -->
+  <!-- Wadah Responsif Utama -->
   <div class="w-full max-w-md md:max-w-3xl lg:max-w-5xl mx-auto flex-1 flex flex-col pb-24 md:pb-12 px-5 sm:px-6 pt-6 md:pt-8 space-y-6 md:space-y-8">
 
-    <!-- 1. Mobile Header (Hanya muncul di layar mobile, di desktop digantikan Top Nav) -->
+    <!-- Header Seluler -->
     <header class="flex md:hidden items-center justify-between">
       <div class="flex items-center gap-3">
-        <img src="assets/splash-logo.png" alt="Pet Go" class="h-11 w-auto object-contain" />
+        <img src="assets/splash-logo.png" alt="PetGo" class="h-11 w-auto object-contain" />
         <div>
-          <p class="text-[11px] font-medium text-petgo-sage">Selamat Sore 👋</p>
-          <h1 id="mobile-greeting" class="text-base font-extrabold tracking-tight text-slate-900">Halo, Pet Lover!</h1>
+          <p id="mobile-time-greeting" class="text-[11px] font-medium text-petgo-sage">Selamat Datang 👋</p>
+          <h1 id="mobile-greeting" class="text-base font-extrabold tracking-tight text-slate-900">Halo, Pecinta Hewan!</h1>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="showToast('Membuka Notifikasi')" aria-label="Notifikasi" class="p-2.5 rounded-full bg-white border border-slate-200/80 text-slate-700 hover:border-petgo-rose transition relative shadow-xs">
+        <button id="mobile-notif-btn" aria-label="Notifikasi" class="p-2.5 rounded-full bg-white border border-slate-200/80 text-slate-700 hover:border-petgo-rose transition relative shadow-xs">
           <i data-lucide="bell" class="w-4 h-4"></i>
           <span class="w-2 h-2 bg-petgo-rose rounded-full absolute top-2 right-2"></span>
         </button>
-        <div id="mobile-avatar" class="w-9 h-9 rounded-full bg-petgo-sage text-white font-bold text-xs flex items-center justify-center shadow-xs">
+        <a href="profile.html" id="mobile-avatar" class="w-9 h-9 rounded-full bg-petgo-sage text-white font-bold text-xs flex items-center justify-center shadow-xs">
           PG
-        </div>
+        </a>
         <button onclick="handleLogout()" title="Keluar" aria-label="Keluar" class="p-2.5 rounded-full bg-white border border-slate-200/80 text-petgo-berry hover:bg-petgo-blush/40 transition shadow-xs">
           <i data-lucide="log-out" class="w-4 h-4"></i>
         </button>
       </div>
     </header>
 
-    <!-- Desktop Welcome Banner -->
+    <!-- Banner Sapaan Desktop -->
     <div class="hidden md:flex items-center justify-between">
       <div>
-        <p class="text-sm font-medium text-petgo-sage">Selamat Sore, Pet Parent 👋</p>
+        <p id="desktop-time-greeting" class="text-sm font-medium text-petgo-sage">Selamat Datang, Pemilik Anabul 👋</p>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">Apa kebutuhan anabul hari ini?</h1>
       </div>
     </div>
 
-    <!-- Top Grid: Pet ID Card & Search Bar (Stack di Mobile, 2 Kolom di Desktop) -->
+    <!-- Baris Atas: Kartu Cepat Pet ID & Bilah Pencarian -->
     <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center">
-      <!-- 2. Quick Pet ID Card -->
-      <div class="md:col-span-6 bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between">
-        <div class="flex items-center gap-3">
+      <!-- Kartu Cepat Pet ID -->
+      <a id="home-pet-card" href="petid.html" class="md:col-span-6 bg-white rounded-2xl p-3.5 border border-slate-200/80 hover:border-petgo-rose shadow-xs flex items-center justify-between transition">
+        <div class="flex items-center gap-3 min-w-0">
           <div id="home-pet-emoji" class="w-11 h-11 rounded-xl bg-petgo-blush/70 flex items-center justify-center text-xl shrink-0">
             🐾
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span id="home-pet-name" class="text-sm font-bold text-slate-900">Belum ada Pet ID</span>
-              <span id="home-pet-badge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-petgo-sage/15 text-petgo-forest inline-flex items-center gap-1">
+              <span id="home-pet-name" class="text-sm font-bold text-slate-900 truncate">Belum ada Pet ID</span>
+              <span id="home-pet-badge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-petgo-sage/15 text-petgo-forest inline-flex items-center gap-1 shrink-0">
                 <i data-lucide="shield-check" class="w-3 h-3 text-petgo-sage"></i> Pet ID Aktif
               </span>
             </div>
-            <p id="home-pet-meta" class="text-xs text-slate-500 mt-0.5">Opsional • Tambah profil anabulmu</p>
+            <p id="home-pet-meta" class="text-xs text-slate-500 mt-0.5 truncate">Opsional • Tambah profil anabulmu</p>
           </div>
         </div>
-        <a id="home-pet-link" href="petid.html" class="text-xs font-bold text-petgo-berry hover:text-petgo-forest transition inline-flex items-center shrink-0">
+        <span id="home-pet-link" class="text-xs font-bold text-petgo-berry hover:text-petgo-forest transition inline-flex items-center shrink-0 ml-2">
           Pet ID <i data-lucide="chevron-right" class="w-4 h-4"></i>
-        </a>
-      </div>
+        </span>
+      </a>
 
-      <!-- 3. Search Bar -->
+      <!-- Bilah Pencarian Langsung -->
       <div class="md:col-span-6 relative">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         <input
+          id="home-search"
           type="text"
-          placeholder="Cari dokter hewan, grooming, atau makanan..."
-          class="w-full bg-white border border-slate-200/80 rounded-xl py-3.5 pl-11 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage focus:ring-2 focus:ring-petgo-sage/25 transition shadow-xs"
+          autocomplete="off"
+          placeholder="Cari dokter hewan, grooming, transportasi, atau makanan..."
+          class="w-full bg-white border border-slate-200/80 rounded-xl py-3.5 pl-11 pr-10 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage focus:ring-2 focus:ring-petgo-sage/25 transition shadow-xs"
         />
+        <button id="clear-search-btn" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1" aria-label="Hapus pencarian">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <div id="search-results" class="hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-slate-200 shadow-xl z-40 max-h-72 overflow-y-auto divide-y divide-slate-100"></div>
       </div>
     </div>
 
-    <!-- 4. Promo Carousel -->
+    <!-- Karusel Promo -->
     <section aria-label="Promo Spesial">
       <div id="promo-banner" class="rounded-3xl p-5 sm:p-6 md:p-8 text-white bg-gradient-to-r from-petgo-forest via-petgo-sage to-petgo-forest shadow-md transition-all duration-300 relative overflow-hidden">
-        <!-- Dekorasi Lingkaran Lembut -->
         <div class="w-40 h-40 rounded-full bg-petgo-blush/15 absolute -right-8 -bottom-10 pointer-events-none"></div>
         <div class="w-24 h-24 rounded-full bg-petgo-berry/25 absolute right-24 -top-8 pointer-events-none"></div>
 
@@ -127,23 +124,28 @@
             <i data-lucide="sparkles" class="w-3.5 h-3.5 text-petgo-berry"></i> Vaksinasi Rutin
           </span>
           <h2 id="promo-title" class="text-lg sm:text-xl md:text-2xl font-extrabold leading-snug">
-            Diskon 30% Home Visit PetVet
+            Diskon 30% Kunjungan Rumah PetVet
           </h2>
           <p id="promo-subtitle" class="text-xs sm:text-sm text-white/90 mt-1.5 leading-relaxed">
             Tanpa stres perjalanan, dokter hewan terverifikasi datang langsung ke rumahmu.
           </p>
         </div>
 
-        <!-- Carousel Indicators -->
-        <div class="flex items-center gap-2 mt-5 relative z-10">
-          <button onclick="setPromo(0)" id="dot-0" class="h-2 w-6 bg-petgo-blush rounded-full transition-all" aria-label="Slide 1"></button>
-          <button onclick="setPromo(1)" id="dot-1" class="h-2 w-2 bg-white/40 hover:bg-white/70 rounded-full transition-all" aria-label="Slide 2"></button>
-          <button onclick="setPromo(2)" id="dot-2" class="h-2 w-2 bg-white/40 hover:bg-white/70 rounded-full transition-all" aria-label="Slide 3"></button>
+        <div class="flex items-center justify-between mt-5 relative z-10">
+          <!-- Indikator Karusel -->
+          <div class="flex items-center gap-2">
+            <button onclick="setPromo(0)" id="dot-0" class="h-2 w-6 bg-petgo-blush rounded-full transition-all" aria-label="Promo 1"></button>
+            <button onclick="setPromo(1)" id="dot-1" class="h-2 w-2 bg-white/40 hover:bg-white/70 rounded-full transition-all" aria-label="Promo 2"></button>
+            <button onclick="setPromo(2)" id="dot-2" class="h-2 w-2 bg-white/40 hover:bg-white/70 rounded-full transition-all" aria-label="Promo 3"></button>
+          </div>
+          <a id="promo-cta" href="petvet.html" class="inline-flex items-center gap-1 text-xs font-bold bg-white/20 hover:bg-white/30 backdrop-blur-xs text-white px-3.5 py-1.5 rounded-full transition">
+            Pesan Sekarang <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- 5. 8 Layanan Utama PetGo (4 kolom di Mobile, 4 atau 8 kolom di Desktop) -->
+    <!-- 8 Layanan Utama PetGo -->
     <section>
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-base md:text-lg font-extrabold text-slate-900">Layanan PetGo</h2>
@@ -151,7 +153,6 @@
       </div>
 
       <div class="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-8 gap-3 sm:gap-4">
-        <!-- 1. PetRide -->
         <a href="petride.html" class="flex flex-col items-center text-center group">
           <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-petgo-blush/70 border border-petgo-rose/40 flex items-center justify-center mb-2 group-hover:bg-petgo-blush group-hover:-translate-y-0.5 transition-all shadow-xs">
             <i data-lucide="car" class="w-6 h-6 text-petgo-forest"></i>
@@ -159,7 +160,6 @@
           <span class="text-xs font-bold text-slate-800 group-hover:text-petgo-forest">PetRide</span>
         </a>
 
-        <!-- 2. PetVet -->
         <a href="petvet.html" class="flex flex-col items-center text-center group">
           <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-petgo-berry/15 border border-petgo-berry/30 flex items-center justify-center mb-2 group-hover:bg-petgo-berry/25 group-hover:-translate-y-0.5 transition-all shadow-xs">
             <i data-lucide="stethoscope" class="w-6 h-6 text-petgo-berry"></i>
@@ -167,7 +167,6 @@
           <span class="text-xs font-bold text-slate-800 group-hover:text-petgo-berry">PetVet</span>
         </a>
 
-        <!-- 3. PetGroom -->
         <a href="petgroom.html" class="flex flex-col items-center text-center group">
           <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-petgo-sage/15 border border-petgo-sage/30 flex items-center justify-center mb-2 group-hover:bg-petgo-sage/25 group-hover:-translate-y-0.5 transition-all shadow-xs">
             <i data-lucide="scissors" class="w-6 h-6 text-petgo-forest"></i>
@@ -175,7 +174,6 @@
           <span class="text-xs font-bold text-slate-800 group-hover:text-petgo-forest">PetGroom</span>
         </a>
 
-        <!-- 4. PetMart -->
         <a href="petmart.html" class="flex flex-col items-center text-center group">
           <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-petgo-blush/70 border border-petgo-rose/40 flex items-center justify-center mb-2 group-hover:bg-petgo-blush group-hover:-translate-y-0.5 transition-all shadow-xs">
             <i data-lucide="shopping-bag" class="w-6 h-6 text-petgo-berry"></i>
@@ -183,7 +181,6 @@
           <span class="text-xs font-bold text-slate-800 group-hover:text-petgo-berry">PetMart</span>
         </a>
 
-        <!-- 5. Pet ID -->
         <a href="petid.html" class="flex flex-col items-center text-center group">
           <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-petgo-forest/10 border border-petgo-forest/20 flex items-center justify-center mb-2 group-hover:bg-petgo-forest/20 group-hover:-translate-y-0.5 transition-all shadow-xs">
             <i data-lucide="id-card" class="w-6 h-6 text-petgo-forest"></i>
@@ -191,7 +188,6 @@
           <span class="text-xs font-bold text-slate-800 group-hover:text-petgo-forest">Pet ID</span>
         </a>
 
-        <!-- 6. PetHotel -->
         <a href="pethotel.html" class="flex flex-col items-center text-center group">
           <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-petgo-berry/15 border border-petgo-berry/30 flex items-center justify-center mb-2 group-hover:bg-petgo-berry/25 group-hover:-translate-y-0.5 transition-all shadow-xs">
             <i data-lucide="hotel" class="w-6 h-6 text-petgo-berry"></i>
@@ -199,7 +195,6 @@
           <span class="text-xs font-bold text-slate-800 group-hover:text-petgo-berry">PetHotel</span>
         </a>
 
-        <!-- 7. PetWalk -->
         <a href="petwalk.html" class="flex flex-col items-center text-center group">
           <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-petgo-sage/15 border border-petgo-sage/30 flex items-center justify-center mb-2 group-hover:bg-petgo-sage/25 group-hover:-translate-y-0.5 transition-all shadow-xs">
             <i data-lucide="footprints" class="w-6 h-6 text-petgo-sage"></i>
@@ -207,7 +202,6 @@
           <span class="text-xs font-bold text-slate-800 group-hover:text-petgo-forest">PetWalk</span>
         </a>
 
-        <!-- 8. PetTrain -->
         <a href="pettrain.html" class="flex flex-col items-center text-center group">
           <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-petgo-blush/70 border border-petgo-rose/40 flex items-center justify-center mb-2 group-hover:bg-petgo-blush group-hover:-translate-y-0.5 transition-all shadow-xs">
             <i data-lucide="award" class="w-6 h-6 text-petgo-forest"></i>
@@ -217,92 +211,44 @@
       </div>
     </section>
 
-    <!-- 6. Artikel Kesehatan (1 kolom di Mobile, 2 kolom di Tablet, 3 kolom di Desktop) -->
+    <!-- Artikel & Tips Anabul -->
     <section class="space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-base md:text-lg font-extrabold text-slate-900">Artikel & Tips Anabul</h2>
-        <button onclick="showToast('Menampilkan semua artikel')" class="text-xs font-bold text-petgo-berry hover:text-petgo-forest transition">
+        <button id="toggle-articles-btn" type="button" onclick="toggleAllArticles()" class="text-xs font-bold text-petgo-berry hover:text-petgo-forest transition">
           Lihat Semua
         </button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- Article Card 1 -->
-        <article onclick="showToast('Membuka Detail Artikel')" class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex md:flex-col gap-3.5 items-center md:items-stretch cursor-pointer hover:border-petgo-rose transition group">
-          <img
-            src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=500&q=80"
-            alt="Kucing"
-            class="w-28 h-20 md:w-full md:h-40 object-cover rounded-xl shrink-0 group-hover:scale-[1.01] transition-transform"
-          />
-          <div class="flex-1 min-w-0 flex flex-col justify-between">
-            <div>
-              <span class="text-[10px] font-bold text-petgo-forest bg-petgo-sage/20 px-2.5 py-0.5 rounded-md">Perilaku</span>
-              <h3 class="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 mt-1.5 leading-snug group-hover:text-petgo-forest transition">
-                Tanda Kucing Mengalami Stres Saat Perjalanan & Cara Mengatasinya
-              </h3>
-            </div>
-            <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-2.5">
-              <span>drh. Amanda</span>
-              <span>•</span>
-              <span class="inline-flex items-center gap-1"><i data-lucide="eye" class="w-3 h-3 text-petgo-berry"></i> 1.4k</span>
-            </div>
-          </div>
-        </article>
-
-        <!-- Article Card 2 -->
-        <article onclick="showToast('Membuka Detail Artikel')" class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex md:flex-col gap-3.5 items-center md:items-stretch cursor-pointer hover:border-petgo-rose transition group">
-          <img
-            src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=500&q=80"
-            alt="Anjing"
-            class="w-28 h-20 md:w-full md:h-40 object-cover rounded-xl shrink-0 group-hover:scale-[1.01] transition-transform"
-          />
-          <div class="flex-1 min-w-0 flex flex-col justify-between">
-            <div>
-              <span class="text-[10px] font-bold text-petgo-berry bg-petgo-blush px-2.5 py-0.5 rounded-md">Kesehatan</span>
-              <h3 class="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 mt-1.5 leading-snug group-hover:text-petgo-forest transition">
-                Panduan Jadwal Vaksinasi Wajib untuk Anjing dan Kucing Rumahan
-              </h3>
-            </div>
-            <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-2.5">
-              <span>drh. Reza</span>
-              <span>•</span>
-              <span class="inline-flex items-center gap-1"><i data-lucide="eye" class="w-3 h-3 text-petgo-berry"></i> 2.8k</span>
-            </div>
-          </div>
-        </article>
-
-        <!-- Article Card 3 -->
-        <article onclick="showToast('Membuka Detail Artikel')" class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex md:flex-col gap-3.5 items-center md:items-stretch cursor-pointer hover:border-petgo-rose transition group">
-          <img
-            src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=500&q=80"
-            alt="Grooming"
-            class="w-28 h-20 md:w-full md:h-40 object-cover rounded-xl shrink-0 group-hover:scale-[1.01] transition-transform"
-          />
-          <div class="flex-1 min-w-0 flex flex-col justify-between">
-            <div>
-              <span class="text-[10px] font-bold text-petgo-forest bg-petgo-sage/20 px-2.5 py-0.5 rounded-md">Perawatan</span>
-              <h3 class="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 mt-1.5 leading-snug group-hover:text-petgo-forest transition">
-                Memilih Sabun Grooming yang Aman untuk Kulit Sensitif & Alergi
-              </h3>
-            </div>
-            <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-2.5">
-              <span>Tim Groomer</span>
-              <span>•</span>
-              <span class="inline-flex items-center gap-1"><i data-lucide="eye" class="w-3 h-3 text-petgo-berry"></i> 950</span>
-            </div>
-          </div>
-        </article>
-      </div>
+      <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
   </div>
 
-  <!-- Toast Notification (Pop-up Feedback) -->
-  <div id="toast" class="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 bg-petgo-forest text-white text-xs font-semibold px-5 py-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 border border-petgo-sage">
-    Notifikasi
+  <!-- Modal Pembaca Artikel -->
+  <div id="article-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="w-full max-w-lg bg-petgo-cream rounded-3xl border border-slate-200/90 overflow-hidden shadow-2xl max-h-[85vh] flex flex-col">
+      <img id="art-modal-img" src="" alt="" class="w-full h-44 object-cover" />
+      <div class="p-5 sm:p-6 space-y-3 overflow-y-auto">
+        <div class="flex items-center justify-between gap-2">
+          <span id="art-modal-cat" class="text-[11px] font-bold text-petgo-forest bg-petgo-sage/20 px-3 py-0.5 rounded-full"></span>
+          <button type="button" onclick="closeArticleModal()" aria-label="Tutup Artikel" class="p-1.5 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-slate-900">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <h3 id="art-modal-title" class="text-lg font-extrabold text-slate-900 leading-snug"></h3>
+        <p id="art-modal-meta" class="text-[11px] text-slate-400 font-medium"></p>
+        <div id="art-modal-body" class="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2.5 pt-1"></div>
+        <div class="pt-3 flex gap-2.5">
+          <a id="art-modal-cta" href="petvet.html" class="flex-1 text-center py-3 rounded-xl bg-petgo-sage hover:bg-petgo-forest text-white text-xs font-bold transition">
+            Konsultasi Layanan Terkait
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Pop-up Notifikasi Pet ID (Jika belum punya Pet ID, bisa di-close atau langsung ke create-pet.html) -->
+  <!-- Pop-up Notifikasi Pengingat Pet ID (Bisa ditutup atau langsung ke create-pet.html) -->
   <div id="pet-id-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-petgo-cream rounded-3xl border border-slate-200/80 p-6 shadow-xl space-y-4">
       <div class="flex items-start justify-between gap-3">
@@ -318,7 +264,7 @@
         <span class="text-[10px] font-bold uppercase tracking-wider text-petgo-forest bg-petgo-sage/15 px-2.5 py-1 rounded-full">Pengingat Pet ID</span>
         <h2 class="text-lg font-extrabold text-slate-900 mt-2">Belum Punya Pet ID?</h2>
         <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-          Tambahkan profil anabulmu agar data alergi & rekam medis otomatis terlampir saat pesan PetVet, PetRide, atau PetGroom.
+          Tambahkan profil anabulmu agar data alergi & rekam medis otomatis terlampir saat memesan PetVet, PetRide, atau PetGroom.
         </p>
       </div>
 
@@ -333,76 +279,307 @@
     </div>
   </div>
 
-  <!-- Reusable Mobile Bottom Navigation Component -->
+  <!-- Navigasi Bawah Seluler Pakai Ulang -->
   <div id="petgo-bottom-nav"></div>
-
-  <script>
-    lucide.createIcons();
-
-    const promos = [
-      {
-        tag: "Vaksinasi Rutin",
-        title: "Diskon 30% Home Visit PetVet",
-        subtitle: "Tanpa stres perjalanan, dokter hewan terverifikasi datang langsung ke rumahmu.",
-        gradient: "from-petgo-forest via-petgo-sage to-petgo-forest"
-      },
-      {
-        tag: "PetRide Aman",
-        title: "Gratis Pet Carrier XL",
-        subtitle: "Khusus pemesanan pertama ke klinik hewan atau pet shop terdekat.",
-        gradient: "from-petgo-berry via-petgo-rose to-petgo-berry"
-      },
-      {
-        tag: "PetHotel",
-        title: "Liburan Tenang, Anabul Senang",
-        subtitle: "Pantau peliharaanmu 24/7 lewat fitur Live CCTV dan laporan harian.",
-        gradient: "from-petgo-forest to-petgo-berry"
-      }
-    ];
-
-    function setPromo(index) {
-      const banner = document.getElementById("promo-banner");
-      const title = document.getElementById("promo-title");
-      const subtitle = document.getElementById("promo-subtitle");
-      const tag = document.getElementById("promo-tag");
-
-      title.textContent = promos[index].title;
-      subtitle.textContent = promos[index].subtitle;
-      tag.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 text-petgo-berry"></i> ${promos[index].tag}`;
-      banner.className = `rounded-3xl p-5 sm:p-6 md:p-8 text-white bg-gradient-to-r ${promos[index].gradient} shadow-md transition-all duration-300 relative overflow-hidden`;
-      lucide.createIcons();
-
-      for (let i = 0; i < promos.length; i++) {
-        const dot = document.getElementById(`dot-${i}`);
-        if (i === index) {
-          dot.className = "h-2 w-6 bg-petgo-blush rounded-full transition-all";
-        } else {
-          dot.className = "h-2 w-2 bg-white/40 hover:bg-white/70 rounded-full transition-all";
-        }
-      }
-    }
-
-    let toastTimeout;
-    window.showToast = function (message) {
-      const toast = document.getElementById("toast");
-      toast.textContent = message;
-      toast.classList.remove("opacity-0");
-      toast.classList.add("opacity-100");
-
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.remove("opacity-100");
-        toast.classList.add("opacity-0");
-      }, 2000);
-    };
-  </script>
 
   <script type="module">
     import { watchAuthState, logoutUser } from "./firebase-config.js";
     import { fetchActivePet, getUserKey } from "./pet-store.js";
     import { renderNavbar } from "./components/navbar.js";
+    import { showToast, openNotifModal } from "./components/ui.js";
 
     let currentUser = null;
+    let showAllArticles = false;
+
+    const promos = [
+      {
+        tag: "Vaksinasi Rutin",
+        title: "Diskon 30% Kunjungan Rumah PetVet",
+        subtitle: "Tanpa stres perjalanan, dokter hewan terverifikasi datang langsung ke rumahmu.",
+        gradient: "from-petgo-forest via-petgo-sage to-petgo-forest",
+        href: "petvet.html",
+        cta: "Pesan PetVet"
+      },
+      {
+        tag: "PetRide Aman",
+        title: "Gratis Pet Carrier Ukuran Besar",
+        subtitle: "Khusus pemesanan pertama menuju klinik hewan atau toko hewan terdekat.",
+        gradient: "from-petgo-berry via-petgo-rose to-petgo-berry",
+        href: "petride.html",
+        cta: "Pesan PetRide"
+      },
+      {
+        tag: "PetHotel",
+        title: "Liburan Tenang, Anabul Senang",
+        subtitle: "Pantau peliharaanmu 24 jam lewat fitur Kamera Langsung dan laporan harian.",
+        gradient: "from-petgo-forest to-petgo-berry",
+        href: "pethotel.html",
+        cta: "Lihat PetHotel"
+      }
+    ];
+
+    const articles = [
+      {
+        id: 1,
+        cat: "Perilaku",
+        catBg: "text-petgo-forest bg-petgo-sage/20",
+        title: "Tanda Kucing Mengalami Stres Saat Perjalanan & Cara Mengatasinya",
+        author: "drh. Amanda",
+        views: "1,4 rb",
+        img: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=500&q=80",
+        ctaHref: "petride.html",
+        ctaLabel: "Coba PetRide dengan Pet Carrier",
+        paragraphs: [
+          "Kucing adalah hewan teritorial yang mudah merasa cemas ketika berpindah lingkungan, terutama di dalam kendaraan. Tanda stres yang paling sering terlihat meliputi napas terengah-engah, suara mengeong terus-menerus, telinga ditekuk ke belakang, dan air liur berlebih.",
+          "Untuk mengurangi stres, biasakan kucing berada di dalam pet carrier beberapa hari sebelum perjalanan. Letakkan kain atau selimut dengan aroma rumah di dalam carrier agar kucing merasa lebih aman.",
+          "Melalui layanan PetRide di PetGo, pengemudi terlatih menjaga suhu kabin tetap sejuk dan menghindari guncangan mendadak agar perjalanan ke dokter hewan tetap nyaman."
+        ]
+      },
+      {
+        id: 2,
+        cat: "Kesehatan",
+        catBg: "text-petgo-berry bg-petgo-blush",
+        title: "Panduan Jadwal Vaksinasi Wajib untuk Anjing dan Kucing Rumahan",
+        author: "drh. Reza",
+        views: "2,8 rb",
+        img: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=500&q=80",
+        ctaHref: "petvet.html",
+        ctaLabel: "Jadwalkan Vaksin Kunjungan Rumah",
+        paragraphs: [
+          "Meskipun anjing atau kucing hanya berada di dalam rumah, virus dapat terbawa melalui sepatu, pakaian, atau hewan lain di sekitar rumah. Vaksinasi dasar dimulai saat usia 6–8 minggu dan diulang sesuai anjuran dokter hewan.",
+          "Untuk kucing, vaksin F3/F4 melindungi dari panleukopenia dan flu kucing, sedangkan untuk anjing vaksin DHPPi dan rabies sangat penting setiap tahun.",
+          "Catat jadwal vaksin berikutnya pada Pet ID di PetGo agar kamu menerima pengingat otomatis dan tidak pernah terlewat."
+        ]
+      },
+      {
+        id: 3,
+        cat: "Perawatan",
+        catBg: "text-petgo-forest bg-petgo-sage/20",
+        title: "Memilih Sabun Grooming yang Aman untuk Kulit Sensitif & Alergi",
+        author: "Tim Groomer",
+        views: "950",
+        img: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=500&q=80",
+        ctaHref: "petgroom.html",
+        ctaLabel: "Pesan PetGroom ke Rumah",
+        paragraphs: [
+          "Penggunaan sampo manusia pada hewan peliharaan dapat merusak lapisan pelindung pH kulit anabul sehingga memicu ketombe, gatal, dan kerontokan bulu.",
+          "Pilih sampo berbahan lembut tanpa pewangi sintetis menyengat, seperti formula oatmeal atau lidah buaya khusus hewan.",
+          "Saat memesan PetGroom di PetGo, daftar alergi di Pet ID otomatis dikirim ke groomer sehingga bahan yang harus dihindari tidak akan digunakan."
+        ]
+      },
+      {
+        id: 4,
+        cat: "Nutrisi",
+        catBg: "text-petgo-berry bg-petgo-blush",
+        title: "Mengenal Pakan Hypoallergenic untuk Anabul dengan Pencernaan Sensitif",
+        author: "drh. Maya",
+        views: "1,1 rb",
+        img: "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=500&q=80",
+        ctaHref: "petmart.html",
+        ctaLabel: "Belanja Pakan Aman di PetMart",
+        paragraphs: [
+          "Alergi makanan sering ditandai dengan garukan di telinga, kemerahan di perut, atau feses yang lembek terus-menerus.",
+          "Pakan hypoallergenic menggunakan sumber protein tunggal (seperti ikan salmon atau protein terhidrolisis) yang jauh lebih mudah dicerna.",
+          "Gunakan rekomendasi pintar di PetMart yang otomatis menyesuaikan produk berdasarkan ras dan riwayat alergi pada Pet ID anabulmu."
+        ]
+      },
+      {
+        id: 5,
+        cat: "Pelatihan",
+        catBg: "text-petgo-forest bg-petgo-sage/20",
+        title: "Cara Melatih Anak Anjing agar Tidak Menggigit Tangan Saat Bermain",
+        author: "Pelatih Kevin",
+        views: "1,7 rb",
+        img: "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=500&q=80",
+        ctaHref: "pettrain.html",
+        ctaLabel: "Jadwalkan Sesi PetTrain",
+        paragraphs: [
+          "Menggigit ringan saat bermain adalah perilaku alami anak anjing untuk mengeksplorasi sekitar. Namun kebiasaan ini perlu diarahkan sejak dini.",
+          "Segera hentikan permainan dan alihkan ke mainan gigitan yang tepat begitu gigi anabul menyentuh kulit tanganmu, lalu beri pujian ketika ia menggigit mainannya.",
+          "Konsistensi seluruh anggota keluarga dan bimbingan pelatih bersertifikat di PetTrain akan mempercepat perubahan perilaku."
+        ]
+      },
+      {
+        id: 6,
+        cat: "Penitipan",
+        catBg: "text-petgo-berry bg-petgo-blush",
+        title: "Persiapan Penting Sebelum Menitipkan Anabul di PetHotel",
+        author: "Tim PetHotel",
+        views: "820",
+        img: "https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&w=500&q=80",
+        ctaHref: "pethotel.html",
+        ctaLabel: "Cari PetHotel Terdekat",
+        paragraphs: [
+          "Pastikan vaksinasi anabul dalam keadaan aktif dan kondisi tubuhnya sehat sebelum masuk penitipan.",
+          "Bawalah pakan rutin anabul agar pencernaannya tidak terganggu akibat pergantian makanan mendadak selama menginap.",
+          "Dengan PetHotel di PetGo, kamu bisa memantau kondisi kamar melalui Kamera Langsung serta menerima laporan makan dan bermain setiap hari."
+        ]
+      }
+    ];
+
+    const searchIndex = [
+      { type: "Layanan", title: "PetRide — Transportasi Khusus Hewan", sub: "Motor PetBox & Mobil AC ramah hewan", href: "petride.html" },
+      { type: "Layanan", title: "PetVet — Dokter Hewan & Konsultasi Online", sub: "Kunjungan rumah & konsultasi 24 jam", href: "petvet.html" },
+      { type: "Layanan", title: "PetGroom — Perawatan & Grooming ke Rumah", sub: "Mandi dasar, anti-kutu, cukur gaya", href: "petgroom.html" },
+      { type: "Layanan", title: "PetMart — Belanja Kebutuhan Harian Instan", sub: "Pasir kucing, pakan hypoallergenic, vitamin", href: "petmart.html" },
+      { type: "Layanan", title: "Pet ID — Profil Utama & Rekam Medis", sub: "Kartu identitas, alergi, pengingat vaksin", href: "petid.html" },
+      { type: "Layanan", title: "PetHotel — Penitipan & Perawatan Harian", sub: "Kamar ber-AC dengan Kamera Langsung", href: "pethotel.html" },
+      { type: "Layanan", title: "PetWalk & PetSitter — Jalan & Penjaga Harian", sub: "Pelacakan GPS & kunjungan singkat ke rumah", href: "petwalk.html" },
+      { type: "Layanan", title: "PetTrain — Pelatihan & Koreksi Perilaku", sub: "Sesi privat & kelas grup sosialisasi", href: "pettrain.html" },
+      { type: "Produk", title: "Pakan Salmon Hypoallergenic 2 kg", sub: "PetMart • Rp 185.000", href: "petmart.html" },
+      { type: "Produk", title: "Pasir Tofu Gumpal 7 L", sub: "PetMart • Rp 68.000", href: "petmart.html" },
+      { type: "Dokter", title: "drh. Maya Chen • PetVet", sub: "Kunjungan ke rumah & konsultasi online", href: "petvet.html" }
+    ];
+
+    function getGreetingByHour() {
+      const hour = new Date().getHours();
+      if (hour < 11) return "Selamat Pagi";
+      if (hour < 15) return "Selamat Siang";
+      if (hour < 18) return "Selamat Sore";
+      return "Selamat Malam";
+    }
+
+    window.setPromo = function (index) {
+      const banner = document.getElementById("promo-banner");
+      const title = document.getElementById("promo-title");
+      const subtitle = document.getElementById("promo-subtitle");
+      const tag = document.getElementById("promo-tag");
+      const cta = document.getElementById("promo-cta");
+
+      title.textContent = promos[index].title;
+      subtitle.textContent = promos[index].subtitle;
+      tag.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 text-petgo-berry"></i> ${promos[index].tag}`;
+      cta.href = promos[index].href;
+      cta.innerHTML = `${promos[index].cta} <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>`;
+      banner.className = `rounded-3xl p-5 sm:p-6 md:p-8 text-white bg-gradient-to-r ${promos[index].gradient} shadow-md transition-all duration-300 relative overflow-hidden`;
+      lucide.createIcons();
+
+      for (let i = 0; i < promos.length; i++) {
+        const dot = document.getElementById(`dot-${i}`);
+        dot.className = i === index
+          ? "h-2 w-6 bg-petgo-blush rounded-full transition-all"
+          : "h-2 w-2 bg-white/40 hover:bg-white/70 rounded-full transition-all";
+      }
+    };
+
+    function renderArticles() {
+      const list = showAllArticles ? articles : articles.slice(0, 3);
+      document.getElementById("articles-grid").innerHTML = list.map((a) => `
+        <article onclick="openArticle(${a.id})" class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex md:flex-col gap-3.5 items-center md:items-stretch cursor-pointer hover:border-petgo-rose transition group">
+          <img
+            src="${a.img}"
+            alt="${a.title}"
+            class="w-28 h-20 md:w-full md:h-40 object-cover rounded-xl shrink-0 group-hover:scale-[1.01] transition-transform"
+          />
+          <div class="flex-1 min-w-0 flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-bold ${a.catBg} px-2.5 py-0.5 rounded-md">${a.cat}</span>
+              <h3 class="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 mt-1.5 leading-snug group-hover:text-petgo-forest transition">
+                ${a.title}
+              </h3>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-2.5">
+              <span>${a.author}</span>
+              <span>•</span>
+              <span class="inline-flex items-center gap-1"><i data-lucide="eye" class="w-3 h-3 text-petgo-berry"></i> ${a.views}</span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+      document.getElementById("toggle-articles-btn").textContent = showAllArticles ? "Tampilkan Lebih Sedikit" : "Lihat Semua";
+      lucide.createIcons();
+    }
+
+    window.toggleAllArticles = () => {
+      showAllArticles = !showAllArticles;
+      renderArticles();
+    };
+
+    window.openArticle = (id) => {
+      const art = articles.find((a) => a.id === id);
+      if (!art) return;
+      document.getElementById("art-modal-img").src = art.img;
+      document.getElementById("art-modal-img").alt = art.title;
+      document.getElementById("art-modal-cat").textContent = art.cat;
+      document.getElementById("art-modal-title").textContent = art.title;
+      document.getElementById("art-modal-meta").textContent = `${art.author} • Dibaca ${art.views} kali`;
+      document.getElementById("art-modal-body").innerHTML = art.paragraphs.map((p) => `<p>${p}</p>`).join("");
+      const cta = document.getElementById("art-modal-cta");
+      cta.href = art.ctaHref;
+      cta.textContent = art.ctaLabel;
+      document.getElementById("article-modal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    window.closeArticleModal = () => {
+      document.getElementById("article-modal").classList.add("hidden");
+    };
+    document.getElementById("article-modal").addEventListener("click", window.closeArticleModal);
+
+    // Pencarian Langsung
+    const searchInput = document.getElementById("home-search");
+    const searchBox = document.getElementById("search-results");
+    const clearBtn = document.getElementById("clear-search-btn");
+
+    window.clearSearch = () => {
+      searchInput.value = "";
+      searchBox.classList.add("hidden");
+      clearBtn.classList.add("hidden");
+    };
+
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      clearBtn.classList.toggle("hidden", !q);
+      if (!q) {
+        searchBox.classList.add("hidden");
+        return;
+      }
+
+      const matchedItems = searchIndex.filter((item) =>
+        item.title.toLowerCase().includes(q) || item.sub.toLowerCase().includes(q)
+      );
+      const matchedArts = articles
+        .filter((a) => a.title.toLowerCase().includes(q) || a.cat.toLowerCase().includes(q))
+        .map((a) => ({ type: "Artikel", title: a.title, sub: `${a.cat} • ${a.author}`, articleId: a.id }));
+
+      const combined = [...matchedItems, ...matchedArts];
+      if (combined.length === 0) {
+        searchBox.innerHTML = `<div class="p-4 text-xs text-slate-500 text-center">Tidak ada hasil untuk "${searchInput.value.trim()}"</div>`;
+      } else {
+        searchBox.innerHTML = combined.map((r) => {
+          if (r.articleId) {
+            return `
+              <button type="button" onclick="openArticle(${r.articleId}); clearSearch();" class="w-full text-left px-4 py-3 hover:bg-petgo-cream transition flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-bold text-petgo-berry bg-petgo-blush/70 px-2 py-0.5 rounded-full">${r.type}</span>
+                  <p class="text-xs font-bold text-slate-900 mt-1">${r.title}</p>
+                  <p class="text-[11px] text-slate-500">${r.sub}</p>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+              </button>
+            `;
+          }
+          return `
+            <a href="${r.href}" class="block px-4 py-3 hover:bg-petgo-cream transition flex items-center justify-between gap-3">
+              <div>
+                <span class="text-[10px] font-bold text-petgo-forest bg-petgo-sage/15 px-2 py-0.5 rounded-full">${r.type}</span>
+                <p class="text-xs font-bold text-slate-900 mt-1">${r.title}</p>
+                <p class="text-[11px] text-slate-500">${r.sub}</p>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+            </a>
+          `;
+        }).join("");
+      }
+      searchBox.classList.remove("hidden");
+      lucide.createIcons();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#home-search") && !e.target.closest("#search-results")) {
+        searchBox.classList.add("hidden");
+      }
+    });
 
     window.handleLogout = async function () {
       await logoutUser();
@@ -422,20 +599,20 @@
     };
 
     document.getElementById("pet-id-modal").addEventListener("click", window.closePetModal);
+    document.getElementById("mobile-notif-btn").addEventListener("click", () => openNotifModal(currentUser));
 
     function renderHomePetCard(activePet) {
       const badge = document.getElementById("home-pet-badge");
       const link = document.getElementById("home-pet-link");
+      const card = document.getElementById("home-pet-card");
 
       if (!activePet) {
         document.getElementById("home-pet-emoji").textContent = "🐾";
         document.getElementById("home-pet-name").textContent = "Belum ada Pet ID";
         document.getElementById("home-pet-meta").textContent = "Opsional • Ketuk untuk buat profil anabul";
         if (badge) badge.classList.add("hidden");
-        if (link) {
-          link.href = "create-pet.html";
-          link.innerHTML = `Buat <i data-lucide="plus" class="w-4 h-4 ml-0.5"></i>`;
-        }
+        if (card) card.href = "create-pet.html";
+        if (link) link.innerHTML = `Buat <i data-lucide="plus" class="w-4 h-4 ml-0.5"></i>`;
         lucide.createIcons();
         return;
       }
@@ -445,12 +622,12 @@
       document.getElementById("home-pet-meta").textContent =
         `${activePet.breed} • ${activePet.weight} kg • Alergi: ${activePet.allergy || "Tidak ada"}`;
       if (badge) badge.classList.remove("hidden");
-      if (link) {
-        link.href = "petid.html";
-        link.innerHTML = `Pet ID <i data-lucide="chevron-right" class="w-4 h-4"></i>`;
-      }
+      if (card) card.href = "petid.html";
+      if (link) link.innerHTML = `Pet ID <i data-lucide="chevron-right" class="w-4 h-4"></i>`;
       lucide.createIcons();
     }
+
+    renderArticles();
 
     watchAuthState(async (user) => {
       if (!user) {
@@ -465,7 +642,8 @@
         onLogout: window.handleLogout
       });
 
-      const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "Pet Lover");
+      const greetingPrefix = getGreetingByHour();
+      const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "Pecinta Hewan");
       const initials = displayName
         .split(" ")
         .filter(Boolean)
@@ -473,16 +651,14 @@
         .map((w) => w[0].toUpperCase())
         .join("") || "PG";
 
-      const mobileGreeting = document.getElementById("mobile-greeting");
-      const mobileAvatar = document.getElementById("mobile-avatar");
-
-      if (mobileGreeting) mobileGreeting.textContent = `Halo, ${displayName}!`;
-      if (mobileAvatar) mobileAvatar.textContent = initials;
+      document.getElementById("mobile-time-greeting").textContent = `${greetingPrefix} 👋`;
+      document.getElementById("desktop-time-greeting").textContent = `${greetingPrefix}, ${displayName} 👋`;
+      document.getElementById("mobile-greeting").textContent = `Halo, ${displayName}!`;
+      document.getElementById("mobile-avatar").textContent = initials;
 
       const activePet = await fetchActivePet(user);
       renderHomePetCard(activePet);
 
-      // Jika belum punya Pet ID, tampilkan notifikasi pop-up (bisa di-close)
       const dismissed = sessionStorage.getItem(`petgo_pet_prompt_closed_${getUserKey(user)}`);
       if (!activePet && !dismissed) {
         window.openPetModal();

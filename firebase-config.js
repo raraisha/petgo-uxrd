@@ -35,8 +35,24 @@ export const db = app ? getFirestore(app) : null;
 
 const DEMO_SESSION_KEY = "petgo_demo_user";
 
+function getProfileCacheKey(uidOrEmail) {
+  return `petgo_profile_${uidOrEmail || "guest"}`;
+}
+
+export function getCachedUserProfile(user) {
+  if (!user) return null;
+  try {
+    const raw =
+      localStorage.getItem(getProfileCacheKey(user.uid)) ||
+      localStorage.getItem(getProfileCacheKey(user.email));
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Pantau status login user (Firebase Auth)
+ * Pantau status login pengguna (Firebase Auth)
  */
 export function watchAuthState(callback) {
   if (isFirebaseConfigured && auth) {
@@ -51,33 +67,80 @@ export function watchAuthState(callback) {
 }
 
 /**
- * Simpan profil user ke Cloud Firestore (users/{uid})
+ * Simpan profil pengguna ke Cloud Firestore (users/{uid}) + cache lokal
  */
 export async function saveUserProfile(uid, profileData) {
-  if (!db || !uid) return;
-  await setDoc(
-    doc(db, "users", uid),
-    { ...profileData, updatedAt: new Date().toISOString() },
-    { merge: true }
-  );
+  const payload = { ...profileData, updatedAt: new Date().toISOString() };
+  try {
+    if (uid) {
+      const existing = JSON.parse(localStorage.getItem(getProfileCacheKey(uid)) || "{}");
+      localStorage.setItem(getProfileCacheKey(uid), JSON.stringify({ ...existing, ...payload }));
+    }
+  } catch {}
+
+  if (!db || !uid) return { synced: false };
+  try {
+    await setDoc(doc(db, "users", uid), payload, { merge: true });
+    return { synced: true };
+  } catch (err) {
+    console.warn("Firestore saveUserProfile warning:", err);
+    return { synced: false, error: err };
+  }
 }
 
 /**
- * Ambil profil user dari Cloud Firestore (users/{uid})
+ * Ambil profil pengguna dari Cloud Firestore (users/{uid}) dengan fallback cache lokal
  */
-export async function getUserProfile(uid) {
-  if (!db || !uid) return null;
+export async function getUserProfile(uid, fallbackEmail = null) {
+  if (db && uid) {
+    try {
+      const snap = await getDoc(doc(db, "users", uid));
+      if (snap.exists()) {
+        const data = snap.data();
+        try {
+          localStorage.setItem(getProfileCacheKey(uid), JSON.stringify(data));
+        } catch {}
+        return data;
+      }
+    } catch (err) {
+      console.warn("Firestore getUserProfile warning:", err);
+    }
+  }
+
   try {
-    const snap = await getDoc(doc(db, "users", uid));
-    return snap.exists() ? snap.data() : null;
-  } catch (err) {
-    console.error("Firestore getUserProfile error:", err);
+    const cached =
+      (uid && localStorage.getItem(getProfileCacheKey(uid))) ||
+      (fallbackEmail && localStorage.getItem(getProfileCacheKey(fallbackEmail)));
+    return cached ? JSON.parse(cached) : null;
+  } catch {
     return null;
   }
 }
 
 /**
- * Daftar akun baru dengan Email & Password + simpan profil ke Firestore
+ * Perbarui profil akun (Firebase Auth displayName + Cloud Firestore)
+ */
+export async function updateAccountProfile(user, { name, gender, address, dob }) {
+  if (!user) throw new Error("Pengguna belum masuk.");
+
+  if (isFirebaseConfigured && auth && auth.currentUser && name) {
+    await updateProfile(auth.currentUser, { displayName: name });
+  } else if (!isFirebaseConfigured) {
+    const demoUser = { ...user, displayName: name || user.displayName };
+    sessionStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(demoUser));
+  }
+
+  return await saveUserProfile(user.uid || user.email, {
+    name: name || user.displayName || "",
+    email: user.email || "",
+    gender: gender || "",
+    address: address || "",
+    dob: dob || ""
+  });
+}
+
+/**
+ * Daftar akun baru dengan Email & Kata Sandi + simpan profil ke Firestore
  */
 export async function registerUser(name, email, password, profileData = {}) {
   if (isFirebaseConfigured && auth) {
@@ -94,13 +157,14 @@ export async function registerUser(name, email, password, profileData = {}) {
     return cred.user;
   }
 
-  const demoUser = { displayName: name || "Pet Parent", email, ...profileData };
+  const demoUser = { uid: `demo_${Date.now()}`, displayName: name || "Pemilik Anabul", email, ...profileData };
   sessionStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(demoUser));
+  await saveUserProfile(demoUser.uid, { name, email, ...profileData });
   return demoUser;
 }
 
 /**
- * Kirim email reset password (Forgot Password)
+ * Kirim email atur ulang kata sandi (Lupa Kata Sandi)
  */
 export async function resetPassword(email) {
   if (isFirebaseConfigured && auth) {
@@ -111,20 +175,20 @@ export async function resetPassword(email) {
 }
 
 /**
- * Masuk dengan Email & Password
+ * Masuk dengan Email & Kata Sandi
  */
 export async function loginUser(email, password) {
   if (isFirebaseConfigured && auth) {
     const cred = await signInWithEmailAndPassword(auth, email, password);
     return cred.user;
   }
-  const demoUser = { displayName: email.split("@")[0] || "Pet Parent", email };
+  const demoUser = { uid: `demo_${email}`, displayName: email.split("@")[0] || "Pemilik Anabul", email };
   sessionStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(demoUser));
   return demoUser;
 }
 
 /**
- * Keluar dari sesi login
+ * Keluar dari sesi masuk
  */
 export async function logoutUser() {
   if (isFirebaseConfigured && auth) {
