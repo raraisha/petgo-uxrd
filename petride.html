@@ -8,374 +8,975 @@
   <script src="page-transition.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- CSS & JS Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            petgo: { blush: '#F7DCE3', rose: '#DE9BAE', berry: '#CE718F', sage: '#769A72', forest: '#416B51', cream: '#FFFCF1' }
+            petgo: {
+              blush: '#F7DCE3',
+              rose: '#DE9BAE',
+              berry: '#CE718F',
+              sage: '#769A72',
+              forest: '#416B51',
+              cream: '#FFFCF1'
+            }
           },
           fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
         }
       }
     }
   </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes radar-ping {
+      0% { transform: scale(0.8); opacity: 0.85; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .radar-ring { animation: radar-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+    .radar-ring-delay { animation: radar-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite 0.7s; }
+    .leaflet-pane, .leaflet-top, .leaflet-bottom { z-index: 10 !important; }
+  </style>
 </head>
 <body class="bg-petgo-cream text-slate-900 min-h-screen flex flex-col petgo-page-hidden">
 
-  <main class="w-full max-w-md md:max-w-xl mx-auto flex-1 px-5 pt-5 pb-10 space-y-4">
-    <!-- Header Atas -->
+  <main class="w-full max-w-md md:max-w-xl mx-auto flex-1 px-5 pt-5 pb-12 space-y-5">
+    <!-- Tajuk Atas -->
     <header class="flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <a href="home.html" aria-label="Kembali ke Beranda" class="p-1 -ml-1 text-slate-700 hover:text-petgo-forest transition">
+        <a href="home.html" aria-label="Kembali ke Beranda" class="p-1.5 -ml-1.5 rounded-full text-slate-700 hover:text-petgo-forest hover:bg-petgo-blush/40 transition">
           <i data-lucide="arrow-left" class="w-5 h-5"></i>
         </a>
-        <h1 class="text-xl font-extrabold text-slate-900">PetRide</h1>
+        <div>
+          <h1 class="text-xl font-extrabold text-slate-900 leading-none">PetRide</h1>
+          <p id="header-subtitle" class="text-[11px] text-slate-500 mt-1">Hitung tarif akurat per jarak kilometer</p>
+        </div>
       </div>
-      <img src="assets/splash-logo.png" alt="PetGo" class="h-10 w-auto object-contain" />
+      <img src="assets/splash-logo.png" alt="Pet Go" class="h-10 w-auto object-contain" />
     </header>
 
-    <!-- Kartu Pratinjau Peta -->
-    <section class="relative h-52 rounded-2xl overflow-hidden border border-slate-200/80 bg-[#F3EFE2] shadow-xs">
-      <svg viewBox="0 0 360 210" class="w-full h-full object-cover" preserveAspectRatio="none" aria-hidden="true">
-        <rect width="360" height="210" fill="#F2EFE2" />
-        <rect x="20" y="15" width="75" height="45" rx="8" fill="#E3EAD8" />
-        <rect x="255" y="95" width="90" height="70" rx="10" fill="#E3EAD8" />
-        <path d="M0 55 L360 125" stroke="#FFFFFF" stroke-width="10" />
-        <path d="M0 140 L360 80" stroke="#FFFFFF" stroke-width="8" />
-        <path d="M110 0 L70 210" stroke="#FFFFFF" stroke-width="9" />
-        <path d="M235 0 L275 210" stroke="#FFFFFF" stroke-width="10" />
-        <path d="M98 70 Q112 128 165 122 T258 148" fill="none" stroke="#539359" stroke-width="3.5" stroke-dasharray="6 5" stroke-linecap="round" />
-      </svg>
+    <!-- Kartu Peta Interaktif (Leaflet + API Geoapify) -->
+    <section id="map-container" class="relative h-60 rounded-2xl overflow-hidden border border-slate-200/90 bg-slate-100 shadow-xs transition-all duration-300">
+      <div id="real-map" class="w-full h-full"></div>
 
-      <!-- Pin Penjemputan + Status -->
-      <div class="absolute top-6 left-12 sm:left-16 flex items-start gap-2">
-        <div class="w-9 h-9 rounded-full bg-[#249A51] text-white flex items-center justify-center shadow-md">
-          <i data-lucide="paw-print" class="w-4 h-4"></i>
-        </div>
-        <div class="bg-white rounded-xl px-3.5 py-2 shadow-md border border-slate-100">
-          <p id="map-status-title" class="text-xs font-extrabold text-slate-900">Penjemputan</p>
-          <p id="map-status-sub" class="text-[11px] text-slate-600">2 menit lagi</p>
-        </div>
-      </div>
-
-      <!-- Ikon Kendaraan -->
-      <div id="map-vehicle-badge" class="absolute bottom-7 right-12 w-11 h-11 rounded-full bg-[#F58BA0] border-2 border-white text-white flex items-center justify-center shadow-md">
-        <i data-lucide="car" class="w-5 h-5"></i>
-      </div>
-    </section>
-
-    <!-- Pilihan Armada -->
-    <section class="space-y-2">
-      <h2 class="text-xs font-extrabold text-slate-900">Pilih Armada Khusus Hewan</h2>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" onclick="selectVehicle('Mobil PetCar AC', 65000, this)" class="veh-btn text-left bg-white border-2 border-petgo-sage rounded-xl p-3 shadow-xs transition">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-900">Mobil PetCar AC</span>
-            <i data-lucide="car" class="w-4 h-4 text-petgo-forest"></i>
+      <!-- Label Melayang Jarak Rute & Status Langsung -->
+      <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none">
+        <div class="bg-white/95 backdrop-blur-xs rounded-xl px-3.5 py-2 shadow-md border border-slate-100 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-petgo-sage/15 text-petgo-forest flex items-center justify-center shrink-0">
+            <i data-lucide="navigation" class="w-4 h-4"></i>
           </div>
-          <p class="text-[10px] text-slate-500 mt-0.5">Kabin sejuk • Semua ukuran</p>
-          <p class="text-[11px] font-bold text-petgo-forest mt-1">Mulai Rp 65.000</p>
-        </button>
-        <button type="button" onclick="selectVehicle('Motor PetBox', 35000, this)" class="veh-btn text-left bg-white border border-slate-200/90 rounded-xl p-3 shadow-xs transition">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-900">Motor PetBox</span>
-            <i data-lucide="bike" class="w-4 h-4 text-petgo-berry"></i>
-          </div>
-          <p class="text-[10px] text-slate-500 mt-0.5">Cepat • Hewan kecil/sedang</p>
-          <p class="text-[11px] font-bold text-petgo-berry mt-1">Mulai Rp 35.000</p>
-        </button>
-      </div>
-    </section>
-
-    <!-- Lokasi Penjemputan -->
-    <div class="space-y-1.5">
-      <label for="pickup-input" class="flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
-        <i data-lucide="map-pin" class="w-4 h-4 text-petgo-sage"></i> Lokasi Penjemputan
-      </label>
-      <input
-        id="pickup-input"
-        type="text"
-        placeholder="Lokasi Saat Ini"
-        class="w-full bg-white border border-slate-200/90 rounded-xl px-4 py-3 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage transition"
-      />
-    </div>
-
-    <!-- Tujuan -->
-    <div class="space-y-1.5">
-      <label for="dest-input" class="flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
-        <i data-lucide="flag" class="w-4 h-4 text-petgo-sage"></i> Tujuan
-      </label>
-      <input
-        id="dest-input"
-        type="text"
-        placeholder="Masukkan alamat tujuan"
-        class="w-full bg-white border border-slate-200/90 rounded-xl px-4 py-3 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage transition"
-      />
-      <div class="flex gap-1.5 overflow-x-auto pt-1">
-        <button type="button" onclick="setQuickDest('Klinik Hewan Kemang')" class="shrink-0 text-[10px] font-semibold bg-white border border-slate-200 px-2.5 py-1 rounded-full text-slate-600 hover:border-petgo-sage">Klinik Hewan Kemang</button>
-        <button type="button" onclick="setQuickDest('Toko Hewan Senopati')" class="shrink-0 text-[10px] font-semibold bg-white border border-slate-200 px-2.5 py-1 rounded-full text-slate-600 hover:border-petgo-sage">Toko Hewan Senopati</button>
-        <button type="button" onclick="setQuickDest('Taman Bermain Anabul')" class="shrink-0 text-[10px] font-semibold bg-white border border-slate-200 px-2.5 py-1 rounded-full text-slate-600 hover:border-petgo-sage">Taman Bermain Anabul</button>
-      </div>
-    </div>
-
-    <!-- Pilih Pet ID -->
-    <section class="space-y-2">
-      <h2 class="text-xs font-extrabold text-slate-900">Pilih Pet ID</h2>
-      <div id="pet-cards" class="grid grid-cols-3 gap-2.5"></div>
-    </section>
-
-    <!-- Pengaturan Tambahan: Pet Carrier & Ukuran / Suhu AC -->
-    <div class="grid grid-cols-2 gap-2.5">
-      <div>
-        <label for="pet-size" class="block text-[11px] font-bold text-slate-600 mb-1">Ukuran Tubuh</label>
-        <select id="pet-size" class="w-full bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-petgo-sage">
-          <option value="Kecil (< 5 kg)">Kecil (&lt; 5 kg)</option>
-          <option value="Sedang (5 - 15 kg)">Sedang (5–15 kg)</option>
-          <option value="Besar (> 15 kg)">Besar (&gt; 15 kg)</option>
-        </select>
-      </div>
-      <div>
-        <label for="ac-temp" class="block text-[11px] font-bold text-slate-600 mb-1">Suhu Kabin AC</label>
-        <select id="ac-temp" class="w-full bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-petgo-sage">
-          <option value="Sejuk (21°C)">Sejuk (21°C)</option>
-          <option value="Normal (23°C)">Normal (23°C)</option>
-          <option value="Hangat (25°C)">Hangat (25°C)</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Butuh Pet Carrier -->
-    <div class="flex items-center justify-between py-1">
-      <div>
-        <span class="text-xs font-extrabold text-slate-900">Butuh Pet Carrier</span>
-        <p class="text-[10px] text-slate-500">Pinjam pet carrier ukuran besar (+Rp 10.000)</p>
-      </div>
-      <button
-        type="button"
-        id="carrier-toggle"
-        onclick="toggleCarrier()"
-        role="switch"
-        aria-checked="true"
-        aria-label="Butuh Pet Carrier"
-        class="w-12 h-7 rounded-full bg-petgo-sage p-1 transition-colors flex items-center justify-end"
-      >
-        <span class="w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span>
-      </button>
-    </div>
-
-    <!-- Estimasi Harga & Cari Pengemudi -->
-    <div class="border-t border-slate-200/80 pt-3 space-y-3">
-      <div class="flex items-center justify-between">
-        <span class="text-xs text-slate-500">Estimasi harga</span>
-        <span id="price-text" class="text-base font-extrabold text-slate-900">Rp 75.000</span>
-      </div>
-
-      <button
-        type="button"
-        id="find-driver-btn"
-        onclick="findDriver()"
-        class="w-full bg-petgo-sage hover:bg-petgo-forest active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-xs transition"
-      >
-        Cari Pengemudi
-      </button>
-    </div>
-
-    <!-- Panel Pengemudi Ditemukan -->
-    <div id="driver-panel" class="hidden bg-white rounded-2xl border border-petgo-sage/40 p-4 shadow-xs space-y-3">
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-full bg-petgo-blush text-petgo-berry font-extrabold text-xs flex items-center justify-center shrink-0">BS</div>
           <div>
-            <p class="text-xs font-extrabold text-slate-900">Budi Santoso • ★ 4,9</p>
-            <p id="driver-vehicle-info" class="text-[11px] text-slate-500">Mobil PetCar AC • B 4821 PG • Menuju titik jemput</p>
+            <p id="map-status-title" class="text-xs font-extrabold text-slate-900">Jarak: 3.2 km</p>
+            <p id="map-status-sub" class="text-[11px] text-slate-500">Estimasi ±9 menit perjalanan</p>
           </div>
         </div>
-        <div class="flex gap-1.5 shrink-0">
-          <a href="chat.html?partner=2" title="Obrolan Pengemudi" aria-label="Obrolan Pengemudi" class="p-2 rounded-xl bg-petgo-cream border border-slate-200 text-petgo-forest hover:border-petgo-sage transition"><i data-lucide="message-circle" class="w-4 h-4"></i></a>
-          <button type="button" onclick="callEmergency()" title="Telepon Darurat" aria-label="Telepon Darurat" class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-petgo-berry hover:bg-rose-100 transition"><i data-lucide="phone-call" class="w-4 h-4"></i></button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAMPILAN 1: PERJALANAN AKTIF (MUNCUL SAAT PERJALANAN)     -->
+    <!-- ========================================================= -->
+    <section id="active-trip-view" class="hidden space-y-4">
+      <!-- Kartu Langkah Status -->
+      <div class="bg-white rounded-2xl border-2 border-petgo-sage p-4 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <span id="trip-phase-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-petgo-sage/15 text-petgo-forest inline-flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-petgo-forest animate-ping"></span>
+            <span id="trip-phase-text">Pengemudi Menuju Titik Jemput</span>
+          </span>
+          <span id="trip-eta-badge" class="text-xs font-extrabold text-petgo-berry">Tiba dlm 2 mnt</span>
+        </div>
+
+        <!-- Bilah Kemajuan Visual 3 Tahap -->
+        <div class="space-y-1.5">
+          <div class="grid grid-cols-3 gap-1.5">
+            <div id="step-bar-1" class="h-1.5 rounded-full bg-petgo-forest transition-all"></div>
+            <div id="step-bar-2" class="h-1.5 rounded-full bg-slate-200 transition-all"></div>
+            <div id="step-bar-3" class="h-1.5 rounded-full bg-slate-200 transition-all"></div>
+          </div>
+          <div class="flex justify-between text-[10px] font-semibold text-slate-400">
+            <span id="step-label-1" class="text-petgo-forest font-bold">1. Dijemput</span>
+            <span id="step-label-2">2. Di Jalan</span>
+            <span id="step-label-3">3. Tiba</span>
+          </div>
+        </div>
+
+        <!-- Info Pengemudi & Aksi -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-petgo-blush text-petgo-berry font-extrabold text-sm flex items-center justify-center shrink-0">
+              BS
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <p class="text-sm font-extrabold text-slate-900">Budi Santoso</p>
+                <span class="text-[11px] font-bold text-amber-500">★ 4.9</span>
+              </div>
+              <p id="driver-vehicle-info" class="text-[11px] text-slate-500 mt-0.5">PetCar AC (23°C) • B 4821 PG</p>
+              <p id="trip-pet-badge" class="text-[10px] font-semibold text-petgo-forest mt-0.5">🐱 Mochi • Kandang M</p>
+            </div>
+          </div>
+
+          <div class="flex gap-1.5">
+            <a href="chat.html" aria-label="Pesan Pengemudi" class="p-2.5 rounded-xl bg-petgo-cream border border-slate-200 text-petgo-forest hover:bg-petgo-blush/40 transition">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+            </a>
+            <button type="button" onclick="alert('Menghubungi pengemudi darurat (0812-XXXX-XXXX)...')" aria-label="Telepon Pengemudi" class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-petgo-berry hover:bg-rose-100 transition">
+              <i data-lucide="phone-call" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Kotak Info Rute -->
+        <div class="bg-petgo-cream rounded-xl p-3 border border-slate-200/70 space-y-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-petgo-forest shrink-0"></span>
+            <p id="active-pickup-text" class="text-slate-700 font-semibold truncate">Mall @ Alam Sutera</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-petgo-berry shrink-0"></span>
+            <p id="active-dest-text" class="text-slate-900 font-bold truncate">Living World Alam Sutera</p>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi: Simulasi Maju Tahap / Selesaikan Perjalanan -->
+        <div class="pt-1 space-y-2">
+          <button
+            type="button"
+            onclick="finishTrip()"
+            class="w-full bg-petgo-forest hover:bg-petgo-sage active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>Selesaikan Perjalanan</span>
+          </button>
+          <p class="text-[10px] text-center text-slate-400">
+            Tekan tombol di atas jika anabul sudah tiba dengan selamat di tujuan
+          </p>
         </div>
       </div>
-      <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
-        <a href="activity.html" class="font-bold text-petgo-forest hover:underline">Lihat di Aktivitas →</a>
-        <button type="button" onclick="resetRide()" class="font-bold text-slate-500 hover:text-slate-800">Pesan Perjalanan Baru</button>
-      </div>
-    </div>
+    </section>
 
-    <!-- Ilustrasi Bawah Anjing di Mobil Hijau -->
-    <div class="rounded-2xl overflow-hidden bg-[#F5F7EC] border border-slate-200/60 p-3 flex items-center justify-center">
-      <svg viewBox="0 0 320 110" class="w-full max-w-[290px] h-auto" aria-hidden="true">
-        <path d="M0 95 L320 95 L320 110 L0 110 Z" fill="#DDE6D5" />
-        <path d="M55 75 Q60 35 120 32 L195 32 Q235 35 255 62 L265 78 Q265 88 250 88 L65 88 Q52 88 55 75 Z" fill="#89B484" stroke="#5D7D59" stroke-width="2" />
-        <path d="M105 40 L175 40 Q205 40 220 60 L100 60 Z" fill="#E8F1F2" stroke="#5D7D59" stroke-width="1.8" />
-        <circle cx="145" cy="52" r="16" fill="#F6C270" stroke="#8C5E2A" stroke-width="1.8" />
-        <ellipse cx="129" cy="52" rx="5" ry="9" fill="#D99B43" />
-        <ellipse cx="161" cy="52" rx="5" ry="9" fill="#D99B43" />
-        <circle cx="140" cy="49" r="2.2" fill="#3B2918" />
-        <circle cx="150" cy="49" r="2.2" fill="#3B2918" />
-        <ellipse cx="145" cy="54" rx="3" ry="2" fill="#3B2918" />
-        <path d="M141 58 Q145 62 149 58" fill="none" stroke="#3B2918" stroke-width="1.6" stroke-linecap="round" />
-        <circle cx="138" cy="74" r="9" fill="#FFFFFF" />
-        <circle cx="138" cy="75" r="3" fill="#E69A6B" />
-        <circle cx="95" cy="88" r="14" fill="#5D5954" />
-        <circle cx="95" cy="88" r="6" fill="#D9D4CD" />
-        <circle cx="215" cy="88" r="14" fill="#5D5954" />
-        <circle cx="215" cy="88" r="6" fill="#D9D4CD" />
-      </svg>
+    <!-- ========================================================= -->
+    <!-- TAMPILAN 2: FORM PEMESANAN (TERSEMBUNYI SAAT PERJALANAN)   -->
+    <!-- ========================================================= -->
+    <div id="booking-form-view" class="space-y-5">
+      <!-- Kartu Pencarian Lokasi & Pelengkapan Otomatis -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3.5 relative">
+        <!-- Input Lokasi Jemput + Tombol GPS -->
+        <div class="space-y-1.5 relative">
+          <div class="flex items-center justify-between">
+            <label for="pickup-input" class="flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+              <i data-lucide="map-pin" class="w-4 h-4 text-petgo-sage"></i> Lokasi Penjemputan
+            </label>
+            <button type="button" onclick="useCurrentGPS()" class="text-[11px] font-bold text-petgo-forest hover:text-petgo-berry inline-flex items-center gap-1 transition">
+              <i data-lucide="crosshair" class="w-3 h-3"></i> Gunakan GPS Saya
+            </button>
+          </div>
+          <input
+            id="pickup-input"
+            type="text"
+            autocomplete="off"
+            value="Mall @ Alam Sutera, Tangerang"
+            oninput="searchAddress(this.value, 'pickup')"
+            placeholder="Ketik alamat penjemputan..."
+            class="w-full bg-slate-50 border border-slate-200/90 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage focus:bg-white transition"
+          />
+          <div id="pickup-results" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-30 max-h-44 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+        </div>
+
+        <!-- Input Lokasi Tujuan -->
+        <div class="space-y-1.5 relative">
+          <label for="dest-input" class="flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+            <i data-lucide="flag" class="w-4 h-4 text-petgo-berry"></i> Lokasi Tujuan
+          </label>
+          <input
+            id="dest-input"
+            type="text"
+            autocomplete="off"
+            value="Living World Alam Sutera, Tangerang"
+            oninput="searchAddress(this.value, 'dest')"
+            placeholder="Cari nama klinik hewan, mall, atau jalan..."
+            class="w-full bg-slate-50 border border-slate-200/90 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-petgo-sage focus:bg-white transition"
+          />
+          <div id="dest-results" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-30 max-h-44 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+        </div>
+
+        <!-- Pilihan Lokasi Cepat -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+          <span class="text-[10px] font-bold text-slate-400 shrink-0">Tujuan Cepat:</span>
+          <button type="button" onclick="setQuickDest('RSH Jakarta Ragunan', -6.2995, 106.8205)" class="text-[10px] font-semibold bg-petgo-cream border border-petgo-rose/40 text-slate-700 hover:border-petgo-berry px-2.5 py-1 rounded-full shrink-0 transition">
+            🏥 RSH Ragunan
+          </button>
+          <button type="button" onclick="setQuickDest('Klinik Hewan BSD, Serpong', -6.3016, 106.6524)" class="text-[10px] font-semibold bg-petgo-cream border border-petgo-rose/40 text-slate-700 hover:border-petgo-berry px-2.5 py-1 rounded-full shrink-0 transition">
+            🐾 Klinik Hewan BSD
+          </button>
+          <button type="button" onclick="setQuickDest('Taman Hewan Central Park, Jakbar', -6.1774, 106.7907)" class="text-[10px] font-semibold bg-petgo-cream border border-petgo-rose/40 text-slate-700 hover:border-petgo-berry px-2.5 py-1 rounded-full shrink-0 transition">
+            🌳 Central Park
+          </button>
+        </div>
+      </section>
+
+      <!-- Pilih Kartu ID Hewan -->
+      <section class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-extrabold text-slate-900">1. Pilih ID Hewan</h2>
+          <span class="text-[11px] text-slate-400">Otomatis dilampirkan ke pengemudi</span>
+        </div>
+        <div id="pet-cards" class="grid grid-cols-3 gap-2.5"></div>
+      </section>
+
+      <!-- Ukuran Hewan & Jenis Armada -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-4">
+        <div class="space-y-2">
+          <label class="text-xs font-extrabold text-slate-900 block">2. Ukuran Hewan</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="setPetSize('Kecil (<5kg)', 0, this)" class="size-btn py-2 px-2 rounded-xl border-2 border-petgo-sage bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center transition">
+              Kecil (&lt;5kg)
+            </button>
+            <button type="button" onclick="setPetSize('Sedang (5-15kg)', 8000, this)" class="size-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center hover:border-petgo-sage transition">
+              Sedang (5-15kg)
+            </button>
+            <button type="button" onclick="setPetSize('Besar (>15kg)', 15000, this)" class="size-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center hover:border-petgo-sage transition">
+              Besar (&gt;15kg)
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-xs font-extrabold text-slate-900 block">3. Pilih Armada (Tarif per km)</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="setVehicle('PetCar AC', 20000, 6500, this)" class="veh-btn p-3 rounded-xl border-2 border-petgo-sage bg-petgo-sage/10 text-left transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-extrabold text-petgo-forest">PetCar AC</span>
+                <i data-lucide="car" class="w-4 h-4 text-petgo-forest"></i>
+              </div>
+              <p class="text-[10px] text-slate-500 leading-tight">Kabin luas + alas pelindung jok</p>
+              <p class="text-[11px] font-extrabold text-slate-900 mt-1.5">Rp 6.500 / km</p>
+            </button>
+
+            <button type="button" onclick="setVehicle('PetBike Box', 12000, 3500, this)" class="veh-btn p-3 rounded-xl border border-slate-200 bg-white text-left hover:border-petgo-sage transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-extrabold text-slate-800">PetBike Box</span>
+                <i data-lucide="bike" class="w-4 h-4 text-slate-500"></i>
+              </div>
+              <p class="text-[10px] text-slate-500 leading-tight">Motor dengan boks berventilasi</p>
+              <p class="text-[11px] font-extrabold text-slate-900 mt-1.5">Rp 3.500 / km</p>
+            </button>
+          </div>
+        </div>
+
+        <div id="ac-preference-box" class="space-y-2 pt-1 border-t border-slate-100">
+          <label class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="thermometer-snowflake" class="w-3.5 h-3.5 text-petgo-sage"></i> Preferensi Suhu Kabin
+          </label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="setAcTemp('Sejuk (20°C)', this)" class="ac-btn py-1.5 px-2 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-petgo-sage transition">
+              Sejuk (20°C)
+            </button>
+            <button type="button" onclick="setAcTemp('Normal (23°C)', this)" class="ac-btn py-1.5 px-2 rounded-lg border-2 border-petgo-sage bg-petgo-sage/10 text-[11px] font-extrabold text-petgo-forest transition">
+              Normal (23°C)
+            </button>
+            <button type="button" onclick="setAcTemp('Jendela Terbuka', this)" class="ac-btn py-1.5 px-2 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-petgo-sage transition">
+              Tanpa AC / Udara
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-extrabold text-slate-900 block">Pinjam Kandang Hewan dari Pengemudi</span>
+              <span class="text-[10px] text-slate-500">Kandang steril disediakan pengemudi (+Rp 10.000)</span>
+            </div>
+            <button type="button" id="carrier-toggle" onclick="toggleCarrier()" role="switch" aria-checked="true" class="w-12 h-7 rounded-full bg-petgo-sage p-1 transition-colors flex items-center justify-end shrink-0">
+              <span class="w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span>
+            </button>
+          </div>
+
+          <div id="carrier-size-row" class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="setCarrierSize('Kandang M', this)" class="csize-btn py-1.5 rounded-lg border-2 border-petgo-sage bg-petgo-sage/10 text-[11px] font-extrabold text-petgo-forest transition">
+              Kandang M
+            </button>
+            <button type="button" onclick="setCarrierSize('Kandang L', this)" class="csize-btn py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-petgo-sage transition">
+              Kandang L
+            </button>
+            <button type="button" onclick="setCarrierSize('Kandang XL', this)" class="csize-btn py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-petgo-sage transition">
+              Kandang XL
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Estimasi Tarif & Lanjut ke Pembayaran -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs text-slate-500 block">Estimasi Tarif (<span id="distance-label">3.2 km</span>)</span>
+            <span id="price-breakdown-hint" class="text-[10px] text-petgo-forest font-semibold">PetCar AC + Kandang M</span>
+          </div>
+          <span id="price-text" class="text-lg font-extrabold text-slate-900">Rp 51.000</span>
+        </div>
+
+        <button type="button" onclick="openCheckout()" class="w-full bg-petgo-forest hover:bg-petgo-sage active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+          <span>Lanjut ke Pembayaran</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
     </div>
   </main>
 
+  <!-- ========================================================= -->
+  <!-- MODAL 1: RINGKASAN PEMBAYARAN PESANAN                     -->
+  <!-- ========================================================= -->
+  <div id="checkout-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
+    <div id="checkout-sheet" class="bg-petgo-cream w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-petgo-rose/30 max-h-[90vh] flex flex-col overflow-hidden transform translate-y-full sm:translate-y-0 transition-transform duration-300">
+      <div class="px-5 py-4 bg-white border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Pembayaran PetRide</h3>
+          <p class="text-[11px] text-slate-500">Rincian tarif berdasarkan jarak tempuh jalan raya</p>
+        </div>
+        <button type="button" onclick="closeCheckout()" aria-label="Tutup" class="p-2 rounded-full bg-slate-100 text-slate-600 hover:bg-petgo-blush hover:text-petgo-berry transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2.5">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="map-pin" class="w-4 h-4 text-petgo-sage shrink-0 mt-0.5"></i>
+            <div>
+              <span class="text-[10px] text-slate-400 block">Titik Penjemputan</span>
+              <p id="co-pickup" class="font-bold text-slate-800">-</p>
+            </div>
+          </div>
+          <div class="border-l-2 border-dashed border-slate-200 h-3 ml-2"></div>
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="flag" class="w-4 h-4 text-petgo-berry shrink-0 mt-0.5"></i>
+            <div>
+              <span class="text-[10px] text-slate-400 block">Lokasi Tujuan (<span id="co-dist-badge" class="text-petgo-forest font-bold">3.2 km</span>)</span>
+              <p id="co-dest" class="font-bold text-slate-800">-</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700">Penumpang & Fasilitas</span>
+            <span class="text-[10px] font-semibold text-petgo-forest bg-petgo-sage/15 px-2 py-0.5 rounded-full">ID Hewan Terlampir</span>
+          </div>
+          <div class="bg-petgo-cream rounded-xl p-3 border border-petgo-rose/30 space-y-1">
+            <p id="co-pet-spec" class="font-extrabold text-slate-900">-</p>
+            <p id="co-vehicle-spec" class="text-[11px] text-slate-600">-</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2.5">
+          <p class="font-bold text-slate-700">Metode Pembayaran</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectPayment('QRIS Instan', this)" class="pay-btn py-2.5 px-2 rounded-xl border-2 border-petgo-forest bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center transition">QRIS Instan</button>
+            <button type="button" onclick="selectPayment('Akun Virtual', this)" class="pay-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center hover:border-petgo-sage transition">Akun Virtual</button>
+            <button type="button" onclick="selectPayment('PetGo Pay', this)" class="pay-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center hover:border-petgo-sage transition">PetGo Pay</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <p class="font-bold text-slate-700 mb-1">Rincian Tarif Perjalanan</p>
+          <div class="flex justify-between text-slate-500">
+            <span id="co-base-label">Biaya Buka Pintu</span>
+            <span id="co-base-fee" class="font-medium text-slate-700">Rp 20.000</span>
+          </div>
+          <div class="flex justify-between text-slate-500">
+            <span id="co-km-label">Tarif Jarak</span>
+            <span id="co-km-fee" class="font-medium text-slate-700">Rp 21.000</span>
+          </div>
+          <div id="co-size-row" class="hidden flex justify-between text-slate-500">
+            <span id="co-size-label">Penyesuaian Ukuran</span>
+            <span id="co-size-fee" class="font-medium text-slate-700">Rp 0</span>
+          </div>
+          <div id="co-carrier-row" class="flex justify-between text-slate-500">
+            <span id="co-carrier-label">Sewa Kandang Hewan</span>
+            <span id="co-carrier-fee" class="font-medium text-slate-700">Rp 10.000</span>
+          </div>
+          <div class="flex justify-between text-slate-500">
+            <span>Biaya Layanan & Asuransi</span>
+            <span class="font-medium text-slate-700">Rp 5.000</span>
+          </div>
+          <div class="border-t border-dashed border-slate-200 pt-2 mt-2 flex justify-between items-center">
+            <span class="font-extrabold text-slate-900">Total Pembayaran</span>
+            <span id="co-total-fee" class="text-base font-extrabold text-petgo-forest">Rp 56.000</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-white border-t border-slate-100 shrink-0">
+        <button type="button" onclick="startFindingDriver()" class="w-full bg-petgo-forest hover:bg-petgo-sage active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="car" class="w-4 h-4"></i>
+          <span>Bayar & Cari Pengemudi</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: ANIMASI RADAR PENCARIAN PENGEMUDI                -->
+  <!-- ========================================================= -->
+  <div id="finding-overlay" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex flex-col items-center justify-center p-6 text-center">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-7 shadow-2xl border border-petgo-blush space-y-6">
+      <div class="relative w-28 h-28 mx-auto flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full bg-petgo-sage/30 radar-ring"></div>
+        <div class="absolute inset-0 rounded-full bg-petgo-rose/30 radar-ring-delay"></div>
+        <div class="relative w-16 h-16 rounded-full bg-petgo-forest text-white flex items-center justify-center shadow-lg z-10">
+          <i data-lucide="car" class="w-8 h-8 animate-bounce"></i>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <h3 class="text-lg font-extrabold text-slate-900">Mencari pengemudimu...</h3>
+        <p id="finding-status-text" class="text-xs text-slate-500 leading-relaxed">Menghubungkan dengan mitra PetGo terlatih di sekitar titik penjemputanmu...</p>
+      </div>
+      <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+        <div id="finding-progress" class="bg-petgo-sage h-full w-1/4 transition-all duration-700 rounded-full"></div>
+      </div>
+      <button type="button" onclick="cancelFindingDriver()" class="w-full py-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-500 hover:bg-rose-50 hover:text-petgo-berry hover:border-rose-200 transition">
+        Batalkan Pencarian
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: PERJALANAN SELESAI & PENILAIAN                   -->
+  <!-- ========================================================= -->
+  <div id="trip-done-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden flex items-center justify-center p-5">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl border border-petgo-blush space-y-4">
+      <div class="w-16 h-16 rounded-full bg-petgo-sage/20 text-petgo-forest mx-auto flex items-center justify-center">
+        <i data-lucide="party-popper" class="w-8 h-8"></i>
+      </div>
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-petgo-forest bg-petgo-sage/15 px-3 py-1 rounded-full">
+          Perjalanan Selesai
+        </span>
+        <h3 class="text-lg font-extrabold text-slate-900 mt-2">Sampai di Tujuan!</h3>
+        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+          Terima kasih telah menggunakan PetRide bersama <strong id="done-pet-name">Mochi</strong>. Beri nilai untuk pengemudi Budi Santoso:
+        </p>
+      </div>
+
+      <!-- Penilaian Bintang 5 Interaktif -->
+      <div class="flex items-center justify-center gap-2 py-1" id="rating-stars">
+        <button type="button" onclick="setRating(1)" class="star-btn text-2xl text-amber-400 hover:scale-110 transition">★</button>
+        <button type="button" onclick="setRating(2)" class="star-btn text-2xl text-amber-400 hover:scale-110 transition">★</button>
+        <button type="button" onclick="setRating(3)" class="star-btn text-2xl text-amber-400 hover:scale-110 transition">★</button>
+        <button type="button" onclick="setRating(4)" class="star-btn text-2xl text-amber-400 hover:scale-110 transition">★</button>
+        <button type="button" onclick="setRating(5)" class="star-btn text-2xl text-amber-400 hover:scale-110 transition">★</button>
+      </div>
+
+      <!-- Ringkasan Struk Perjalanan -->
+      <div class="bg-petgo-cream rounded-2xl p-3.5 border border-slate-200/80 text-xs space-y-1.5 text-left">
+        <div class="flex justify-between">
+          <span class="text-slate-400">ID Perjalanan</span>
+          <span id="done-order-id" class="font-bold text-slate-800">#PG-RIDE412</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Jarak Tempuh</span>
+          <span id="done-dist" class="font-bold text-slate-800">3.2 km</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Total Dibayar</span>
+          <span id="done-total" class="font-extrabold text-petgo-forest">Rp 56.000</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" onclick="resetToBooking()" class="w-full bg-petgo-forest hover:bg-petgo-sage text-white font-bold text-xs py-3.5 rounded-xl transition">
+          Selesai & Pesan Lagi
+        </button>
+        <a href="home.html" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 rounded-xl transition">
+          Kembali ke Beranda
+        </a>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
-    import { watchAuthState, getUserProfile } from "./firebase-config.js";
+    import { watchAuthState } from "./firebase-config.js";
     import { fetchPets, fetchActivePet, setActivePetId, addOrder } from "./pet-store.js";
-    import { showToast, showConfirmModal } from "./components/ui.js";
+
+    // Masukkan Kunci API Geoapify gratis kamu di sini (opsional, tetap jalan jika kosong)
+    const GEOAPIFY_API_KEY = "PASTE_API_KEY_KAMU_DI_SINI";
 
     let currentUser = null;
-    let activePet = null;
-    let needCarrier = true;
-    let vehicleType = "Mobil PetCar AC";
-    let basePrice = 65000;
-    let rideBooked = false;
+    let activePet = { id: "", name: "Mochi", emoji: "🐱" };
 
-    function updatePrice() {
-      const total = basePrice + (needCarrier ? 10000 : 0);
-      document.getElementById("price-text").textContent = `Rp ${total.toLocaleString("id-ID")}`;
+    let pickupCoords = { lat: -6.2215, lng: 106.6540 };
+    let destCoords = { lat: -6.2442, lng: 106.6525 };
+    let calculatedDistanceKm = 3.2;
+    let routeCoordinates = [];
+
+    let selectedSize = "Kecil (<5kg)";
+    let sizeFee = 0;
+    let selectedVehicle = "PetCar AC";
+    let baseDoorFee = 20000;
+    let ratePerKm = 6500;
+    let selectedAcTemp = "Normal (23°C)";
+    let needCarrier = true;
+    let selectedCarrierSize = "Kandang M";
+    let selectedPaymentMethod = "QRIS Instan";
+    let currentOrderId = "";
+
+    let findingTimers = [];
+    let tripSimTimers = [];
+    let driverMarker = null;
+
+    const formatRupiah = (num) => "Rp " + Math.round(num).toLocaleString("id-ID");
+
+    // ==========================================
+    // 1. INISIALISASI PETA LEAFLET
+    // ==========================================
+    const map = L.map("real-map", { zoomControl: false }).setView([pickupCoords.lat, pickupCoords.lng], 13);
+
+    const tileUrl = GEOAPIFY_API_KEY !== "PASTE_API_KEY_KAMU_DI_SINI"
+      ? `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${GEOAPIFY_API_KEY}`
+      : `https://tile.openstreetmap.org/{z}/{x}/{y}.png`;
+
+    L.tileLayer(tileUrl, { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+
+    const pickupIcon = L.divIcon({
+      className: "custom-pin",
+      html: `<div style="background:#416B51;width:28px;height:28px;border-radius:50%;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;color:white;font-size:12px;">🐾</div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+
+    const destIcon = L.divIcon({
+      className: "custom-pin",
+      html: `<div style="background:#CE718F;width:28px;height:28px;border-radius:50%;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;color:white;font-size:12px;">🏁</div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+
+    const carIcon = L.divIcon({
+      className: "custom-pin",
+      html: `<div style="background:#1E293B;width:32px;height:32px;border-radius:50%;border:3px solid #F7DCE3;box-shadow:0 3px 8px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;color:white;font-size:14px;">🚗</div>`,
+      iconSize: [32, 32],
+      iconAnchor: [16, 16]
+    });
+
+    let pickupMarker = L.marker([pickupCoords.lat, pickupCoords.lng], { icon: pickupIcon }).addTo(map);
+    let destMarker = L.marker([destCoords.lat, destCoords.lng], { icon: destIcon }).addTo(map);
+    let routeLine = L.polyline([[pickupCoords.lat, pickupCoords.lng], [destCoords.lat, destCoords.lng]], {
+      color: "#416B51",
+      weight: 4,
+      dashArray: "8, 8"
+    }).addTo(map);
+
+    // ==========================================
+    // 2. HITUNG RUTE & JARAK JALAN RAYA
+    // ==========================================
+    async function computeRealDistance() {
+      pickupMarker.setLatLng([pickupCoords.lat, pickupCoords.lng]);
+      destMarker.setLatLng([destCoords.lat, destCoords.lng]);
+
+      if (GEOAPIFY_API_KEY !== "PASTE_API_KEY_KAMU_DI_SINI") {
+        try {
+          const url = `https://api.geoapify.com/v1/routing?waypoints=${pickupCoords.lat},${pickupCoords.lng}|${destCoords.lat},${destCoords.lng}&mode=drive&apiKey=${GEOAPIFY_API_KEY}`;
+          const res = await fetch(url);
+          const data = await res.json();
+
+          if (data.features && data.features.length > 0) {
+            const props = data.features[0].properties;
+            routeCoordinates = data.features[0].geometry.coordinates[0].map(c => [c[1], c[0]]);
+            
+            calculatedDistanceKm = Math.max(1.0, Number((props.distance / 1000).toFixed(1)));
+            const estMins = Math.max(5, Math.round(props.time / 60));
+
+            routeLine.setLatLngs(routeCoordinates);
+            routeLine.setStyle({ dashArray: null });
+            map.fitBounds(routeLine.getBounds(), { padding: [45, 45] });
+
+            document.getElementById("map-status-title").textContent = `Jarak: ${calculatedDistanceKm} km`;
+            document.getElementById("map-status-sub").textContent = `Estimasi ±${estMins} menit via jalan raya`;
+            document.getElementById("distance-label").textContent = `${calculatedDistanceKm} km`;
+            updateEstimatedPrice();
+            return;
+          }
+        } catch (err) {
+          console.warn("Beralih ke Haversine:", err);
+        }
+      }
+
+      // Cadangan Haversine
+      const R = 6371;
+      const dLat = (destCoords.lat - pickupCoords.lat) * Math.PI / 180;
+      const dLon = (destCoords.lng - pickupCoords.lng) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(pickupCoords.lat * Math.PI / 180) * Math.cos(destCoords.lat * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      const straightKm = R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      calculatedDistanceKm = Math.max(1.0, Number((straightKm * 1.25).toFixed(1)));
+
+      routeCoordinates = [
+        [pickupCoords.lat, pickupCoords.lng],
+        [(pickupCoords.lat + destCoords.lat) / 2, (pickupCoords.lng + destCoords.lng) / 2],
+        [destCoords.lat, destCoords.lng]
+      ];
+      routeLine.setLatLngs(routeCoordinates);
+      map.fitBounds(routeLine.getBounds(), { padding: [45, 45] });
+
+      const estMins = Math.max(5, Math.round(calculatedDistanceKm * 2.8));
+      document.getElementById("map-status-title").textContent = `Jarak: ${calculatedDistanceKm} km`;
+      document.getElementById("map-status-sub").textContent = `Estimasi ±${estMins} menit perjalanan`;
+      document.getElementById("distance-label").textContent = `${calculatedDistanceKm} km`;
+      updateEstimatedPrice();
+    }
+
+    // ==========================================
+    // 3. PENCARIAN ALAMAT & GPS
+    // ==========================================
+    let searchDebounce;
+    window.searchAddress = (query, type) => {
+      clearTimeout(searchDebounce);
+      const dropdown = document.getElementById(`${type}-results`);
+      if (query.trim().length < 3) {
+        dropdown.classList.add("hidden");
+        return;
+      }
+
+      searchDebounce = setTimeout(async () => {
+        if (GEOAPIFY_API_KEY === "PASTE_API_KEY_KAMU_DI_SINI") return;
+        try {
+          const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(query)}&filter=countrycode:id&limit=5&apiKey=${GEOAPIFY_API_KEY}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (!data.features || data.features.length === 0) return dropdown.classList.add("hidden");
+
+          dropdown.innerHTML = data.features.map((f) => {
+            const p = f.properties;
+            const title = p.address_line1 || p.name || p.formatted;
+            const subtitle = p.formatted;
+            return `
+              <button type="button" onclick="selectSearchResult('${type}', '${subtitle.replace(/'/g, "\\'")}', ${p.lat}, ${p.lon})" class="w-full text-left px-3.5 py-2.5 hover:bg-petgo-cream transition block">
+                <p class="font-bold text-slate-800 truncate">${title}</p>
+                <p class="text-[10px] text-slate-400 truncate">${subtitle}</p>
+              </button>`;
+          }).join("");
+          dropdown.classList.remove("hidden");
+        } catch (err) {
+          console.error("Kesalahan Pelengkapan Otomatis:", err);
+        }
+      }, 350);
+    };
+
+    window.selectSearchResult = (type, fullName, lat, lon) => {
+      const shortName = fullName.split(",").slice(0, 2).join(",");
+      document.getElementById(`${type}-input`).value = shortName;
+      document.getElementById(`${type}-results`).classList.add("hidden");
+      if (type === "pickup") pickupCoords = { lat: Number(lat), lng: Number(lon) };
+      else destCoords = { lat: Number(lat), lng: Number(lon) };
+      computeRealDistance();
+    };
+
+    window.setQuickDest = (label, lat, lng) => {
+      document.getElementById("dest-input").value = label;
+      destCoords = { lat, lng };
+      computeRealDistance();
+    };
+
+    window.useCurrentGPS = () => {
+      if (!navigator.geolocation) return alert("Peramban tidak mendukung GPS.");
+      document.getElementById("pickup-input").value = "Mendeteksi lokasi GPS...";
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          pickupCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          if (GEOAPIFY_API_KEY !== "bf215d899b60451fb21a80814c8d0dcc") {
+            try {
+              const res = await fetch(`https://api.geoapify.com/v1/geocode/reverse?lat=${pickupCoords.lat}&lon=${pickupCoords.lng}&apiKey=${GEOAPIFY_API_KEY}`);
+              const data = await res.json();
+              const formatted = data.features?.[0]?.properties?.formatted;
+              document.getElementById("pickup-input").value = formatted ? formatted.split(",").slice(0, 2).join(",") : "Lokasi GPS Saat Ini";
+            } catch {
+              document.getElementById("pickup-input").value = "Lokasi GPS Saat Ini";
+            }
+          } else {
+            document.getElementById("pickup-input").value = "Lokasi GPS Saat Ini";
+          }
+          computeRealDistance();
+        },
+        () => {
+          alert("Izin lokasi GPS ditolak.");
+          document.getElementById("pickup-input").value = "Mall @ Alam Sutera, Tangerang";
+        }
+      );
+    };
+
+    // ==========================================
+    // 4. PERHITUNGAN TARIF & PILIHAN ANTARMUKA
+    // ==========================================
+    function getPriceBreakdown() {
+      const distanceCost = Math.round((calculatedDistanceKm * ratePerKm) / 500) * 500;
+      const carrierFee = needCarrier ? 10000 : 0;
+      const appFee = 5000;
+      const subtotal = baseDoorFee + distanceCost + sizeFee + carrierFee;
+      return { distanceCost, carrierFee, appFee, subtotal, grandTotal: subtotal + appFee };
+    }
+
+    function updateEstimatedPrice() {
+      const prices = getPriceBreakdown();
+      document.getElementById("price-text").textContent = formatRupiah(prices.subtotal);
+      const hintParts = [selectedVehicle];
+      if (sizeFee > 0) hintParts.push(selectedSize.split(" ")[0]);
+      if (needCarrier) hintParts.push(selectedCarrierSize);
+      document.getElementById("price-breakdown-hint").textContent = hintParts.join(" + ");
     }
 
     async function renderPetCards() {
       const pets = await fetchPets(currentUser);
-      activePet = (await fetchActivePet(currentUser)) || { id: "", name: "Anabul", emoji: "🐾" };
+      activePet = (await fetchActivePet(currentUser)) || { id: "", name: "Mochi", emoji: "🐱" };
 
       if (pets.length === 0) {
         document.getElementById("pet-cards").innerHTML = `
           <a href="create-pet.html" class="col-span-3 bg-white rounded-xl border border-dashed border-slate-300 p-3 text-center text-xs font-semibold text-slate-500 hover:border-petgo-sage hover:text-petgo-forest transition">
-            + Tambah Pet ID (Opsional)
-          </a>
-        `;
+            + Tambah ID Hewan (Opsional)
+          </a>`;
         return;
       }
 
       document.getElementById("pet-cards").innerHTML = pets.map((p) => {
         const isSelected = p.id === activePet.id;
         return `
-          <button
-            type="button"
-            onclick="choosePet('${p.id}')"
-            class="relative bg-white rounded-xl p-2.5 flex flex-col items-center text-center transition ${
-              isSelected
-                ? "border-2 border-petgo-sage shadow-xs"
-                : "border border-slate-200/90 hover:border-petgo-rose"
-            }"
-          >
-            ${
-              isSelected
-                ? `<span class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-petgo-sage text-white flex items-center justify-center shadow-xs"><i data-lucide="check" class="w-3 h-3"></i></span>`
-                : ""
-            }
+          <button type="button" onclick="choosePet('${p.id}')" class="relative bg-white rounded-xl p-2.5 flex flex-col items-center text-center transition ${isSelected ? "border-2 border-petgo-sage shadow-xs" : "border border-slate-200/90 hover:border-petgo-rose"}">
+            ${isSelected ? `<span class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-petgo-sage text-white flex items-center justify-center shadow-xs"><i data-lucide="check" class="w-3 h-3"></i></span>` : ""}
             <div class="w-11 h-11 rounded-full bg-petgo-cream flex items-center justify-center text-2xl">${p.emoji}</div>
             <span class="text-xs font-extrabold text-slate-900 mt-1.5">${p.name}</span>
-            ${isSelected ? `<span class="text-[10px] text-slate-500">(Dipilih)</span>` : `<span class="text-[10px] text-transparent">.</span>`}
-          </button>
-        `;
+            ${isSelected ? `<span class="text-[10px] text-petgo-forest font-semibold">Dipilih</span>` : `<span class="text-[10px] text-transparent">.</span>`}
+          </button>`;
       }).join("");
       lucide.createIcons();
     }
 
+    lucide.createIcons();
+    computeRealDistance();
+    setTimeout(() => map.invalidateSize(), 250);
+
     watchAuthState(async (user) => {
       if (!user) return window.smoothNavigate("onboarding.html", true);
       currentUser = user;
-      const prof = await getUserProfile(user.uid, user.email);
-      if (prof?.address) {
-        document.getElementById("pickup-input").value = prof.address;
-      }
       await renderPetCards();
-      lucide.createIcons();
+      computeRealDistance();
     });
 
-    window.choosePet = async (id) => {
-      setActivePetId(currentUser, id);
-      await renderPetCards();
+    window.choosePet = async (id) => { setActivePetId(currentUser, id); await renderPetCards(); };
+    window.setPetSize = (sizeLabel, extraFee, btn) => {
+      selectedSize = sizeLabel; sizeFee = extraFee;
+      document.querySelectorAll(".size-btn").forEach((b) => b.className = "size-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center hover:border-petgo-sage transition");
+      btn.className = "size-btn py-2 px-2 rounded-xl border-2 border-petgo-sage bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center transition";
+      updateEstimatedPrice();
     };
-
-    window.selectVehicle = (name, price, btn) => {
-      vehicleType = name;
-      basePrice = price;
-      document.querySelectorAll(".veh-btn").forEach((b) => {
-        b.className = "veh-btn text-left bg-white border border-slate-200/90 rounded-xl p-3 shadow-xs transition";
-      });
-      btn.className = "veh-btn text-left bg-white border-2 border-petgo-sage rounded-xl p-3 shadow-xs transition";
-      updatePrice();
+    window.setVehicle = (vehName, doorFee, kmRate, btn) => {
+      selectedVehicle = vehName; baseDoorFee = doorFee; ratePerKm = kmRate;
+      document.querySelectorAll(".veh-btn").forEach((b) => b.className = "veh-btn p-3 rounded-xl border border-slate-200 bg-white text-left hover:border-petgo-sage transition");
+      btn.className = "veh-btn p-3 rounded-xl border-2 border-petgo-sage bg-petgo-sage/10 text-left transition";
+      document.getElementById("ac-preference-box").classList.toggle("hidden", vehName !== "PetCar AC");
+      updateEstimatedPrice();
     };
-
-    window.setQuickDest = (dest) => {
-      document.getElementById("dest-input").value = dest;
+    window.setAcTemp = (tempLabel, btn) => {
+      selectedAcTemp = tempLabel;
+      document.querySelectorAll(".ac-btn").forEach((b) => b.className = "ac-btn py-1.5 px-2 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-petgo-sage transition");
+      btn.className = "ac-btn py-1.5 px-2 rounded-lg border-2 border-petgo-sage bg-petgo-sage/10 text-[11px] font-extrabold text-petgo-forest transition";
     };
-
     window.toggleCarrier = () => {
       needCarrier = !needCarrier;
       const btn = document.getElementById("carrier-toggle");
       btn.setAttribute("aria-checked", String(needCarrier));
-      btn.className = needCarrier
-        ? "w-12 h-7 rounded-full bg-petgo-sage p-1 transition-colors flex items-center justify-end"
-        : "w-12 h-7 rounded-full bg-slate-300 p-1 transition-colors flex items-center justify-start";
-      updatePrice();
+      btn.className = needCarrier ? "w-12 h-7 rounded-full bg-petgo-sage p-1 transition-colors flex items-center justify-end shrink-0" : "w-12 h-7 rounded-full bg-slate-300 p-1 transition-colors flex items-center justify-start shrink-0";
+      document.getElementById("carrier-size-row").classList.toggle("hidden", !needCarrier);
+      updateEstimatedPrice();
+    };
+    window.setCarrierSize = (cSize, btn) => {
+      selectedCarrierSize = cSize;
+      document.querySelectorAll(".csize-btn").forEach((b) => b.className = "csize-btn py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-petgo-sage transition");
+      btn.className = "csize-btn py-1.5 rounded-lg border-2 border-petgo-sage bg-petgo-sage/10 text-[11px] font-extrabold text-petgo-forest transition";
+      updateEstimatedPrice();
     };
 
-    window.findDriver = async () => {
-      if (rideBooked) return;
+    // ==========================================
+    // 5. PEMBAYARAN & CARI PENGEMUDI -> TAMPILAN PERJALANAN LANGSUNG
+    // ==========================================
+    window.openCheckout = () => {
       const pickup = document.getElementById("pickup-input").value.trim() || "Lokasi Saat Ini";
       const dest = document.getElementById("dest-input").value.trim();
+      if (!dest) return alert("Mohon masukkan lokasi tujuan terlebih dahulu.");
 
-      if (!dest) {
-        showToast("Masukkan alamat tujuan terlebih dahulu ya.", "error");
-        document.getElementById("dest-input").focus();
-        return;
-      }
+      const prices = getPriceBreakdown();
+      document.getElementById("co-pickup").textContent = pickup;
+      document.getElementById("co-dest").textContent = dest;
+      document.getElementById("co-dist-badge").textContent = `${calculatedDistanceKm} km`;
+      document.getElementById("co-pet-spec").textContent = `${activePet.emoji} ${activePet.name} • ${selectedSize}`;
+      document.getElementById("co-vehicle-spec").textContent = `${selectedVehicle}${selectedVehicle === "PetCar AC" ? ` • Suhu ${selectedAcTemp}` : ""}${needCarrier ? ` • Pinjam ${selectedCarrierSize}` : " • Bawa Kandang Sendiri"}`;
+      document.getElementById("co-base-label").textContent = `Biaya Buka Pintu (${selectedVehicle})`;
+      document.getElementById("co-base-fee").textContent = formatRupiah(baseDoorFee);
+      document.getElementById("co-km-label").textContent = `Tarif Jarak (${calculatedDistanceKm} km × ${formatRupiah(ratePerKm)})`;
+      document.getElementById("co-km-fee").textContent = formatRupiah(prices.distanceCost);
 
-      const btn = document.getElementById("find-driver-btn");
-      btn.disabled = true;
-      btn.textContent = "Mencari pengemudi terdekat...";
+      document.getElementById("co-size-row").classList.toggle("hidden", sizeFee === 0);
+      document.getElementById("co-size-label").textContent = `Penyesuaian Ukuran (${selectedSize})`;
+      document.getElementById("co-size-fee").textContent = formatRupiah(sizeFee);
 
-      const size = document.getElementById("pet-size").value;
-      const acTemp = document.getElementById("ac-temp").value;
-      const total = basePrice + (needCarrier ? 10000 : 0);
+      document.getElementById("co-carrier-row").classList.toggle("hidden", !needCarrier);
+      document.getElementById("co-carrier-label").textContent = `Sewa Kandang Hewan (${selectedCarrierSize})`;
+      document.getElementById("co-carrier-fee").textContent = formatRupiah(prices.carrierFee);
+      document.getElementById("co-total-fee").textContent = formatRupiah(prices.grandTotal);
 
-      await addOrder(currentUser, {
-        service: "PetRide",
-        detail: `${vehicleType} • ${pickup} → ${dest} (${activePet.name}, ${size}, AC ${acTemp}${needCarrier ? " + Pet Carrier" : ""})`,
-        total
-      });
-
-      rideBooked = true;
-      document.getElementById("map-status-title").textContent = "Pengemudi Menuju Lokasi";
-      document.getElementById("map-status-sub").textContent = "Tiba dalam 2 menit";
-      document.getElementById("driver-vehicle-info").textContent = `${vehicleType} • B 4821 PG • Menuju titik jemput`;
-      document.getElementById("driver-panel").classList.remove("hidden");
-      btn.textContent = "Pengemudi Ditemukan ✓";
-      showToast("Pengemudi PetRide ditemukan dan sedang menuju lokasimu!", "success");
+      document.getElementById("checkout-overlay").classList.remove("hidden");
+      setTimeout(() => document.getElementById("checkout-sheet").classList.remove("translate-y-full"), 10);
       lucide.createIcons();
     };
 
-    window.resetRide = () => {
-      rideBooked = false;
-      const btn = document.getElementById("find-driver-btn");
-      btn.disabled = false;
-      btn.textContent = "Cari Pengemudi";
-      document.getElementById("driver-panel").classList.add("hidden");
-      document.getElementById("map-status-title").textContent = "Penjemputan";
-      document.getElementById("map-status-sub").textContent = "2 menit lagi";
+    window.closeCheckout = () => {
+      document.getElementById("checkout-sheet").classList.add("translate-y-full");
+      setTimeout(() => document.getElementById("checkout-overlay").classList.add("hidden"), 250);
     };
 
-    window.callEmergency = () => {
-      showConfirmModal({
-        title: "Panggilan Darurat PetRide",
-        message: "Hubungi langsung pengemudi Budi Santoso (+62 812-0000-4821) atau pusat bantuan darurat PetGo 24 jam?",
-        confirmText: "Hubungi Pusat Bantuan",
-        cancelText: "Tutup",
-        onConfirm: () => {
-          showToast("Tersambung dengan saluran darurat PetGo & pengemudi.", "success");
-        }
+    window.selectPayment = (method, btn) => {
+      selectedPaymentMethod = method;
+      document.querySelectorAll(".pay-btn").forEach((b) => b.className = "pay-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center hover:border-petgo-sage transition");
+      btn.className = "pay-btn py-2.5 px-2 rounded-xl border-2 border-petgo-forest bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center transition";
+    };
+
+    window.startFindingDriver = () => {
+      closeCheckout();
+      const findingOverlay = document.getElementById("finding-overlay");
+      const statusText = document.getElementById("finding-status-text");
+      const progressBar = document.getElementById("finding-progress");
+
+      findingOverlay.classList.remove("hidden");
+      progressBar.style.width = "25%";
+      statusText.textContent = "Menghubungkan dengan mitra PetGo terlatih di sekitar titik penjemputanmu...";
+      lucide.createIcons();
+
+      findingTimers.push(setTimeout(() => { progressBar.style.width = "65%"; statusText.textContent = `Memeriksa ketersediaan ${selectedVehicle}...`; }, 1000));
+      findingTimers.push(setTimeout(() => { progressBar.style.width = "92%"; statusText.textContent = "Mitra ditemukan! Mengirimkan profil ID Hewan " + activePet.name + "..."; }, 2000));
+      findingTimers.push(setTimeout(async () => {
+        findingOverlay.classList.add("hidden");
+        await enterLiveTripView();
+      }, 3000));
+    };
+
+    window.cancelFindingDriver = () => {
+      findingTimers.forEach(t => clearTimeout(t));
+      findingTimers = [];
+      document.getElementById("finding-overlay").classList.add("hidden");
+    };
+
+    // Masuk ke Mode Tampilan Perjalanan Aktif
+    async function enterLiveTripView() {
+      const pickup = document.getElementById("pickup-input").value.trim() || "Lokasi Saat Ini";
+      const dest = document.getElementById("dest-input").value.trim() || "Tujuan";
+      const prices = getPriceBreakdown();
+      currentOrderId = "PG-RIDE" + Math.floor(100 + Math.random() * 900);
+
+      await addOrder(currentUser, {
+        id: currentOrderId,
+        service: "PetRide",
+        detail: `${selectedVehicle} (${calculatedDistanceKm} km: ${pickup} → ${dest}) • ${activePet.name}`,
+        paymentMethod: selectedPaymentMethod,
+        total: prices.grandTotal
       });
+
+      // Sembunyikan Form Pemesanan, Tampilkan Tampilan Perjalanan Aktif & Perbesar Peta
+      document.getElementById("booking-form-view").classList.add("hidden");
+      document.getElementById("active-trip-view").classList.remove("hidden");
+      document.getElementById("map-container").classList.replace("h-60", "h-72");
+      setTimeout(() => map.invalidateSize(), 200);
+
+      // Isi data pada kartu Perjalanan Langsung
+      document.getElementById("header-subtitle").textContent = `ID Perjalanan #${currentOrderId}`;
+      document.getElementById("active-pickup-text").textContent = pickup;
+      document.getElementById("active-dest-text").textContent = dest;
+      document.getElementById("driver-vehicle-info").textContent = `${selectedVehicle}${selectedVehicle === "PetCar AC" ? ` (${selectedAcTemp.split(" ")[0]})` : ""} • B 4821 PG`;
+      document.getElementById("trip-pet-badge").textContent = `${activePet.emoji} ${activePet.name}${needCarrier ? ` • ${selectedCarrierSize}` : ""}`;
+
+      // Atur ulang langkah ke Tahap 1 (Pengemudi Menuju Titik Jemput)
+      document.getElementById("trip-phase-text").textContent = "Pengemudi Menuju Titik Jemput";
+      document.getElementById("trip-eta-badge").textContent = "Tiba dlm 2 mnt";
+      document.getElementById("map-status-title").textContent = "Pengemudi Menuju Jemput";
+      document.getElementById("map-status-sub").textContent = "Budi Santoso sedang menuju titik jemput";
+      document.getElementById("step-bar-1").className = "h-1.5 rounded-full bg-petgo-forest transition-all";
+      document.getElementById("step-bar-2").className = "h-1.5 rounded-full bg-slate-200 transition-all";
+      document.getElementById("step-bar-3").className = "h-1.5 rounded-full bg-slate-200 transition-all";
+
+      // Tambahkan Penanda Mobil Bergerak di Peta
+      if (driverMarker) map.removeLayer(driverMarker);
+      const startCarLat = pickupCoords.lat + 0.004;
+      const startCarLng = pickupCoords.lng + 0.004;
+      driverMarker = L.marker([startCarLat, startCarLng], { icon: carIcon }).addTo(map);
+
+      // Simulasi Otomatis Tahap 2: Anabul Sudah Dijemput & Menuju Tujuan (setelah 4 detik)
+      tripSimTimers.push(setTimeout(() => {
+        if (driverMarker) driverMarker.setLatLng([pickupCoords.lat, pickupCoords.lng]);
+        document.getElementById("trip-phase-text").textContent = `${activePet.name} Di Dalam Mobil • Menuju Tujuan`;
+        document.getElementById("trip-eta-badge").textContent = `±${Math.max(4, Math.round(calculatedDistanceKm * 2.5))} mnt`;
+        document.getElementById("map-status-title").textContent = "Dalam Perjalanan";
+        document.getElementById("map-status-sub").textContent = `Menuju ${dest.split(",")[0]}`;
+        document.getElementById("step-bar-2").className = "h-1.5 rounded-full bg-petgo-forest transition-all";
+        document.getElementById("step-label-2").className = "text-petgo-forest font-bold";
+      }, 4000));
+
+      // Simulasi Otomatis Tahap 3: Mobil Bergerak ke Tengah Rute (setelah 8 detik)
+      tripSimTimers.push(setTimeout(() => {
+        const midLat = (pickupCoords.lat + destCoords.lat) / 2;
+        const midLng = (pickupCoords.lng + destCoords.lng) / 2;
+        if (driverMarker) driverMarker.setLatLng([midLat, midLng]);
+      }, 8000));
+
+      lucide.createIcons();
+    }
+
+    // Fungsi saat pengguna menekan tombol "Selesaikan Perjalanan"
+    window.finishTrip = () => {
+      tripSimTimers.forEach(t => clearTimeout(t));
+      tripSimTimers = [];
+
+      // Pindahkan penanda mobil tepat ke titik tujuan
+      if (driverMarker) driverMarker.setLatLng([destCoords.lat, destCoords.lng]);
+      document.getElementById("step-bar-3").className = "h-1.5 rounded-full bg-petgo-forest transition-all";
+      document.getElementById("step-label-3").className = "text-petgo-forest font-bold";
+
+      const prices = getPriceBreakdown();
+      document.getElementById("done-pet-name").textContent = activePet.name;
+      document.getElementById("done-order-id").textContent = `#${currentOrderId}`;
+      document.getElementById("done-dist").textContent = `${calculatedDistanceKm} km`;
+      document.getElementById("done-total").textContent = formatRupiah(prices.grandTotal);
+
+      document.getElementById("trip-done-modal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    // Interaksi Bintang Penilaian
+    window.setRating = (stars) => {
+      document.querySelectorAll(".star-btn").forEach((btn, idx) => {
+        btn.className = idx < stars
+          ? "star-btn text-2xl text-amber-400 hover:scale-110 transition"
+          : "star-btn text-2xl text-slate-300 hover:scale-110 transition";
+      });
+    };
+
+    // Atur ulang kembali ke tampilan pemesanan awal
+    window.resetToBooking = () => {
+      document.getElementById("trip-done-modal").classList.add("hidden");
+      document.getElementById("active-trip-view").classList.add("hidden");
+      document.getElementById("booking-form-view").classList.remove("hidden");
+      document.getElementById("map-container").classList.replace("h-72", "h-60");
+      document.getElementById("header-subtitle").textContent = "Hitung tarif akurat per jarak kilometer";
+
+      if (driverMarker) {
+        map.removeLayer(driverMarker);
+        driverMarker = null;
+      }
+      setTimeout(() => {
+        map.invalidateSize();
+        computeRealDistance();
+      }, 200);
     };
   </script>
 </body>
