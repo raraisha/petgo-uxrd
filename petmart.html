@@ -83,7 +83,7 @@
   <main class="w-full max-w-md md:max-w-3xl mx-auto flex-1 px-4 sm:px-5 pt-4 pb-28 space-y-5">
 
     <!-- ========================================================= -->
-    <!-- TAMPILAN 1: PELACAKAN PENGIRIMAN PESANAN LANGSUNG        -->
+    <!-- TAMPILAN 1: PELACAKAN PENGIRIMAN PESANAN LANGSUNG         -->
     <!-- ========================================================= -->
     <section id="active-delivery-view" class="hidden space-y-4">
       <div class="bg-white rounded-2xl border-2 border-petgo-sage p-4 shadow-sm space-y-4">
@@ -133,8 +133,10 @@
       <!-- 1. Rekomendasi Pintar Berbasis ID Hewan -->
       <div id="smart-banner" class="bg-petgo-blush/45 border border-petgo-rose/50 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-xs">
         <div>
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-petgo-berry block">Filter Alergi ID Hewan Aktif</span>
-          <p id="smart-banner-text" class="text-slate-700 mt-0.5">Menampilkan produk aman untuk anabulmu.</p>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-petgo-berry block">FILTER ALERGI ID HEWAN AKTIF</span>
+          <p id="smart-banner-text" class="text-slate-700 mt-0.5">
+            Menampilkan produk aman untuk <strong>Mochi</strong> (persian • Bebas alergi: <strong>suka makan ikan</strong>).
+          </p>
         </div>
         <span class="text-2xl shrink-0" id="smart-pet-emoji">🐱</span>
       </div>
@@ -149,7 +151,7 @@
             <div class="flex items-center gap-1 text-[11px] font-extrabold">
               <span id="fs-hour" class="bg-slate-900 text-white px-1.5 py-0.5 rounded">01</span>:
               <span id="fs-min" class="bg-slate-900 text-white px-1.5 py-0.5 rounded">42</span>:
-              <span id="fs-sec" class="bg-slate-900 text-white px-1.5 py-0.5 rounded">19</span>
+              <span id="fs-sec" class="bg-slate-900 text-white px-1.5 py-0.5 rounded">17</span>
             </div>
           </div>
           <span class="text-[10px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">Diskon s/d 40%</span>
@@ -178,7 +180,7 @@
             <span>|</span>
             <button type="button" onclick="setSort('price-desc', this)" class="sort-btn hover:text-slate-800">Harga Tertinggi</button>
           </div>
-          <span id="product-count-label" class="text-slate-400">8 produk</span>
+          <span id="product-count-label" class="text-slate-400">6 produk</span>
         </div>
       </section>
 
@@ -208,13 +210,13 @@
   <div id="product-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-petgo-rose/30 max-h-[90vh] flex flex-col overflow-hidden">
       <!-- Banner Gambar -->
-      <div class="relative h-48 bg-petgo-cream flex items-center justify-center text-7xl border-b border-slate-100 shrink-0">
-        <span id="pm-emoji">🐟</span>
+      <div class="relative h-56 bg-white flex items-center justify-center border-b border-slate-100 shrink-0 overflow-hidden">
+        <img id="pm-image" src="" alt="Produk" class="w-full h-full object-contain p-3 bg-white" />
         <button type="button" onclick="closeProductModal()" class="absolute top-4 right-4 p-2 rounded-full bg-white/90 text-slate-600 hover:bg-petgo-blush hover:text-petgo-berry shadow-xs transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
-        <span id="pm-mall-badge" class="absolute bottom-3 left-4 text-[10px] font-extrabold bg-petgo-berry text-white px-2.5 py-0.5 rounded-md">
-          PetGo Mall
+        <span id="pm-mall-badge" class="absolute bottom-3 left-4 text-[10px] font-extrabold bg-petgo-berry text-white px-2.5 py-0.5 rounded-full">
+          Mall • Cocok ID Hewan
         </span>
       </div>
 
@@ -222,16 +224,16 @@
       <div class="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
         <div>
           <div class="flex items-baseline gap-2">
-            <span id="pm-price" class="text-xl font-extrabold text-petgo-berry">Rp 185.000</span>
-            <span id="pm-orig-price" class="text-xs text-slate-400 line-through">Rp 220.000</span>
+            <span id="pm-price" class="text-xl font-extrabold text-petgo-berry">Rp 17.000</span>
+            <span id="pm-orig-price" class="text-xs text-slate-400 line-through">Rp 20.000</span>
           </div>
-          <h3 id="pm-name" class="text-base font-extrabold text-slate-900 mt-1">Pakan Kering Salmon Antialergi</h3>
+          <h3 id="pm-name" class="text-base font-extrabold text-slate-900 mt-1">Makanan Kucing 500g</h3>
           <div class="flex items-center gap-2 text-[11px] text-slate-500 mt-1">
             <span class="text-amber-400 font-bold">★ <span id="pm-rating" class="text-slate-700">4.9</span></span>
             <span>•</span>
-            <span id="pm-sold">1,2rb+ terjual</span>
+            <span id="pm-sold">1,4rb+ Terjual</span>
             <span>•</span>
-            <span id="pm-shop" class="text-petgo-forest font-semibold">MeowMart (0,8 km)</span>
+            <span id="pm-shop" class="text-petgo-forest font-semibold">MeowMart Kemang (0,8km)</span>
           </div>
         </div>
 
@@ -264,7 +266,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 2: PANEL KERANJANG BELANJA & PEMBAYARAN              -->
+  <!-- MODAL 2: PANEL KERANJANG BELANJA & PEMBAYARAN             -->
   <!-- ========================================================= -->
   <div id="cart-overlay" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-petgo-cream w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-petgo-rose/30 max-h-[92vh] flex flex-col overflow-hidden">
@@ -303,7 +305,7 @@
           <div id="cart-items-container" class="divide-y divide-slate-100"></div>
         </div>
 
-        <!-- Opsi Pengiriman (Motor vs Mobil untuk barang berat) -->
+        <!-- Opsi Pengiriman -->
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
           <p class="font-bold text-slate-700">Opsi Pengiriman Instan</p>
           <div class="grid grid-cols-2 gap-2">
@@ -313,7 +315,7 @@
             </button>
             <button type="button" onclick="setShipping('Mobil Instan (Barang Berat)', 25000, this)" class="ship-btn p-2.5 rounded-xl border border-slate-200 bg-white text-left hover:border-petgo-sage transition">
               <p class="font-extrabold text-slate-800">Mobil Instan</p>
-              <p class="text-[10px] text-slate-500">Karung &gt;15 kg • Rp 25.000</p>
+              <p class="text-[10px] text-slate-500">Karung &gt; 15 kg • Rp 25.000</p>
             </button>
           </div>
         </div>
@@ -336,7 +338,7 @@
           <div class="grid grid-cols-3 gap-2">
             <button type="button" onclick="selectPayment('QRIS Instan', this)" class="pay-btn py-2 px-2 rounded-xl border-2 border-petgo-forest bg-petgo-sage/10 text-petgo-forest font-extrabold text-[11px] text-center">QRIS Instan</button>
             <button type="button" onclick="selectPayment('Akun Virtual', this)" class="pay-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center">Akun Virtual</button>
-            <button type="button" onclick="selectPayment('Bayar di Tempat (COD)', this)" class="pay-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center">Bayar di Tempat</button>
+            <button type="button" onclick="selectPayment('Bayar di Tempat', this)" class="pay-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-[11px] text-center">Bayar di Tempat</button>
           </div>
         </div>
 
@@ -374,111 +376,154 @@
     import { watchAuthState } from "./firebase-config.js";
     import { fetchActivePet, addOrder } from "./pet-store.js";
 
-    const PRODUCTS = [
+    const FLASH_SALE_ITEMS = [
       {
-        id: 1,
-        name: "Pakan Kering Salmon Antialergi",
+        id: 101,
+        name: "Whiskas Pouch Makanan Basah Kucing 80g",
         cat: "Makanan",
-        shop: "MeowMart Kemang (0,8 km)",
-        price: 185000,
-        origPrice: 220000,
-        rating: "4.9",
-        sold: "1,4rb+",
-        tag: "Mall • Cocok ID Hewan",
-        isFlashSale: true,
-        stockLeft: 4,
-        emoji: "🐟",
-        variants: ["Kemasan 1,5 kg", "Kemasan 4 kg (+Rp 190rb)"],
-        desc: "Formula bebas biji-bijian dengan protein salmon murni, aman untuk kucing atau anjing dengan alergi ayam & kulit sensitif."
-      },
-      {
-        id: 2,
-        name: "Pasir Tahu Menggumpal Bebas Debu 7L",
-        cat: "Perlengkapan",
-        shop: "MeowMart Kemang (0,8 km)",
-        price: 68000,
-        origPrice: 85000,
-        rating: "4.9",
-        sold: "3,2rb+",
-        tag: "Unggulan • Instan",
-        isFlashSale: true,
-        stockLeft: 7,
-        emoji: "🪣",
-        variants: ["Aroma Teh Hijau", "Aroma Lavender", "Tanpa Pewangi Asli"],
-        desc: "Pasir kucing organik berbahan ampas tahu yang langsung menggumpal, bebas debu, dan aman disiram ke toilet."
-      },
-      {
-        id: 3,
-        name: "Pakan Khusus Saluran Kemih 1,5kg",
-        cat: "Makanan",
-        shop: "PawHouse VetShop (1,2 km)",
-        price: 210000,
-        origPrice: 245000,
-        rating: "5.0",
-        sold: "890",
-        tag: "Mall • Rekomendasi Dokter Hewan",
-        isFlashSale: false,
-        emoji: "🥣",
-        variants: ["Kemasan 1,5 kg", "Kaleng Pakan Basah 156g"],
-        desc: "Membantu menjaga kesehatan saluran kemih dan melarutkan kristal struvite pada kucing dewasa."
-      },
-      {
-        id: 4,
-        name: "Vitamin Bulu & Kulit Omega-3 & Biotin",
-        cat: "Vitamin",
-        shop: "PawHouse VetShop (1,2 km)",
-        price: 79000,
-        origPrice: 99000,
-        rating: "4.8",
-        sold: "2,1rb+",
-        tag: "Flash Sale",
-        isFlashSale: true,
+        shop: "MeowMart Kemang (0,8km)",
+        price: 23000,
+        origPrice: 25500,
+        discountLabel: "-10%",
         stockLeft: 3,
-        emoji: "💊",
-        variants: ["Botol 60 Kapsul Lunak", "Sirup 120ml"],
-        desc: "Suplemen asam lemak esensial untuk mengurangi kerontokan bulu dan membuat bulu anabul berkilau lembut."
+        rating: "4.9",
+        sold: "2,4rb+",
+        tag: "Flash Sale",
+        image: "https://www.whiskasindonesia.com/cdn-cgi/image/width=600,height=600,f=auto,quality=90/sites/g/files/fnmzdf8246/files/2025-07/8853301550017.png",
+        variants: ["Paket 3 Pouch", "Paket 6 Pouch"],
+        desc: "Makanan basah kucing Whiskas dengan potongan ikan segar dalam saus lezat, kaya nutrisi harian untuk anabul."
       },
       {
-        id: 5,
-        name: "Obat Tetes Anti-Kutu & Tungau",
-        cat: "Obat",
-        shop: "VetShop Alam Sutera (1,5 km)",
-        price: 95000,
-        origPrice: 115000,
-        rating: "4.9",
-        sold: "1,8rb+",
-        tag: "Mall • Asli",
-        isFlashSale: false,
-        emoji: "🩺",
-        variants: ["Kucing (< 4 kg)", "Anjing Kecil (4-10 kg)", "Anjing Besar (10-25 kg)"],
-        desc: "Perlindungan efektif membasmi kutu, pinjal, dan tungau telinga selama 30 hari penuh."
+        id: 102,
+        name: "Royal Canin Puppy Mini",
+        cat: "Makanan",
+        shop: "PawHouse Vetshop (1,2km)",
+        price: 35000,
+        origPrice: 44000,
+        discountLabel: "-20%",
+        stockLeft: 7,
+        rating: "5.0",
+        sold: "1,1rb+",
+        tag: "Flash Sale",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0UAQe8z8281-5fTdxsj4EvZ8Hq0aHmEN49i_weTw-BufdRKlprkxF05A&s=10",
+        variants: ["Kemasan 400g", "Kemasan 800g"],
+        desc: "Nutrisi lengkap dan seimbang untuk mendukung pertumbuhan dan daya tahan tubuh anak anjing ras kecil."
       },
       {
-        id: 6,
-        name: "Tas Kandang Perjalanan Ventilasi XL",
-        cat: "Perlengkapan",
-        shop: "MeowMart Kemang (0,8 km)",
-        price: 240000,
-        origPrice: 290000,
-        rating: "4.9",
-        sold: "640",
-        tag: "Mobil Instan",
-        isFlashSale: false,
-        emoji: "🧳",
-        variants: ["Hijau Sage (M)", "Merah Muda (L)", "Krem (XL)"],
-        desc: "Kandang perjalanan kokoh dengan sirkulasi udara 360 derajat dan kunci pintu ganda anti-kabur."
+        id: 103,
+        name: "Pedigree Adult Beef & Vegetables",
+        cat: "Makanan",
+        shop: "MeowMart Kemang (0,8km)",
+        price: 72000,
+        origPrice: 90000,
+        discountLabel: "-20%",
+        stockLeft: 5,
+        rating: "4.8",
+        sold: "980",
+        tag: "Flash Sale",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaI2WsNbzfJwSU6f6eCs3aWjZOy7wPvuYRqaqlqhd5ScPklhilhU9bG9Q&s=10",
+        variants: ["Kemasan 1,5 kg", "Kemasan 3 kg"],
+        desc: "Pakan kering anjing dewasa rasa daging sapi dan sayuran untuk menjaga kesehatan tulang, gigi, dan bulu."
       }
     ];
 
+    const PRODUCTS = [
+      {
+        id: 1,
+        name: "Makanan Kucing 500g",
+        cat: "Makanan",
+        shop: "MeowMart Kemang (0,8km)",
+        price: 17000,
+        origPrice: 20000,
+        rating: "4.9",
+        sold: "1,4rb+",
+        tag: "Mall•Cocok ID Hewan",
+        image: "https://cdn.prod.website-files.com/64283acc2b8b8c1b3c48d168/653612406047abfdf85b3a47_HEROkualitas-terbaik.png",
+        variants: ["Kemasan 500 g", "Kemasan 1 kg (+Rp 23rb)"],
+        desc: "Formula bebas biji-bijian dengan protein murni, aman untuk kucing atau anjing dengan alergi ayam & kulit sensitif"
+      },
+      {
+        id: 2,
+        name: "Makanan Anjing Rasa Salmon 1.5kg",
+        cat: "Makanan",
+        shop: "MeowMart Kemang (0,8km)",
+        price: 140300,
+        origPrice: 170000,
+        rating: "4.9",
+        sold: "3,2rb+",
+        tag: "Unggulan•Instan",
+        image: "https://www.bpetcare.com/wp-content/uploads/2024/04/12Sketch-E1103141-1.5KG.png",
+        variants: ["Kemasan 1,5 kg", "Kemasan 5 kg"],
+        desc: "Pakan anjing premium dengan protein ikan salmon segar, kaya Omega-3 untuk kulit sehat dan bulu berkilau."
+      },
+      {
+        id: 3,
+        name: "Oxbow Timothy Hay",
+        cat: "Makanan",
+        shop: "PawHouse Vetshop (1,2km)",
+        price: 127000,
+        origPrice: 154000,
+        rating: "5.0",
+        sold: "890",
+        tag: "Mall•Rekomendasi Dokter Hewan",
+        image: "https://oxbowanimalhealth.com/wp-content/uploads/2022/04/744845-40275_8_Western_Timothy_40oz_main_2021-600x600.png",
+        variants: ["Kemasan 15 oz", "Kemasan 40 oz"],
+        desc: "Rumput Western Timothy Hay tinggi serat alami rekomendasi dokter hewan untuk pencernaan dan gigi kelinci serta marmut."
+      },
+      {
+        id: 4,
+        name: "Mainan kunyah karet",
+        cat: "Perlengkapan",
+        shop: "PawHouse Vetshop (1,3km)",
+        price: 7000,
+        origPrice: 10000,
+        rating: "4.8",
+        sold: "2,1rb+",
+        tag: "Mall•Cocok ID Hewan",
+        image: "https://m.media-amazon.com/images/I/7132fjD-uvL.jpg",
+        variants: ["Biru", "Hijau", "Tosca"],
+        desc: "Mainan gigitan berbahan karet elastis food-grade yang aman dan membantu membersihkan plak gigi anabul."
+      },
+      {
+        id: 5,
+        name: "Mainan tikus",
+        cat: "Perlengkapan",
+        shop: "CatShop Kemang (2,3km)",
+        price: 11000,
+        origPrice: 15000,
+        rating: "4.7",
+        sold: "300",
+        tag: "Mall•Rekomendasi Dokter Hewan",
+        image: "https://m.media-amazon.com/images/I/71eYpjdkSPL._AC_UF1000,1000_QL80_.jpg",
+        variants: ["Isi 1 Pcs (Random)", "Paket Isi 6 Pcs"],
+        desc: "Mainan tikus berbulu lembut dengan tekstur kenyal untuk melatih insting berburu dan menjaga kucing tetap aktif."
+      },
+      {
+        id: 6,
+        name: "Vitamin Kucing",
+        cat: "Vitamin",
+        shop: "CatHouse Vetshop (1,2km)",
+        price: 32000,
+        origPrice: 45000,
+        rating: "5.0",
+        sold: "1,3rb+",
+        tag: "Mall•Rekomendasi Dokter Hewan",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqbZG0bItwfbC7PDtwr-v-PqSGLyRiYaAPTYl06xc1GOHgxcfqpGSUDtk&s=10",
+        variants: ["Botol 30 ml", "Botol 60 ml"],
+        desc: "Suplemen vitamin lengkap untuk meningkatkan nafsu makan, daya tahan tubuh, dan kesehatan bulu kucing."
+      }
+    ];
+
+    const ALL_PRODUCTS = [...PRODUCTS, ...FLASH_SALE_ITEMS];
+
     let currentUser = null;
-    let activePet = { name: "Mochi", emoji: "🐱", breed: "Persia", allergy: "Ayam" };
+    let activePet = { name: "Mochi", emoji: "🐱", breed: "persian", allergy: "suka makan ikan" };
     let currentCat = "Semua";
     let currentSort = "popular";
     let shippingName = "Motor Instan (30-45 mnt)";
     let shippingFee = 12000;
     let selectedPaymentMethod = "QRIS Instan";
 
-    // Status keranjang: { "productId|variant": { product, variant, qty } }
     const cart = {};
     let modalProduct = null;
     let modalVariant = "";
@@ -487,7 +532,7 @@
     const formatRupiah = (num) => "Rp " + num.toLocaleString("id-ID");
 
     // Hitung mundur Flash Sale
-    let fsSeconds = 6139;
+    let fsSeconds = 6137;
     setInterval(() => {
       if (fsSeconds > 0) fsSeconds--;
       const h = String(Math.floor(fsSeconds / 3600)).padStart(2, "0");
@@ -499,23 +544,19 @@
     }, 1000);
 
     function renderFlashSale() {
-      const fsItems = PRODUCTS.filter(p => p.isFlashSale);
-      document.getElementById("flash-sale-list").innerHTML = fsItems.map(p => {
-        const discountPct = Math.round(((p.origPrice - p.price) / p.origPrice) * 100);
-        return `
-          <div onclick="openProductModal(${p.id})" class="bg-white text-slate-900 rounded-xl p-2.5 w-36 shrink-0 cursor-pointer shadow-xs space-y-1.5">
-            <div class="h-20 rounded-lg bg-petgo-cream flex items-center justify-center text-3xl relative">
-              ${p.emoji}
-              <span class="absolute top-1.5 right-1.5 bg-petgo-berry text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded">-${discountPct}%</span>
-            </div>
-            <p class="text-[11px] font-extrabold text-petgo-berry">${formatRupiah(p.price)}</p>
-            <div class="w-full bg-petgo-blush h-3 rounded-full overflow-hidden relative flex items-center justify-center">
-              <div class="bg-petgo-berry h-full absolute left-0 top-0" style="width: 78%"></div>
-              <span class="relative z-10 text-[9px] font-extrabold text-white">Tersisa ${p.stockLeft} lagi</span>
-            </div>
+      document.getElementById("flash-sale-list").innerHTML = FLASH_SALE_ITEMS.map(p => `
+        <div onclick="openProductModal(${p.id})" class="bg-white text-slate-900 rounded-xl p-2.5 w-36 shrink-0 cursor-pointer shadow-xs space-y-1.5">
+          <div class="h-24 rounded-lg bg-white flex items-center justify-center relative overflow-hidden">
+            <img src="${p.image}" alt="${p.name}" class="w-full h-full object-contain p-1" />
+            <span class="absolute top-1 right-1 bg-petgo-berry text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-md">${p.discountLabel}</span>
           </div>
-        `;
-      }).join("");
+          <p class="text-[11px] font-extrabold text-petgo-berry">${formatRupiah(p.price)}</p>
+          <div class="w-full bg-petgo-blush h-3.5 rounded-full overflow-hidden relative flex items-center justify-center">
+            <div class="bg-petgo-berry h-full absolute left-0 top-0" style="width: 78%"></div>
+            <span class="relative z-10 text-[9px] font-extrabold text-white">Tersisa ${p.stockLeft} lagi</span>
+          </div>
+        </div>
+      `).join("");
     }
 
     window.renderProducts = () => {
@@ -537,9 +578,9 @@
         return `
           <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs flex flex-col justify-between hover:border-petgo-rose transition">
             <div onclick="openProductModal(${p.id})" class="cursor-pointer">
-              <div class="h-32 bg-petgo-cream flex items-center justify-center text-5xl relative">
-                ${p.emoji}
-                <span class="absolute top-2 left-2 text-[9px] font-extrabold bg-petgo-forest text-white px-2 py-0.5 rounded-md">
+              <div class="h-36 bg-white flex items-center justify-center relative overflow-hidden border-b border-slate-100">
+                <img src="${p.image}" alt="${p.name}" class="w-full h-full object-contain p-2" />
+                <span class="absolute top-2 left-2 text-[9px] font-extrabold bg-petgo-forest text-white px-2 py-0.5 rounded-full">
                   ${p.tag}
                 </span>
               </div>
@@ -552,7 +593,7 @@
                 <div class="flex items-center gap-1.5 text-[10px] text-slate-500 mt-1">
                   <span class="text-amber-400 font-bold">★ ${p.rating}</span>
                   <span>•</span>
-                  <span>${p.sold} terjual</span>
+                  <span>${p.sold} Terjual</span>
                 </div>
                 <p class="text-[10px] text-slate-400 truncate mt-0.5 flex items-center gap-1">
                   <i data-lucide="map-pin" class="w-2.5 h-2.5 text-petgo-sage shrink-0"></i> ${p.shop}
@@ -586,8 +627,9 @@
     watchAuthState(async (user) => {
       if (!user) return window.smoothNavigate("onboarding.html", true);
       currentUser = user;
-      activePet = (await fetchActivePet(user)) || activePet;
-      document.getElementById("smart-pet-emoji").textContent = activePet.emoji;
+      const fetchedPet = await fetchActivePet(user);
+      if (fetchedPet) activePet = { ...activePet, ...fetchedPet };
+      document.getElementById("smart-pet-emoji").textContent = activePet.emoji || "🐱";
       document.getElementById("smart-banner-text").innerHTML = `
         Menampilkan produk aman untuk <strong>${activePet.name}</strong> (${activePet.breed} • Bebas alergi: <strong>${activePet.allergy}</strong>).
       `;
@@ -613,17 +655,20 @@
 
     // Modal Rincian Produk
     window.openProductModal = (id) => {
-      modalProduct = PRODUCTS.find(p => p.id === id);
+      modalProduct = ALL_PRODUCTS.find(p => p.id === id);
       modalVariant = modalProduct.variants[0];
       modalQty = 1;
 
-      document.getElementById("pm-emoji").textContent = modalProduct.emoji;
+      const imgEl = document.getElementById("pm-image");
+      imgEl.src = modalProduct.image;
+      imgEl.alt = modalProduct.name;
+
       document.getElementById("pm-mall-badge").textContent = modalProduct.tag;
       document.getElementById("pm-price").textContent = formatRupiah(modalProduct.price);
       document.getElementById("pm-orig-price").textContent = formatRupiah(modalProduct.origPrice);
       document.getElementById("pm-name").textContent = modalProduct.name;
       document.getElementById("pm-rating").textContent = modalProduct.rating;
-      document.getElementById("pm-sold").textContent = `${modalProduct.sold} terjual`;
+      document.getElementById("pm-sold").textContent = `${modalProduct.sold} Terjual`;
       document.getElementById("pm-shop").textContent = modalProduct.shop;
       document.getElementById("pm-desc").textContent = modalProduct.desc;
       document.getElementById("pm-qty").textContent = "1";
@@ -672,7 +717,7 @@
     };
 
     window.quickAdd = (id) => {
-      const prod = PRODUCTS.find(p => p.id === id);
+      const prod = ALL_PRODUCTS.find(p => p.id === id);
       const key = `${prod.id}|${prod.variants[0]}`;
       if (!cart[key]) cart[key] = { product: prod, variant: prod.variants[0], qty: 0 };
       cart[key].qty += 1;
@@ -760,8 +805,8 @@
         return `
           <div class="py-2.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-11 h-11 rounded-xl bg-petgo-cream flex items-center justify-center text-2xl shrink-0">
-                ${item.product.emoji}
+              <div class="w-12 h-12 rounded-xl bg-white border border-slate-100 overflow-hidden shrink-0 p-1">
+                <img src="${item.product.image}" alt="${item.product.name}" class="w-full h-full object-contain" />
               </div>
               <div class="min-w-0">
                 <p class="font-extrabold text-slate-900 truncate">${item.product.name}</p>
@@ -813,12 +858,10 @@
         total: grandTotal
       });
 
-      // Kosongkan keranjang
       for (const k of Object.keys(cart)) delete cart[k];
       syncCartUI();
       closeCartDrawer();
 
-      // Pindah ke tampilan pelacakan pengiriman langsung
       document.getElementById("marketplace-view").classList.add("hidden");
       document.getElementById("active-delivery-view").classList.remove("hidden");
       document.getElementById("deliv-order-id").textContent = `#${orderId}`;
